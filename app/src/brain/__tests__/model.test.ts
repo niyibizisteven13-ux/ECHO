@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildKit, publicContext } from '../oasis';
-import { dropFilled, kitNorm, makePlan, nameIdeas, problemModel } from '../model';
+import { kitNorm, makePlan, nameIdeas, problemModel } from '../model';
 
 const moto = { title: 'Moto riders lose money because fuel prices change daily', body: 'Riders fill up without knowing the price at the next station.' };
 const water = { title: 'No clean water near our street in Gikondo', body: 'Women walk far every morning.' };
@@ -19,24 +19,17 @@ describe('problemModel', () => {
 
 describe('makePlan', () => {
   const m = problemModel(moto);
-  it('starts with the Oasis plan until a kit is saved', () => {
-    const plan = makePlan({ talks: 0, metoo: 1 }, m, { canSet: true, hasKit: false });
-    expect(plan[0]).toBe('auto');
-    expect(plan.includes('price')).toBe(true);
+  it('is short: Plan, Test, Build, Sell, Grow', () => {
+    expect(makePlan({ talks: 0, metoo: 1 }, m, { canSet: true, hasKit: false })).toEqual(['auto', 'test', 'build', 'sell', 'grow']);
   });
   it('skips the plan for people who cannot edit, or once a kit exists', () => {
     expect(makePlan({ talks: 0, metoo: 1 }, m, { canSet: false, hasKit: false })).not.toContain('auto');
     expect(makePlan({ talks: 0, metoo: 1 }, m, { canSet: true, hasKit: true })).not.toContain('auto');
   });
-  it('community fixes have no price, sell or earn missions', () => {
+  it('community fixes have no sell mission', () => {
     const plan = makePlan({ talks: 0, metoo: 0 }, problemModel(water), { canSet: true, hasKit: true });
-    expect(plan).not.toContain('price');
     expect(plan).not.toContain('sell');
-  });
-  it('drops idea and name after the plan is accepted', () => {
-    const plan = dropFilled(makePlan({ talks: 0, metoo: 0 }, m, { canSet: true, hasKit: false }));
-    expect(plan).not.toContain('idea');
-    expect(plan).not.toContain('name');
+    expect(plan).toContain('build');
   });
 });
 

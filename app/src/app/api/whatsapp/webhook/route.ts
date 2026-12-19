@@ -1,0 +1,46 @@
+import { NextResponse } from 'next/server';
+import { buildKit } from '@/brain/oasis';
+import { encrypt, hashPhone, validSignature } from '@/automation/crypto';
+import { isStop } from '@/automation/policy';
+import { getStore, sender } from '@/automation/runtime';
+import { handleEvent, processDue } from '@/automation/store';
+import { claudeModel } from '@/lib/claude';
+
+/** Meta calls this once to verify the webhook. */
+export async function GET(req: Request) {
+  const u = new URL(req.url);
+  const ok = u.searchParams.get('hub.mode') === 'subscribe' && u.searchParams.get('hub.verify_token') === process.env.WHATSAPP_VERIFY_TOKEN && !!process.env.WHATSAPP_VERIFY_TOKEN;
+  return ok ? new NextResponse(u.searchParams.get('hub.challenge') ?? '', { status: 200 }) : new NextResponse('forbidden', { status: 403 });
+}
+
+interface Inbound { entry?: Array<{ changes?: Array<{ value?: { messages?: Array<{ from?: string; type?: string; text?: { body?: string } }> } }> }> }
+
+export async function POST(req: Request) {
+  const secret = process.env.WHATSAPP_APP_SECRET, salt = process.env.PHONE_SALT, dataKey = process.env.ECHO_DATA_KEY;
+  if (!secret || !salt || !dataKey) return NextResponse.json({ error: 'not configured' }, { status: 503 });
+  const raw = await req.text();
+  if (!validSignature(raw, req.headers.get('x-hub-signature-256'), secret)) return NextResponse.json({ error: 'bad signature' }, { status: 401 });
+  let data: Inbound;
+  try { data = JSON.parse(raw); } catch { return NextResponse.json({ error: 'bad json' }, { status: 400 }); }
+
+  const store = getStore(), now = Date.now();
+  for (const e of data.entry ?? []) for (const ch of e.changes ?? []) for (const m of ch.value?.messages ?? []) {
+    if (!m.from || m.type !== 'text' || !m.text?.body) continue;
+    const id = hashPhone(m.from, salt);
+    const known = await store.contact(id);
+    const c = known ?? { id, channels: { whatsapp: { to: encrypt(m.from, dataKey), optedIn: true } }, optedOut: false };
+    c.lastInboundAt = now;
+    if (isStop(m.text.body)) { c.optedOut = true; await store.saveContact(c); continue; }
+    c.optedOut = false;
+    c.channels.whatsapp = { to: c.channels.whatsapp?.to ?? encrypt(m.from, dataKey), optedIn: true };
+    await store.saveContact(c);
+    if (!known) {
+      // First message is the problem. Oasis builds the plan and Echo replies.
+      const title = m.text.body.slice(0, 160);
+      const kit = await buildKit({ title }, claudeModel());
+      await handleEvent(store, { type: 'problem.sent', postId: id, at: now, payload: { fix: kit.idea.title, say: kit.say } }, id, now);
+    }
+  }
+  await processDue(store, sender(), now);
+  return NextResponse.json({ ok: true });
+}

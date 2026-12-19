@@ -32,5 +32,5 @@ export interface Kit {
 
 export type MissionKind =
   | 'auto' | 'share' | 'share2' | 'rethink' | 'talk' | 'talk2' | 'pivot' | 'verdict'
-  | 'idea' | 'name' | 'ask10' | 'need' | 'try' | 'fixfirst' | 'price' | 'sell' | 'sell2'
+  | 'test' | 'test2' | 'build' | 'idea' | 'name' | 'ask10' | 'need' | 'try' | 'fixfirst' | 'price' | 'sell' | 'sell2'
   | 'earn' | 'fix' | 'grow';

@@ -23,17 +23,17 @@ export interface SolveState {
 }
 
 /** Missions with a single screen (no "what happened?" phase). */
-export const ONE = new Set<MissionKind>(['auto', 'verdict', 'idea', 'name', 'need', 'price', 'earn', 'fix', 'grow']);
+export const ONE = new Set<MissionKind>(['auto', 'test', 'test2', 'build', 'verdict', 'idea', 'name', 'need', 'price', 'earn', 'fix', 'grow']);
 
 export const COLOR: Record<MissionKind, string> = {
-  auto: '#7C3AED', share: '#2347F5', share2: '#2347F5', rethink: '#E11D48', talk: '#CA8A04', talk2: '#CA8A04',
+  auto: '#7C3AED', test: '#CA8A04', test2: '#CA8A04', build: '#0891B2', share: '#2347F5', share2: '#2347F5', rethink: '#E11D48', talk: '#CA8A04', talk2: '#CA8A04',
   pivot: '#E11D48', verdict: '#16A34A', idea: '#7C3AED', name: '#9333EA', ask10: '#EA580C', need: '#0891B2',
   try: '#CA8A04', fixfirst: '#E11D48', price: '#16A34A', sell: '#2347F5', sell2: '#2347F5', earn: '#12A150',
   fix: '#E11D48', grow: '#7C3AED',
 };
 
 export const CHIP: Record<MissionKind, string> = {
-  auto: '✨ Oasis plan', share: '🌱 Need', share2: '🌱 Need', rethink: '🌱 Need', talk: '🎯 Problem', talk2: '🎯 Problem',
+  auto: '✨ Oasis plan', test: '🎯 Test', test2: '🎯 Test', build: '🛠 Build', share: '🌱 Need', share2: '🌱 Need', rethink: '🌱 Need', talk: '🎯 Problem', talk2: '🎯 Problem',
   pivot: '🎯 Problem', verdict: '🎯 Problem', idea: '💡 Idea', name: '💡 Idea', ask10: '🙋 Ask', need: '🛠 Build',
   try: '🧪 Test', fixfirst: '🧪 Test', price: '🏷️ Price', sell: '💰 Sell', sell2: '💰 Sell', earn: '📈 Earn',
   fix: '🔧 Improve', grow: '🚀 Grow',
@@ -110,8 +110,8 @@ export function choose(s: SolveState, o: Outcome): SolveState {
     case 'talk2': if (o === 'ok') go(); else insertAfter(n, 'pivot'); break;
     case 'pivot':
       if (o === 'again') {
-        const i = n.plan.indexOf('talk');
-        if (i >= 0) { n.ph.talk = 'do'; n.pi = i; } else insertAfter(n, 'talk2');
+        const i = n.plan.indexOf('test');
+        if (i >= 0) { n.pi = i; } else insertAfter(n, 'test2');
       } else go();
       break;
     case 'ask10': if (o === 'bad') insertAfter(n, 'pivot'); else go(); break;
@@ -130,6 +130,38 @@ export function acceptKit(s: SolveState, kit: Kit): SolveState {
   n.needs = kit.needs.map((label) => ({ label, cost: 0 }));
   n.plan = dropFilled(n.plan);
   n.pi = Math.min(n.pi + 1, n.plan.length - 1);
+  return n;
+}
+
+export type TestResult = 'wait' | 'go' | 'more' | 'pivot';
+
+/** The Test mission decides by itself from the taps: 3 yes of the first 5 is a go. */
+export function testResult(s: SolveState, round2 = false): TestResult {
+  const n = s.talks.length;
+  const yes = yesTalks(s);
+  if (n < 3) return 'wait';
+  if (yes >= 3) return 'go';
+  if (round2 || n >= 8) return yes >= 2 ? 'go' : 'pivot';
+  if (n < 5 && yes + (5 - n) >= 3) return 'wait';
+  return yes === 0 ? 'pivot' : 'more';
+}
+
+/** Apply the Test result: go on, ask 5 more, or pause and rethink. */
+export function decideTest(s: SolveState): SolveState {
+  const n = clone(s);
+  const k = kind(n);
+  const r = testResult(n, k === 'test2');
+  const go = () => { if (isLast(n)) n.done = true; else n.pi += 1; };
+  if (r === 'go') go();
+  else if (r === 'more') insertAfter(n, 'test2');
+  else if (r === 'pivot') insertAfter(n, 'pivot');
+  return n;
+}
+
+/** Nobody replied yet: share again in one more group. */
+export function noReplies(s: SolveState): SolveState {
+  const n = clone(s);
+  insertAfter(n, 'share2');
   return n;
 }
 

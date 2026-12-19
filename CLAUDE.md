@@ -41,3 +41,8 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 6. Email summaries, mentor handoff, weekly numbers.
 7. Claude Code plugin exposing the brain.
 8. Privacy notice, consent, Kinyarwanda/French, launch checklist.
+
+
+## Status
+- Milestone 3 DONE: short path (Plan, Test, Build, Sell, Grow), dashboard home (one ask per problem), automation module, Claude plugin.
+- Next: Supabase-backed Store and login, real Claude key, domain, Kinyarwanda and French.
