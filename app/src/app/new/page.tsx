@@ -33,19 +33,19 @@ export default function NewPost() {
   };
   return (
     <form className="e-f" onSubmit={submit}>
-      <div><h1 className="e-h1">Report a problem</h1><p className="e-p" style={{ marginTop: 6 }}>Say what happens, to whom, and where. Echo checks it with affected people.</p></div>
-      <label className="e-fl">What is the problem?<input className="e-in" value={title} onChange={(e) => { setTitle(e.target.value); setErr(''); }} maxLength={160} placeholder="Students cannot find affordable printing" /></label>
-      <label className="e-fl">Tell the story in your words (optional)<textarea className="e-in" value={quote} onChange={(e) => { setQuote(e.target.value); setErr(''); }} maxLength={240} placeholder="Every week some tomatoes remain unsold and spoil." /></label>
-      <label className="e-fl">More detail (optional)<textarea className="e-in" value={body} onChange={(e) => { setBody(e.target.value); setErr(''); }} maxLength={600} /></label>
-      <label className="e-fl">Where?<input className="e-in" value={area} onChange={(e) => setArea(e.target.value)} maxLength={40} placeholder="Huye" /></label>
-      <div className="e-fl">Topic<div className="e-seg">{CATEGORIES.map((c) => <button key={c.id} type="button" className={'e-btn sm' + (cat === c.id ? ' on' : '')} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}</button>)}</div></div>
-      <div className="e-fl">How do you know about it?<div className="e-seg">
-        <button type="button" className={'e-btn sm' + (mine ? ' on' : '')} aria-pressed={mine} onClick={() => setMine(true)}>It happens to me</button>
-        <button type="button" className={'e-btn sm' + (!mine ? ' on' : '')} aria-pressed={!mine} onClick={() => setMine(false)}>I saw it happen</button>
+      <div><h1 className="e-h1">Report a problem</h1><p className="e-p" style={{ marginTop: 6 }}>What, who, where.</p></div>
+      <label className="e-fl"><span className="e-lab"><Icon name="flag" size={16} />Problem</span><input className="e-in" value={title} onChange={(e) => { setTitle(e.target.value); setErr(''); }} maxLength={160} placeholder="Students cannot find affordable printing" /></label>
+      <label className="e-fl"><span className="e-lab"><Icon name="chat" size={16} />In your words (optional)</span><textarea className="e-in" value={quote} onChange={(e) => { setQuote(e.target.value); setErr(''); }} maxLength={240} placeholder="Every week some tomatoes remain unsold and spoil." /></label>
+      <label className="e-fl"><span className="e-lab"><Icon name="evidence" size={16} />Details (optional)</span><textarea className="e-in" value={body} onChange={(e) => { setBody(e.target.value); setErr(''); }} maxLength={600} /></label>
+      <label className="e-fl"><span className="e-lab"><Icon name="pin" size={16} />Where</span><input className="e-in" value={area} onChange={(e) => setArea(e.target.value)} maxLength={40} placeholder="Huye" /></label>
+      <div className="e-fl" role="group" aria-label="Topic"><span className="e-lab"><Icon name="compass" size={16} />Topic</span><div className="e-seg">{CATEGORIES.map((c) => <button key={c.id} type="button" className={'e-btn sm' + (cat === c.id ? ' on' : '')} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}</button>)}</div></div>
+      <div className="e-fl" role="group" aria-label="How do you know"><span className="e-lab"><Icon name="user" size={16} />How do you know</span><div className="e-seg">
+        <button type="button" className={'e-btn sm' + (mine ? ' on' : '')} aria-pressed={mine} onClick={() => setMine(true)}>Me</button>
+        <button type="button" className={'e-btn sm' + (!mine ? ' on' : '')} aria-pressed={!mine} onClick={() => setMine(false)}>I saw it</button>
       </div></div>
-      <div className="e-toggle"><div><b>Protect my identity</b><small>Your name is not shown on the post.</small></div>
-        <button type="button" role="switch" aria-checked={anon} aria-label="Protect my identity" className="e-sw" onClick={() => setAnon(!anon)} /></div>
-      {!mine && <div className="e-banner">Reports from witnesses are labelled <b>Community report</b> until affected people confirm them.</div>}
+      <div className="e-toggle"><div><b style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="shield" size={18} />Hide my name</b></div>
+        <button type="button" role="switch" aria-checked={anon} aria-label="Hide my name" className="e-sw" onClick={() => setAnon(!anon)} /></div>
+      {!mine && <div className="e-banner">Marked <b>Unconfirmed</b> until people who have it say so.</div>}
       {err && <p className="e-err">{err}</p>}
       <button className="e-btn pri wide" type="submit" disabled={!ok}><Icon name="check" size={18} />Post</button>
     </form>

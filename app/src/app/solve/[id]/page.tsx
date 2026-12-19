@@ -12,6 +12,6 @@ export default function SolvePage() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setP(findProblem(id) ?? null), [id]);
   if (p === undefined) return null;
-  if (p === null) return <main className="home"><p className="hsub">Problem not found.</p><button className="scbtn" onClick={() => router.push('/')}>Back</button></main>;
+  if (p === null) return <main className="e-empty"><b>Problem not found</b><button className="e-btn sm" onClick={() => router.push("/")}>Back</button></main>;
   return <SolveFlow id={p.id} problem={p} onClose={() => router.push('/solve')} />;
 }

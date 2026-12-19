@@ -51,14 +51,14 @@ export default function Contributors() {
   return (
     <>
       <div className="e-pad" style={{ paddingBottom: 0, display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
-        <div><h1 className="e-h1">Contributors</h1><p className="e-p" style={{ marginTop: 6 }}>Students, graduates and professionals who help solvers.</p></div>
+        <div><h1 className="e-h1">People</h1><p className="e-p" style={{ marginTop: 6 }}>People who help solvers.</p></div>
         <button className="e-btn pri sm" onClick={() => setJoin(true)}><Icon name="plus" size={16} />Join</button>
       </div>
       <div className="e-chips">
         <button className="e-chip" aria-pressed={role === 'all'} onClick={() => setRole('all')}>All</button>
         {ROLES.map((r) => <button key={r.id} className="e-chip" aria-pressed={role === r.id} onClick={() => setRole(r.id)}>{r.label}</button>)}
       </div>
-      {shown.length ? shown.map((c) => <ContributorCard key={c.id} c={c} />) : <div className="e-empty"><b>Nobody yet</b>Be the first to join as this role.</div>}
+      {shown.length ? shown.map((c) => <ContributorCard key={c.id} c={c} />) : <div className="e-empty"><b>Nobody yet</b>Be the first.</div>}
       {join && <Join onClose={() => setJoin(false)} />}
     </>
   );

@@ -33,15 +33,15 @@ export default function Discover() {
     <>
       <div className="e-pad" style={{ paddingBottom: 0 }}>
         <h1 className="e-h1">Discover</h1>
-        <p className="e-p" style={{ marginTop: 6 }}>Problems ranked by evidence that people would pay, not by popularity.</p>
+        <p className="e-p" style={{ marginTop: 6 }}>Ranked by proof, not likes.</p>
       </div>
-      <div className="e-chips">
+      <div className="e-chips" role="group" aria-label="Filter by topic">
         <button className="e-chip" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>All</button>
         {CATEGORIES.map((c) => <button key={c.id} className="e-chip" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}</button>)}
       </div>
-      <div className="e-sec"><span className="e-h2">Verified opportunities</span></div>
-      {verified.length ? verified.map(card) : <div className="e-empty"><b>None yet</b>An opportunity needs confirmed people and some who would pay.</div>}
-      <div className="e-sec"><span className="e-h2">Still early</span></div>
+      <div className="e-sec"><span className="e-h2">Proven</span></div>
+      {verified.length ? verified.map(card) : <div className="e-empty"><b>None yet</b>Needs people who have it and people who would pay.</div>}
+      <div className="e-sec"><span className="e-h2">Early</span></div>
       {early.map(card)}
     </>
   );

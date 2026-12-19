@@ -19,6 +19,12 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 - Email: transactional provider, unsubscribe link.
 - Guarantee percentages and lender facts in the money guide are dated; show the date and say confirm with the office.
 
+## Design standard
+- Tokens only: colours, type, space, radius, motion and layers come from `app/src/ui/tokens.css`. No raw hex or px values for these in components.
+- WCAG 2.1/2.2 AA: text contrast 4.5:1 (tested in `app/src/ui/__tests__/tokens.test.ts`), every tap target at least 44px, keyboard reachable, screen-reader names match visible text.
+- Few words, icon first: short labels (1-3 words) with an icon; no sentence where a word works.
+- Before shipping UI: `npm run build && OASIS_MOCK=1 npx next start -p 3111`, then `npm run a11y` must print `Total problems: 0`.
+
 ## Target architecture (propose, then confirm with the owner before big choices)
 - TypeScript everywhere. Web app (PWA, mobile first) + API server + worker/scheduler.
 - Postgres for data. Same collections as the prototype: posts, metoo, fixed, pledge, squad, react, price, sales, ventures, msgs, reports, journey (jr), mentors, plus runs and outcomes.

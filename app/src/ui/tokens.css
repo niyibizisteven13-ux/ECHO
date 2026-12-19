@@ -1,0 +1,102 @@
+/*
+ * Echo design tokens. The one place for colour, type, space, shape, motion and layers.
+ * Components use these names only, never raw values.
+ * Contrast: every text colour below passes WCAG 2.1 AA (4.5:1) on every surface.
+ * This is checked by src/ui/__tests__/tokens.test.ts, so a change that breaks contrast fails the tests.
+ */
+:root {
+  color-scheme: dark;
+
+  /* colour: surfaces, darkest first */
+  --color-bg: #06080a;
+  --color-surface-1: #0d1210;
+  --color-surface-2: #131916;
+  --color-surface-3: #1a211d;
+  --color-line: #ffffff14;
+  --color-line-strong: #ffffff26;
+
+  /* colour: text */
+  --color-text: #f3f7f4;
+  --color-text-muted: #9aa8a1;
+  --color-text-subtle: #8a9891;
+  --color-text-soft: #dfe9e3;
+  --color-accent-text: #b8f5d3;
+  --color-warn-text: #ffd699;
+  --color-danger-text: #ffb3bd;
+  --scrim: #000000a8;
+
+  /* colour: brand and meaning */
+  --color-accent: #34e08a;
+  --color-accent-hover: #4af0a0;
+  --color-on-accent: #03150b;
+  --color-accent-soft: #34e08a1f;
+  --color-info: #5aa9ff;
+  --color-warn: #ffbd59;
+  --color-danger: #ff6b7e;
+
+  /* colour: answers (white marks sit on these) */
+  --color-yes: #15803d;
+  --color-maybe: #a16207;
+  --color-no: #be123c;
+
+  /* colour: full-screen Solve scenes (white on a dark tinted gradient) */
+  --scene-text: #ffffff;
+  --scene-text-muted: #ffffffd1;
+  --scene-fill: #ffffff14;
+  --scene-fill-strong: #ffffff26;
+  --scene-line: #ffffff33;
+  --scene-dash: #ffffff66;
+  --scene-ink: #000000;
+
+  /* type */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-display: clamp(36px, 9vw, 60px);
+  --weight-medium: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --leading-tight: 1.2;
+  --leading: 1.45;
+
+  /* space: 4px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* shape */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+
+  /* touch: every tap target is at least this big (Apple 44pt; Material asks 48dp) */
+  --tap: 44px;
+  --tap-lg: 48px;
+  --icon-sm: 18px;
+  --icon-md: 22px;
+  --icon-lg: 28px;
+
+  /* motion */
+  --dur-fast: 0.15s;
+  --dur: 0.25s;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* layers */
+  --z-top: 20;
+  --z-nav: 30;
+  --z-sheet: 60;
+  --z-modal: 1000;
+
+  /* layout */
+  --nav-h: 68px;
+  --top-h: 56px;
+}

@@ -31,15 +31,15 @@ export default function Home() {
       </Link>
       {first && (
         <Link href={'/solve/' + first.id} className="e-card hl" style={{ display: 'block' }}>
-          <div className="e-h2">Your next action</div>
+          <div className="e-h2" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Icon name="bolt" size={16} />Next</div>
           <p style={{ margin: '8px 0 4px', fontSize: 18, fontWeight: 800, lineHeight: 1.3 }}>{first.ask.text}</p>
           <p className="e-p" style={{ fontSize: 13.5 }}>{first.title}</p>
         </Link>
       )}
-      <div className="e-chips" role="tablist" aria-label="Filter posts">
+      <div className="e-chips" role="group" aria-label="Filter posts">
         {FILTERS.map((x) => <button key={x.id} className="e-chip" aria-pressed={f === x.id} onClick={() => setF(x.id)}>{x.label}</button>)}
       </div>
-      {shown.length === 0 ? <div className="e-empty"><b>Nothing here yet</b>Report a problem to start.</div> : shown.map((p) => <PostCard key={p.id} p={p} />)}
+      {shown.length === 0 ? <div className="e-empty"><b>Nothing yet</b><Link href="/new" className="e-btn sm" style={{ marginTop: 10 }}><Icon name="plus" size={18} />Report</Link></div> : shown.map((p) => <PostCard key={p.id} p={p} />)}
     </>
   );
 }

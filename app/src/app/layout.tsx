@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import '@/ui/tokens.css';
 import './globals.css';
 import '@/ui/ui.css';
 import { Shell } from '@/ui/Shell';
