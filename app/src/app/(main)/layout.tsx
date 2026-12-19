@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import '@/ui/tokens.css';
 import '../globals.css';
 import '@/ui/ui.css';
 import { Shell } from '@/ui/Shell';
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   description: 'Real problems, confirmed by real people, turned into businesses.',
 };
 
-export const viewport: Viewport = { themeColor: '#06080a', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#000000', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

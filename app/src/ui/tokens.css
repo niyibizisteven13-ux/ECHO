@@ -1,0 +1,117 @@
+/*
+ * Echo design tokens. The one place for colour, type, space, shape, motion and layers.
+ * Components use these names only, never raw values.
+ * Contrast: every text colour below passes WCAG 2.1 AA (4.5:1) on every surface.
+ * This is checked by src/ui/__tests__/tokens.test.ts, so a change that breaks contrast fails the tests.
+ */
+:root {
+  color-scheme: dark;
+
+  /* colour: black and white. Green only for Solve and success, blue only for links and "verified". */
+
+  /* surfaces, darkest first */
+  --color-bg: #000000;
+  --color-surface-1: #0a0a0a;
+  --color-surface-2: #161616;
+  --color-surface-3: #212121;
+  --color-line: #ffffff1a;
+  --color-line-strong: #ffffff30;
+
+  /* text */
+  --color-text: #ffffff;
+  --color-text-muted: #a8a8a8;
+  --color-text-subtle: #929292;
+  --color-text-soft: #e6e6e6;
+  --color-accent-text: #ffffff;
+  --color-warn-text: #e6e6e6;
+  --color-danger-text: #ffffff;
+  --scrim: #000000b3;
+
+  /* primary actions are white with black text */
+  --color-accent: #ffffff;
+  --color-accent-hover: #e6e6e6;
+  --color-on-accent: #000000;
+  --color-accent-soft: #ffffff1f;
+  --color-warn: #e6e6e6;
+  --color-danger: #ffffff;
+
+  /* the two colours: green for Solve, blue for links and verified */
+  --color-solve: #22c55e;
+  --color-on-solve: #000000;
+  --color-solve-soft: #22c55e26;
+  --color-info: #4ca3ff;
+  --color-link: #4ca3ff;
+  --color-on-link: #ffffff; /* the check inside the blue verified badge */
+
+  /* answers (white marks sit on these) */
+  --color-yes: #15803d;
+  --color-maybe: #404040;
+  --color-no: #2b2b2b;
+
+  /* full-screen scenes (camera, Solve) */
+  --scene-text: #ffffff;
+  --scene-text-muted: #ffffffd1;
+  --scene-fill: #ffffff14;
+  --scene-fill-strong: #ffffff26;
+  --scene-line: #ffffff33;
+  --scene-dash: #ffffff66;
+  --scene-ink: #000000;
+
+  /* text cards for posts: three greys (white text) and white (black text) */
+  --card-1: #000000;
+  --card-2: #262626;
+  --card-3: #525252;
+  --card-4: #ffffff;
+
+  /* type */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-display: clamp(36px, 9vw, 60px);
+  --weight-medium: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --leading-tight: 1.2;
+  --leading: 1.45;
+
+  /* space: 4px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* shape */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+
+  /* touch: every tap target is at least this big (Apple 44pt; Material asks 48dp) */
+  --tap: 44px;
+  --tap-lg: 48px;
+  --icon-sm: 18px;
+  --icon-md: 22px;
+  --icon-lg: 28px;
+
+  /* motion */
+  --dur-fast: 0.15s;
+  --dur: 0.25s;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* layers */
+  --z-top: 20;
+  --z-nav: 30;
+  --z-sheet: 60;
+  --z-modal: 1000;
+
+  /* layout */
+  --nav-h: 68px;
+  --top-h: 56px;
+}

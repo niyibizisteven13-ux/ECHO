@@ -2,6 +2,7 @@ import type { Problem } from '@/brain/types';
 import { emit } from '@/lib/bus';
 import { addAnswers, type MyAnswers } from '@/evidence/score';
 import { emptyEvidence, type Evidence, type Origin, type SolutionEvidence } from '@/evidence/types';
+import type { Media } from '@/lib/media';
 
 export type Category = 'transport' | 'water' | 'food' | 'education' | 'money' | 'energy' | 'work' | 'other';
 export const CATEGORIES: Array<{ id: Category; label: string; hue: number }> = [
@@ -28,6 +29,8 @@ export interface StoredProblem extends Problem {
   evidence?: Evidence;
   /** Credit for the original source, for social, journalism, research and organization posts. */
   source?: { name: string; url?: string };
+  /** A photo (kept on this phone) or a text card colour. None: Echo draws a picture. */
+  media?: Media;
   /** An idea that needs backing. Echo does not handle the money. */
   pitch?: { ask: number; uses: string[]; needs: Array<'money' | 'skills' | 'tools' | 'mentor'>; proof?: string };
 }

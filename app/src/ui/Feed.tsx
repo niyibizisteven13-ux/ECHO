@@ -1,0 +1,140 @@
+'use client';
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { loadAdoptions, toggleAdopt } from '@/accounts/account';
+import { toolsOf } from '@/accounts/types';
+import { effectiveOrigin } from '@/evidence/score';
+import { useLocal } from '@/lib/bus';
+import { loadOffers, OFFER_LABEL, PITCH_WARNING } from '@/lib/offers';
+import { loadMe, saveMe, type Category, type StoredProblem } from '@/lib/problems';
+import { CAT_EMOJI } from '@/lib/report';
+import { useAccount, useActive, useProblems } from './hooks';
+import { Verified } from './Verified';
+import { Icon } from './Icon';
+import { Media } from './Media';
+import { BackSheet, EvidenceSheet, ProofSheet, SolveSheet } from './sheets';
+import { StorySheet } from './StorySheet';
+import { ago, usePost } from './usePost';
+import { Em, Glyph } from '@/ui/Glyph';
+
+const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
+const emojiOf = (p: StoredProblem) => CAT_EMOJI[(p.category as Category) ?? 'other'] ?? '📌';
+
+function share(p: StoredProblem) {
+  const url = `${location.origin}/post/${p.id}`;
+  const text = `${p.title} — do you have this problem too?`;
+  if (navigator.share) { navigator.share({ title: 'Echo', text, url }).catch(() => {}); return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(`${text} ${url}`), '_blank', 'noopener,noreferrer');
+}
+
+/** One post, like Instagram: who and where on top, the square picture, actions, then the words. */
+export function Card({ p }: { p: StoredProblem }) {
+  const { mine, ev, origin } = usePost(p);
+  const [sheet, setSheet] = useState<'solve' | 'back' | 'proof' | 'add' | 'story' | null>(null);
+  const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
+  const account = useAccount();
+  const tools = toolsOf(account);
+  const adopted = useLocal(() => loadAdoptions(p.id), [], [p.id]);
+  const mineOn = !!account && adopted.some((x) => x.by === (account.org || account.name));
+  const [burst, setBurst] = useState(0);
+  const last = useRef(0);
+  const metoo = () => saveMe(p.id, { ...loadMe(p.id), experienced: !loadMe(p.id).experienced });
+  const tap = () => {
+    const t = Date.now();
+    if (t - last.current < 300) { if (!loadMe(p.id).experienced) metoo(); setBurst((b) => b + 1); }
+    last.current = t;
+  };
+  const unconfirmed = origin === 'community' && effectiveOrigin(origin, ev) === 'community';
+  const time = ago(p.at);
+  return (
+    <article className="f-card" aria-label={p.title}>
+      <header className="f-head">
+        <span className="f-av" aria-hidden="true"><Glyph e={emojiOf(p)} size={22} /></span>
+        <span className="f-who">
+          <b>{p.source ? <span className="f-by">{p.source.name}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
+          <small>{[p.source ? p.area : '', time, p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
+        </span>
+        <button type="button" className="f-solve" onClick={() => setSheet('solve')}><Icon name="bolt" size={18} />Solve</button>
+      </header>
+
+      <div className="f-media" onClick={tap}>
+        <Media p={p} />
+        {burst > 0 && <span key={burst} className="f-burst" aria-hidden="true"><Glyph e="🙋" /></span>}
+      </div>
+
+      <div className="f-acts">
+        <button type="button" className={'f-act' + (mine.experienced ? ' on' : '')} aria-pressed={mine.experienced} aria-label={`Me too, ${ev.affected}`} onClick={metoo}>
+          <span aria-hidden="true"><Glyph e="🙋" /></span><b>{short(ev.affected)}</b>
+        </button>
+        <button type="button" className="f-act" aria-label={`Proof, ${ev.wouldPay} would pay`} onClick={() => setSheet('proof')}>
+          <span aria-hidden="true"><Glyph e="💵" /></span><b>{short(ev.wouldPay)}</b>
+        </button>
+        <button type="button" className="f-act" aria-label="Share" onClick={() => share(p)}><span aria-hidden="true"><Glyph e="↗️" /></span></button>
+        {tools.has('story') && <button type="button" className="f-act" aria-label="Story kit" onClick={() => setSheet('story')}><span aria-hidden="true"><Glyph e="📰" /></span></button>}
+        {tools.has('adopt') && account && (
+          <button type="button" className={'f-act' + (mineOn ? ' on' : '')} aria-pressed={mineOn} aria-label="We're on it" onClick={() => toggleAdopt(p.id, account)}>
+            <span aria-hidden="true"><Glyph e="🤝" /></span>
+          </button>
+        )}
+        <button type="button" className={'f-act end' + (mine.saved ? ' on' : '')} aria-pressed={mine.saved} aria-label="Save" onClick={() => saveMe(p.id, { ...loadMe(p.id), saved: !loadMe(p.id).saved })}>
+          <span aria-hidden="true"><Glyph e="🔖" /></span>
+        </button>
+      </div>
+
+      {adopted.length > 0 && (
+        <p className="f-on"><span aria-hidden="true"><Em>{"🤝 "}</Em></span>{adopted.map((a, i) => <span key={a.by}>{i > 0 && ', '}{a.by}{a.verified && <Verified size={14} />}</span>)} {adopted.length > 1 ? 'are' : 'is'} on it
+          {adopted.some((a) => !a.verified) && <small> · not verified</small>}</p>
+      )}
+      <div className="f-text">
+        <h2 className="f-title">{p.title}</h2>
+        {(p.quote || p.body) && <p className="f-quote">{p.quote ? `“${p.quote}”` : p.body}</p>}
+      </div>
+
+      {p.pitch && (
+        <section className="f-pitch" aria-label="Pitch">
+          <div className="f-pitch-h"><b>Pitch</b>{offers.length > 0 && <span className="e-pill">{offers.length} {offers.length === 1 ? 'offer' : 'offers'}</span>}</div>
+          {p.pitch.ask > 0 && <p className="ask"><b>RWF {p.pitch.ask.toLocaleString('en-US')}</b> to start</p>}
+          {p.pitch.uses.length > 0 && <ul>{p.pitch.uses.map((u) => <li key={u}>{u}</li>)}</ul>}
+          <p className="nd">Needs: {p.pitch.needs.map((n) => OFFER_LABEL[n]).join(', ')}{p.pitch.proof ? ` · Proof: ${p.pitch.proof}` : ''}</p>
+          <small>{PITCH_WARNING}</small>
+          <button type="button" className="e-btn pri wide" onClick={() => setSheet('back')}><Icon name="handshake" size={18} />Back this idea</button>
+        </section>
+      )}
+
+      {sheet === 'solve' && <SolveSheet p={p} onClose={() => setSheet(null)} />}
+      {sheet === 'back' && <BackSheet p={p} onClose={() => setSheet(null)} />}
+      {sheet === 'proof' && <ProofSheet p={p} onAdd={() => setSheet('add')} onClose={() => setSheet(null)} />}
+      {sheet === 'add' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}
+      {sheet === 'story' && <StorySheet p={p} onClose={() => setSheet(null)} />}
+    </article>
+  );
+}
+
+/** Stories on top: my post button, then each problem I am solving with a ring that fills as it moves. */
+export function Stories() {
+  const active = useActive();
+  const posts = useProblems();
+  return (
+    <nav className="st-row" aria-label="My projects">
+      <Link href="/new" className="st-item">
+        <span className="st-ring add"><span className="st-in"><Icon name="plus" size={26} /></span></span>
+        <small>Post</small>
+      </Link>
+      {active.map((a) => {
+        const p = posts.find((x) => x.id === a.id);
+        return (
+          <Link key={a.id} href={a.state ? `/solve/${a.id}` : `/team/${a.id}`} className="st-item" aria-label={`${a.title}, ${a.pct}% done`}>
+            <span className="st-ring" style={{ ['--p' as string]: `${a.pct}%` }}><span className="st-in" aria-hidden="true"><Glyph e={p ? emojiOf(p) : '📌'} size={28} /></span></span>
+            <small aria-hidden="true">{a.ask.text.replace(/^\p{Extended_Pictographic}\S*\s/u, '')}</small>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** The feed: cards one under the other. */
+export function Feed({ posts }: { posts: StoredProblem[] }) {
+  if (!posts.length) return <div className="e-empty"><b>No problems yet</b><Link href="/new" className="e-btn sm">Post</Link></div>;
+  return <div className="f-list">{posts.map((p) => <Card key={p.id} p={p} />)}</div>;
+}

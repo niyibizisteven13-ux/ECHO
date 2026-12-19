@@ -10,14 +10,27 @@ Echo: a problem-solving app for Rwanda. Person sends a problem (Echo app or What
 Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Improve, Grow. The user sees about 12 short missions, not 11 stages. Three paths: Sell, Fix together, Connect.
 
 ## Hard rules
-- No payments, fees or money handling inside Echo. Solutions earn money for the person through their own mobile money or bank.
-- Only invited Contributors can write. Enforce on the server, not only in the UI.
-- Never store phone numbers beyond a hashed id. Block phone numbers in forms and AI input.
+- Money (owner decision, Dec 2026): only for paid help. A solver pays Echo, Echo keeps a fee (10%, `app/src/help/money.ts` and `0004_paid_help.sql`), and the helper is paid when the solver confirms the work. Money moves only through a licensed payment company; "paid", refunds and payouts are written by the server after the company confirms, never by a tap. Practice mode (no money moves) until the owner connects one. Posting, me too and the Solve path stay free. Solutions still earn money for the person through their own mobile money or bank.
+- Only invited Contributors can write. Enforce on the server, not only in the UI. One exception: members may open a paid-help request to a contributor and chat inside their own requests (`0004_paid_help.sql`).
+- Phone numbers: only the person's own WhatsApp number, given with consent for Echo's bot (`app/src/lib/contact.ts`). On the server it is encrypted (AES-256-GCM), found by a salted hash, in `contact_points`, which no user can read. Never shown to anyone: the bot passes messages. Block phone numbers and emails everywhere else (posts, chat, AI input); the database checks chat too.
 - AI output is plain text. Link only https. Every AI answer says it can be wrong and shows sources.
 - Private data never goes into web-search queries. Send only public title, category and place.
-- WhatsApp: official Business Platform only, opt-in first, 24-hour window then approved templates, no messages 20:00-07:00 Africa/Kigali, max one nudge a day, always "Reply STOP to end". Echo never messages a person's contacts.
+- WhatsApp: official Business Platform only, opt-in first, 24-hour window then approved templates, no messages 20:00-07:00 Africa/Kigali, max one nudge a day, always "Reply STOP to end". Echo never messages a person's contacts: it only messages people who gave their own number or email and agreed.
 - Email: transactional provider, unsubscribe link.
 - Guarantee percentages and lender facts in the money guide are dated; show the date and say confirm with the office.
+
+## Design standard
+- Shape of the app: viewing is like Instagram (Home = stories for my projects on top, then a feed of post cards: picture, Me too / Proof / Share / Save, words, Solve). Posting is like TikTok (`/new`: full-screen capture with Photo or Text card, then one caption screen; Oasis picks the topic). Photos are redrawn on a canvas (shrinks them, removes EXIF/GPS) and kept on the phone. Tabs: Home, Discover, + (post), Solve, You.
+- Colour: black and white only. Green (`--color-solve`) only for Solve (Solve button, Solve action, progress rings); blue (`--color-link`) only for links and "verified". Tested in `tokens.test.ts`.
+- Icons, not emoji: data may name things with an emoji, but screens draw one-colour line icons through `app/src/ui/Glyph.tsx` (`<Glyph e="…" />`, `<Em>{text}</Em>`). `npm run a11y` fails if a colour emoji is visible. Few words, more icons.
+- Logos: Echo has its own mark (`app/src/ui/EchoMark.tsx`). Anything made by AI shows the Oasis logo, never a generic AI sparkle; the Oasis button (`app/src/ui/Oasis.tsx`) opens Oasis.
+- Automation in the app: Solve taps and new posts become events; `app/src/automation/outbox.ts` plans the messages with the same rules as the server (quiet hours, one nudge a day, 24-hour window, STOP) and the Oasis button shows them as "Will send". Practice only: nothing is sent until the owner connects WhatsApp/email.
+- Accounts (`app/src/accounts`, `/join`): one general account for everyone (name, then follow topics/area). In Edit profile a person adds roles to their bio: Journalist, Researcher, Organization, Leader, Business, Helper. Roles add tools (journalist/researcher: Story kit with numbers, cautions and a dated citation, plus CSV of public numbers; organization/leader/business: "We're on it") and never write access. Organizations show "not verified" until an admin verifies them on the server (`supabase/migrations/0002_accounts.sql`, tested in `app/src/db/__tests__/rls.test.ts`). Login: 6-digit email code (`/login`, `app/src/auth`, see docs/LOGIN.md); without the two public Supabase keys the account stays on the phone. Local stack is native Ubuntu (no Docker): `scripts/local`.
+- Paid help (`app/src/help`, `/help/ask/[postId]`, `/help/[id]`, `/contributors/desk`): Solve → Pay a helper → pick (verified first) → ask → price from the helper → pay → work → confirm. One state per screen, chat under it. Sample helpers answer by themselves, labelled Sample. Bot relay: WhatsApp replies join the open chat (`/api/whatsapp/webhook`), email replies to `help+<id>@domain` (`/api/inbound/email`). Posting asks once for a WhatsApp number or email ("Get replies"). `contributors.<domain>` opens the helper desk (`src/proxy.ts`). The verified badge (`app/src/ui/Verified.tsx`) is the same everywhere. See docs/PAID_HELP.md.
+- Tokens only: colours, type, space, radius, motion and layers come from `app/src/ui/tokens.css`. No raw hex or px values for these in components.
+- WCAG 2.1/2.2 AA: text contrast 4.5:1 (tested in `app/src/ui/__tests__/tokens.test.ts`), every tap target at least 44px, keyboard reachable, screen-reader names match visible text.
+- One thing per screen: Oasis does the work (plans, writes messages, prices, counts, decides); the person taps one button, then taps what happened. Big icon, title of 4 words or fewer (tested in `app/src/solve/__tests__/one.test.ts`), no "I did it" or "What happened?" screens. What Oasis did shows as small ticks; details open only on tap.
+- Before shipping UI: `npm run build && OASIS_MOCK=1 npx next start -p 3111`, then `npm run a11y` must print `Total problems: 0` and `npm run e2e` must PASS.
 
 ## Target architecture (propose, then confirm with the owner before big choices)
 - TypeScript everywhere. Web app (PWA, mobile first) + API server + worker/scheduler.
@@ -35,7 +48,7 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 ## Milestones
 1. (DONE) Repo, TypeScript app skeleton, Postgres schema, auth (Contributors only), seed data.
 2. (DONE, browser-local data) Port the Solve path and Oasis plan from the prototype (web, mobile first). Not yet ported: feed, me-too/pledges/squads, mentors, money guide, Oasis chat panel, YouTube/Instagram embeds.
-3. Oasis brain: triage + plan builder + coach as a server module with tests and a mock mode.
+3. (DONE) Oasis brain: triage + plan builder + coach as a server module (`app/src/brain/index.ts`) with tests and a mock mode. "Stuck? Ask Oasis" opens the coach. Not yet: Oasis chat panel, web research with sources, rate limiting.
 4. Feed, me-too, pledges, squads, mentors.
 5. WhatsApp webhook (sandbox), click-to-chat test message, reminders, quiet hours.
 6. Email summaries, mentor handoff, weekly numbers.
@@ -44,6 +57,8 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 
 
 ## Status
+- Oasis brain DONE (branch claude/oasis-brain-m3): triage (phone block, 112 for emergencies, Sell/Fix together/Connect path), coach for every mission with mock mode, /api/oasis/triage and /api/oasis/coach, "Stuck? Ask Oasis" opens the coach. Code in app/src/brain.
 - Milestone 3 DONE: short path (Plan, Test, Build, Sell, Grow), dashboard home (one ask per problem), automation module, Claude plugin.
-- Next: Supabase-backed Store and login, real Claude key, domain, Kinyarwanda and French.
+- Paid help DONE in practice mode (no money or messages move): flow, bot relay, helper desk, verified badge, database rules (`0004_paid_help.sql`, tested). Owner to choose: payment company, fee, WhatsApp/email accounts, domain.
+- Login DONE (email code, tested against real Supabase Auth on this computer with `npm run e2e:auth`). Next: Supabase project and keys (owner), move posts/me-too/Solve progress to the database, real Claude key, domain, Kinyarwanda and French.
 - Milestone 4 DONE: evidence model (origins, 3 scores, stop rule, ladder), contributors (unpaid) with team plans, 5-tab shell and redesign. Rules: no money in the app; sample data is always labelled Sample; invitations are saved locally until accounts exist.

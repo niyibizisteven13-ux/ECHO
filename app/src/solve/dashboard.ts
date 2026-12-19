@@ -1,23 +1,22 @@
-import { kind, pct, sum, testResult, yesTalks, type SolveState } from './engine';
+import { kind, pct, sum, yesTalks, type SolveState } from './engine';
 
 export interface Ask { text: string; cta: string }
 
 /** The one thing Echo needs from the person right now. Everything else Echo does by itself. */
 export function askFor(s: SolveState): Ask {
-  if (s.done) return { text: 'All done. Echo will check in every Monday.', cta: 'Open' };
+  if (s.done) return { text: '🎉 All done', cta: 'Open' };
   const k = kind(s);
   switch (k) {
-    case 'auto': return { text: 'Check your plan and tap Start.', cta: 'See plan' };
+    case 'auto': return { text: '✨ Oasis is planning', cta: 'Open' };
     case 'test': case 'test2':
-      return s.talks.length < 3
-        ? { text: `Tap what ${3 - s.talks.length} more ${3 - s.talks.length === 1 ? 'person' : 'people'} said.`, cta: 'Tap answers' }
-        : { text: testResult(s, k === 'test2') === 'go' ? 'Good news: enough YES. See your result.' : 'See your result.', cta: 'See result' };
-    case 'build': return { text: 'Open Claude to build it, then tap It is ready.', cta: 'Build' };
-    case 'sell': case 'sell2':
-      return s.sales.length === 0 ? { text: 'Make your first sale today.', cta: 'Sell' } : { text: 'Log today\'s sales.', cta: 'Log sales' };
-    case 'grow': return { text: 'Ask each customer to bring one more.', cta: 'Grow' };
-    case 'pivot': case 'rethink': return { text: 'Ask 3 more people, or keep going.', cta: 'Decide' };
-    default: return { text: 'Do the next step.', cta: 'Continue' };
+      return s.talks.length === 0
+        ? { text: '💬 Send to 5 people', cta: 'Send' }
+        : { text: `💬 ${yesTalks(s)}/3 yes`, cta: 'Tap answers' };
+    case 'build': return { text: '🛠️ Build it', cta: 'Build' };
+    case 'sell': case 'sell2': return s.sales.length === 0 ? { text: '💰 Make 1 sale', cta: 'Sell' } : { text: `💰 ${s.sales.length} sold`, cta: 'Sell more' };
+    case 'grow': return { text: '🚀 Bring 1 more each', cta: 'Grow' };
+    case 'pivot': case 'rethink': return { text: '🤔 Not proven yet', cta: 'Decide' };
+    default: return { text: '➡️ Next step', cta: 'Open' };
   }
 }
 

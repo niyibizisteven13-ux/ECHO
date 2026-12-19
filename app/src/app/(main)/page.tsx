@@ -1,43 +1,36 @@
 'use client';
-import Link from 'next/link';
 import { useState } from 'react';
-import type { Origin } from '@/evidence/types';
-import { PostCard } from '@/ui/PostCard';
-import { Stories } from '@/ui/Stories';
-import { useActive, useProblems } from '@/ui/hooks';
+import { businessPotential, problemConfidence } from '@/evidence/score';
+import { follows } from '@/accounts/account';
+import { evidenceFor, loadMe } from '@/lib/problems';
+import { EchoMark } from '@/ui/EchoMark';
+import { Feed, Stories } from '@/ui/Feed';
+import { useAccount, useProblems } from '@/ui/hooks';
 
-const FILTERS: Array<{ id: string; label: string; test: (o: Origin, pitch: boolean) => boolean }> = [
-  { id: 'all', label: 'All', test: () => true },
-  { id: 'pitch', label: 'Pitches', test: (_o, pitch) => pitch },
-  { id: 'direct', label: 'From people', test: (o) => o === 'direct' || o === 'community' },
-  { id: 'signals', label: 'Signals', test: (o) => o === 'social' || o === 'journalism' || o === 'research' },
-  { id: 'challenges', label: 'Challenges', test: (o) => o === 'organization' },
-  { id: 'updates', label: 'Updates', test: (o) => o === 'update' },
-];
-
+/** Home, like Instagram: my projects as stories, then a feed of problem posts. "Following" shows my topics and area; "Proven" puts the strongest evidence first; "Pitches" shows ideas that need backing. */
 export default function Home() {
   const posts = useProblems();
-  const active = useActive();
-  const [f, setF] = useState('all');
-  const [cat, setCat] = useState('all');
-  const test = FILTERS.find((x) => x.id === f)!.test;
-  const shown = posts.filter((p) => test(p.origin ?? 'community', !!p.pitch) && (cat === 'all' || p.category === cat));
-  const first = active.find((a) => a.pct < 100);
+  const account = useAccount();
+  const [tab, setTab] = useState<'new' | 'following' | 'proven' | 'pitch'>('new');
+  const canFollow = !!account && (account.topics.length > 0 || !!account.area);
+  const hasPitch = posts.some((p) => p.pitch);
+  const shown = tab === 'new' ? posts : tab === 'pitch' ? posts.filter((p) => p.pitch) : tab === 'following' ? posts.filter((p) => follows(account, p)) : [...posts].sort((a, b) => {
+    const s = (p: typeof a) => { const e = evidenceFor(p, loadMe(p.id)); return problemConfidence(e, p.origin ?? 'community') + businessPotential(e); };
+    return s(b) - s(a);
+  });
   return (
-    <>
-      <h1 className="e-sr">Home</h1>
-      <Stories cat={cat} onCat={setCat} />
-      {first && (
-        <Link href={'/solve/' + first.id} className="e-card hl" style={{ display: 'block' }}>
-          <div className="e-h2">Your next action</div>
-          <p style={{ margin: '8px 0 4px', fontSize: 18, fontWeight: 800, lineHeight: 1.3 }}>{first.ask.text}</p>
-          <p className="e-p" style={{ fontSize: 13.5 }}>{first.title}</p>
-        </Link>
-      )}
-      <div className="e-chips" role="tablist" aria-label="Filter posts">
-        {FILTERS.map((x) => <button key={x.id} className="e-chip" aria-pressed={f === x.id} onClick={() => setF(x.id)}>{x.label}</button>)}
-      </div>
-      {shown.length === 0 ? <div className="e-empty"><b>Nothing here yet</b>Report a problem to start.</div> : shown.map((p) => <PostCard key={p.id} p={p} />)}
-    </>
+    <div className="f-page">
+      <header className="f-top">
+        <h1 className="f-brand"><EchoMark size={28} />Echo</h1>
+        <div className="f-tabs" role="group" aria-label="Feed">
+          <button type="button" aria-pressed={tab === 'new'} onClick={() => setTab('new')}>For you</button>
+          {canFollow && <button type="button" aria-pressed={tab === 'following'} onClick={() => setTab('following')}>Following</button>}
+          <button type="button" aria-pressed={tab === 'proven'} onClick={() => setTab('proven')}>Proven</button>
+          {hasPitch && <button type="button" aria-pressed={tab === 'pitch'} onClick={() => setTab('pitch')}>Pitches</button>}
+        </div>
+      </header>
+      <Stories />
+      <Feed posts={shown} />
+    </div>
   );
 }

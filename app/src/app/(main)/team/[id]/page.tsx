@@ -6,6 +6,8 @@ import { approve, invite, match, progressOf, totalHours } from '@/contributors/p
 import { roleLabel, ROLES, type RoleId } from '@/contributors/types';
 import { findProblem } from '@/lib/problems';
 import { useLocal } from '@/lib/bus';
+import { OasisMark } from '@/solve/OasisMark';
+import { Verified } from '@/ui/Verified';
 import { useState } from 'react';
 import { ContributorCard } from '@/ui/ContributorCard';
 import { Sheet } from '@/ui/Sheet';
@@ -41,7 +43,7 @@ export default function TeamPage() {
     <>
       <div style={{ padding: '12px 16px 0' }}><Link href={'/post/' + id} className="e-btn sm ghost"><Icon name="back" size={16} />Back</Link></div>
       <div className="e-pad" style={{ paddingBottom: 0 }}>
-        <span className="e-pill ac"><Icon name="spark" size={12} />Oasis proposes</span>
+        <span className="e-pill ac"><OasisMark size={14} />Oasis proposes</span>
         <h1 className="e-h1" style={{ marginTop: 10 }}>Your team plan</h1>
         <p className="e-p" style={{ marginTop: 6 }}>{p.title}</p>
       </div>
@@ -67,7 +69,7 @@ export default function TeamPage() {
                 {best.length ? best.map((c) => (
                   <div className="e-sugi" key={c.id}>
                     <span className="e-av" style={{ width: 36, height: 36, fontSize: 14 }}>{c.name[0]}</span>
-                    <div><b>{c.name}</b><small>{c.location}{c.verified ? ' · Verified' : ''}</small></div>
+                    <div><b>{c.name}{c.verified && <Verified />}</b><small>{c.location}</small></div>
                     <button className="e-btn sm" onClick={() => saveTeam(id, invite(team, a.id, c))}>Invite</button>
                   </div>
                 )) : <p className="e-p" style={{ fontSize: 13.5 }}>Nobody with this role yet.</p>}

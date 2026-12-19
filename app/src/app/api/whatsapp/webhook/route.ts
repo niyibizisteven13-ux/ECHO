@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { buildKit } from '@/brain/oasis';
 import { encrypt, hashPhone, validSignature } from '@/automation/crypto';
-import { isStop } from '@/automation/policy';
+import { relayInbound } from '@/help/inbound';
+import { routeWhatsApp } from '@/help/relay';
 import { getStore, sender } from '@/automation/runtime';
 import { handleEvent, processDue } from '@/automation/store';
 import { claudeModel } from '@/lib/claude';
@@ -30,10 +31,13 @@ export async function POST(req: Request) {
     const known = await store.contact(id);
     const c = known ?? { id, channels: { whatsapp: { to: encrypt(m.from, dataKey), optedIn: true } }, optedOut: false };
     c.lastInboundAt = now;
-    if (isStop(m.text.body)) { c.optedOut = true; await store.saveContact(c); continue; }
+    const route = routeWhatsApp(m.text.body, await store.openThreadFor(id));
+    if (route.kind === 'stop') { c.optedOut = true; await store.saveContact(c); continue; }
     c.optedOut = false;
     c.channels.whatsapp = { to: c.channels.whatsapp?.to ?? encrypt(m.from, dataKey), optedIn: true };
     await store.saveContact(c);
+    // A reply in a paid-help chat: the bot passes it to the other person.
+    if (route.kind === 'help') { await relayInbound(store, { requestId: route.requestId, contactId: id, text: m.text.body, via: 'whatsapp' }, now); continue; }
     if (!known) {
       // First message is the problem. Oasis builds the plan and Echo replies.
       const title = m.text.body.slice(0, 160);
