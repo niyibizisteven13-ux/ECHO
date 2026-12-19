@@ -1,0 +1,127 @@
+'use client';
+/* eslint-disable @next/next/no-img-element -- photos are local data URLs; next/image cannot optimise them */
+import { useEffect, useState } from 'react';
+import { creditName, creditOrigin } from '@/accounts/types';
+import { postEvents, record } from '@/automation/outbox';
+import { cardInk, cardVar, savePhoto, type Media } from '@/lib/media';
+import { bakePhoto, loadImage } from '@/lib/photoEdit';
+import { CATEGORIES, loadMine, saveMine, type Category } from '@/lib/problems';
+import { CAT_EMOJI, guessCategory, makeReport } from '@/lib/report';
+import { loadContact } from '@/lib/contact';
+import { OFFER_LABEL, PITCH_WARNING, type OfferKind } from '@/lib/offers';
+import { hasPhone } from '@/lib/privacy';
+import type { Draft } from '@/lib/draft';
+import { useAccount } from '@/ui/hooks';
+import { Icon } from '@/ui/Icon';
+import { Glyph } from '@/ui/Glyph';
+
+/** Step 3, like Instagram's last screen: caption, location, topic, then Share. */
+export function ShareStep({ d, set, onBack, onDone }: {
+  d: Draft; set: (p: Partial<Draft>) => void; onBack: () => void; onDone: (id: string, askContact: boolean) => void;
+}) {
+  const account = useAccount();
+  const canCredit = !!account?.org;
+  const [err, setErr] = useState('');
+  const [final, setFinal] = useState<string | null>(null);
+  const [topics, setTopics] = useState(false);
+  const photo = d.mode === 'photo' && !!d.photo;
+
+  // The edited photo, redrawn once (crop and filter written into the pixels; no EXIF).
+  useEffect(() => {
+    let on = true;
+    if (photo && d.photo) loadImage(d.photo).then((i) => { if (on) setFinal(bakePhoto(i, d.edits)); }).catch(() => { if (on) setFinal(d.photo); });
+    return () => { on = false; };
+  }, [photo, d.photo, d.edits]);
+
+  const guessed = guessCategory(d.text);
+  const cat: Category = d.topic || guessed;
+  const label = CATEGORIES.find((c) => c.id === cat)?.label ?? 'Other';
+  const known = d.topic !== '' || d.text.trim().length > 3;
+  const { needs } = d;
+
+  const post = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const res = makeReport({ text: d.text, area: d.area, saw: d.saw });
+    if (!res.ok) { setErr(res.message); return; }
+    const url = d.link.trim();
+    const credit = d.credit && canCredit;
+    if (credit && url && !/^https:\/\/[^\s]+$/.test(url)) { setErr('Link must start with https://'); return; }
+    if (d.pitch && hasPhone(`${d.uses} ${d.proof}`)) { setErr('Please remove phone numbers. Echo never stores them.'); return; }
+    if (photo && !final) { setErr('One moment, the photo is still being made.'); return; }
+    const pitched = d.pitch ? {
+      ask: needs.includes('money') ? Math.min(50000000, Math.max(0, Math.round(+d.ask.replace(/\D/g, '') || 0))) : 0,
+      uses: needs.includes('money') ? d.uses.split('\n').map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 4) : [],
+      needs: needs.length ? needs : (['skills'] as OfferKind[]),
+      proof: d.proof.trim().slice(0, 120) || undefined,
+    } : undefined;
+    let media: Media | undefined = d.mode === 'text' ? { kind: 'text', bg: d.bg } : undefined;
+    if (photo && final) media = savePhoto(res.post.id, final) ? { kind: 'photo' } : undefined;
+    const base = { ...res.post, category: cat, media, pitch: pitched };
+    const p = credit && account
+      ? { ...base, anon: false, origin: creditOrigin(account), source: { name: creditName(account), url: url || undefined } }
+      : base;
+    saveMine([p, ...loadMine()]);
+    record(postEvents(p.id, p, p.at), p.title, p.at);
+    // Once: where Echo's bot sends replies and updates about this post.
+    onDone(p.id, !loadContact());
+  };
+
+  return (
+    <form className="c-wrap" onSubmit={post}>
+      <header className="c-top">
+        <button type="button" className="c-ib" aria-label="Back" onClick={onBack}><Icon name="back" size={22} /></button>
+        <h1>New post</h1>
+        <span />
+      </header>
+      <div className="c-row">
+        <div className="c-thumb" aria-hidden="true" style={d.mode === 'text' ? { background: cardVar(d.bg), color: cardInk(d.bg) } : undefined}>
+          {photo ? (final ? <img src={final} alt="" /> : null) : <span>{d.text}</span>}
+        </div>
+        <textarea className="c-text" value={d.text} maxLength={400} rows={5} autoFocus aria-label="Write a caption"
+          placeholder="Write a caption: what is the problem?" onChange={(e) => { set({ text: e.target.value }); setErr(''); }} />
+      </div>
+      <ul className="c-list">
+        <li><label className="c-opt"><span aria-hidden="true"><Icon name="pin" size={22} /></span><input value={d.area} maxLength={40} aria-label="Add location" placeholder="Add location" onChange={(e) => set({ area: e.target.value })} /></label></li>
+        <li>
+          <button type="button" className="c-opt" aria-expanded={topics} onClick={() => setTopics(!topics)}>
+            <span aria-hidden="true"><Glyph e={known ? CAT_EMOJI[cat] : '🏷️'} /></span>Topic: {known ? label : '…'}<small>{d.topic ? 'You chose' : 'by Oasis'}</small>
+          </button>
+          {topics && (
+            <div className="pe-topics" role="group" aria-label="Choose a topic">
+              {CATEGORIES.map((c) => (
+                <button key={c.id} type="button" className={'e-btn sm' + (cat === c.id ? ' on' : '')} aria-pressed={cat === c.id}
+                  onClick={() => { set({ topic: c.id === guessed ? '' : c.id }); setTopics(false); }}>
+                  <Glyph e={CAT_EMOJI[c.id]} />{c.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </li>
+        <li><button type="button" className={'c-opt' + (d.saw ? ' on' : '')} aria-pressed={d.saw} onClick={() => set({ saw: !d.saw })}><span aria-hidden="true"><Icon name="eye" size={22} /></span>I saw it, not mine</button></li>
+        {canCredit && account && (
+          <li><button type="button" className={'c-opt' + (d.credit ? ' on' : '')} aria-pressed={d.credit} onClick={() => set({ credit: !d.credit })}>
+            <span aria-hidden="true"><Icon name="building" size={22} /></span>As {creditName(account)}</button></li>
+        )}
+        {d.credit && canCredit && (
+          <li><label className="c-opt"><span aria-hidden="true"><Icon name="link" size={22} /></span><input value={d.link} maxLength={300} inputMode="url" aria-label="Source link" placeholder="Source link (https://…)" onChange={(e) => { set({ link: e.target.value }); setErr(''); }} /></label></li>
+        )}
+        <li><button type="button" className={'c-opt' + (d.pitch ? ' on' : '')} aria-pressed={d.pitch} onClick={() => set({ pitch: !d.pitch })}><span aria-hidden="true"><Icon name="bulb" size={22} /></span>Pitch an idea: I need backing</button></li>
+        {d.pitch && <>
+          <li><div className="c-opt pe-wrap-row" role="group" aria-label="What do you need?">
+            {(Object.keys(OFFER_LABEL) as OfferKind[]).map((k) => <button key={k} type="button" className={'e-btn sm' + (needs.includes(k) ? ' on' : '')} aria-pressed={needs.includes(k)} onClick={() => set({ needs: needs.includes(k) ? needs.filter((x) => x !== k) : [...needs, k] })}>{OFFER_LABEL[k]}</button>)}
+          </div></li>
+          {needs.includes('money') && <>
+            <li><label className="c-opt"><span aria-hidden="true"><Icon name="money" size={22} /></span><input value={d.ask} inputMode="numeric" aria-label="How much to start, in RWF" placeholder="How much to start? (RWF)" onChange={(e) => set({ ask: e.target.value.replace(/[^\d]/g, '').slice(0, 9) })} /></label></li>
+            <li><label className="c-opt"><span aria-hidden="true"><Icon name="receipt" size={22} /></span><textarea value={d.uses} maxLength={240} rows={2} aria-label="What the money is for, one per line" placeholder="What is it for? One per line" onChange={(e) => { set({ uses: e.target.value }); setErr(''); }} /></label></li>
+          </>}
+          <li><label className="c-opt"><span aria-hidden="true"><Icon name="check" size={22} /></span><input value={d.proof} maxLength={120} aria-label="Proof so far (optional)" placeholder="Proof so far (optional)" onChange={(e) => { set({ proof: e.target.value }); setErr(''); }} /></label></li>
+        </>}
+      </ul>
+      {err && <p className="c-err" role="alert">{err}</p>}
+      <p className="c-note"><Icon name="shield" size={16} />{d.credit && canCredit ? 'Your organization is shown.' : 'Name hidden.'} No faces or phone numbers. Photo location removed.</p>
+      <p className="c-note"><Icon name="bookmark" size={16} />Draft saved on this phone.</p>
+      {d.pitch && <p className="c-note" role="note">{PITCH_WARNING}</p>}
+      <button className="c-post" type="submit" disabled={d.text.trim().length < 8 || (d.pitch && needs.length === 0)}><Icon name="send" size={20} />{d.pitch ? 'Share pitch' : 'Share'}</button>
+    </form>
+  );
+}

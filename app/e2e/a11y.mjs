@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const axe = require('axe-core');
 
 const BASE = process.env.BASE || 'http://localhost:3111';
-const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/join', '/login', '/help/ask/seed-print', '/contributors/desk', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto', '/help/a11y-priced', '/help/a11y-asked', '/help/a11y-done'];
+const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/new?step=edit', '/new?step=share', '/join', '/login', '/help/ask/seed-print', '/contributors/desk', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto', '/help/a11y-priced', '/help/a11y-asked', '/help/a11y-done'];
 
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -23,6 +23,9 @@ await pg.evaluate(() => {
     { ...base, id: 'a11y-asked', helperId: 'me', status: 'asked' },
     { ...base, id: 'a11y-done', helperId: 'c-1', status: 'done', price: 5000, fee: 500, payout: 4500 },
   ]));
+  // A post draft with a photo: /new asks to continue it, and the edit and share steps open.
+  localStorage.setItem('echo:draft:post', JSON.stringify({ v: 1, at: 1, step: 'share', mode: 'photo', text: 'Bus to Huye is full every morning.',
+    photo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR4nGP8z8DwnwEJMDGgAQwBAD0PAwH7m2/9AAAAAElFTkSuQmCC' }));
   localStorage.setItem('echo:contributor:me', JSON.stringify({ id: 'me', name: 'Kamali B', headline: 'Code', location: 'Huye', roles: ['developer'], skills: [], languages: [], availability: 'now', about: '', verified: true, completed: 0, outcomes: 0 }));
 });
 for (const path of PAGES) {
