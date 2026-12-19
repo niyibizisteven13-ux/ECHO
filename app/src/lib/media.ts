@@ -1,0 +1,42 @@
+/**
+ * Pictures for posts, kept on this phone only (no server yet).
+ * A photo is redrawn on a canvas before it is saved: that shrinks it and drops the hidden data
+ * cameras add (EXIF, including GPS location).
+ */
+export type Media = { kind: 'photo' } | { kind: 'text'; bg: number };
+
+export const CARD_BG = [1, 2, 3, 4, 5] as const;
+export const cardVar = (bg: number) => `var(--card-${((Math.abs(bg) % 5) + 5) % 5 + 1})`;
+
+const KEY = (id: string) => `echo:img:${id}`;
+export const MAX_SIDE = 900;
+
+/** The size to draw at so the longest side is at most `max`. */
+export function fitSize(w: number, h: number, max = MAX_SIDE): { w: number; h: number } {
+  const k = Math.min(1, max / Math.max(w, h, 1));
+  return { w: Math.round(w * k), h: Math.round(h * k) };
+}
+
+/** Read a picked file into a small JPEG data URL with no EXIF. Browser only. */
+export async function shrinkPhoto(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) throw new Error('Pick a photo.');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error('Could not read the photo.')); i.src = url; });
+    const { w, h } = fitSize(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d')!.drawImage(img, 0, 0, w, h);
+    return c.toDataURL('image/jpeg', 0.72);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+export function savePhoto(id: string, dataUrl: string): boolean {
+  try { localStorage.setItem(KEY(id), dataUrl); return true; } catch { return false; }
+}
+export function loadPhoto(id: string): string | null {
+  try { return localStorage.getItem(KEY(id)); } catch { return null; }
+}
+export function deletePhoto(id: string) {
+  try { localStorage.removeItem(KEY(id)); } catch { /* ignore */ }
+}

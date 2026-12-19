@@ -29,3 +29,9 @@ Env: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_A
 ## Plugin
 
 `plugin/echo/` with `.claude-plugin/marketplace.json` at the root. Install: `/plugin marketplace add niyibizisteven13-ux/echo` then `/plugin install echo@echo`.
+
+
+## In the app (practice mode)
+- `app/src/automation/outbox.ts` turns a new post and each Solve tap into events (`postEvents`, `solveEvents`), then plans the messages with `planActions` and `render`, exactly as the server would.
+- They are kept on the phone (`echo:outbox`) and shown behind the Oasis button under "Will send": channel, time (Kigali, moved out of 20:00-07:00), full text with "Reply STOP to end.", and whether an approved WhatsApp template is needed.
+- Nothing is sent from the app. Real sending stays on the server and needs the owner's go-ahead.

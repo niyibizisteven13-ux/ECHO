@@ -1,8 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { OasisMark } from '@/solve/OasisMark';
+import { useState } from 'react';
+import { EchoMark } from './EchoMark';
 import { Icon, type IconName } from './Icon';
+import { OasisButton, OasisSheet } from './Oasis';
 
 type Tab = { href: string; label: string; icon: IconName; plus?: boolean };
 const TABS: Tab[] = [
@@ -16,20 +18,25 @@ const TABS: Tab[] = [
 const isOn = (path: string, href: string) =>
   href === '/' ? path === '/' || path.startsWith('/post') : path === href || path.startsWith(href + '/') || (href === '/discover' && path.startsWith('/contributors'));
 
-/** Like TikTok: the reel is full screen, a big + in the middle of the tab bar posts a problem. */
+/**
+ * Viewing is like Instagram (a feed of posts, stories on top); posting is like TikTok (full-screen capture).
+ * Echo has its own mark. The Oasis logo is only on the one Oasis button.
+ */
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname() ?? '/';
-  if (/^\/solve\/[^/]+/.test(path)) return <>{children}</>;
-  const reel = path === '/' || path.startsWith('/post/');
+  const [oasis, setOasis] = useState(false);
+  if (/^\/solve\/[^/]+/.test(path) || path === '/new') return <>{children}</>;
   return (
-    <div className={'e-app' + (reel ? ' reel' : '')}>
+    <div className="e-app">
       <aside className="e-rail" aria-label="Main">
-        <Link href="/" className="e-brand"><OasisMark size={34} />Echo</Link>
+        <Link href="/" className="e-brand"><EchoMark size={30} />Echo</Link>
         {TABS.map((t) => (
           <Link key={t.href} href={t.href} className={'e-rl' + (t.plus ? ' plus' : '')} aria-current={isOn(path, t.href) ? 'page' : undefined}><Icon name={t.icon} size={24} />{t.label}</Link>
         ))}
       </aside>
       <main className="e-main">{children}</main>
+      <OasisButton floating onClick={() => setOasis(true)} />
+      {oasis && <OasisSheet onClose={() => setOasis(false)} />}
       <nav className="e-nav" aria-label="Main">
         {TABS.map((t) => t.plus
           ? <Link key={t.href} href={t.href} className="e-plus" aria-label="Post a problem" aria-current={isOn(path, t.href) ? 'page' : undefined}><span><Icon name="plus" size={26} /></span></Link>

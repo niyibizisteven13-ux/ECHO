@@ -2,10 +2,11 @@
 import { useState } from 'react';
 import { businessPotential, problemConfidence } from '@/evidence/score';
 import { evidenceFor, loadMe } from '@/lib/problems';
-import { Reel } from '@/ui/Reel';
+import { EchoMark } from '@/ui/EchoMark';
+import { Feed, Stories } from '@/ui/Feed';
 import { useProblems } from '@/ui/hooks';
 
-/** Home: full-screen reports, one per swipe. "Proven" puts the strongest evidence first. */
+/** Home, like Instagram: my projects as stories, then a feed of problem posts. "Proven" puts the strongest evidence first. */
 export default function Home() {
   const posts = useProblems();
   const [tab, setTab] = useState<'new' | 'proven'>('new');
@@ -14,14 +15,16 @@ export default function Home() {
     return s(b) - s(a);
   });
   return (
-    <>
-      <h1 className="e-sr">Echo</h1>
-      <Reel key={tab} posts={shown} top={
-        <div className="r-tabs" role="group" aria-label="Feed">
+    <div className="f-page">
+      <header className="f-top">
+        <h1 className="f-brand"><EchoMark size={28} />Echo</h1>
+        <div className="f-tabs" role="group" aria-label="Feed">
           <button type="button" aria-pressed={tab === 'new'} onClick={() => setTab('new')}>For you</button>
           <button type="button" aria-pressed={tab === 'proven'} onClick={() => setTab('proven')}>Proven</button>
         </div>
-      } />
-    </>
+      </header>
+      <Stories />
+      <Feed posts={shown} />
+    </div>
   );
 }

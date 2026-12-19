@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { guessCategory, makeReport } from '../report';
+import { cardVar, fitSize } from '@/lib/media';
 
 describe('report in one step', () => {
   it('Oasis picks the topic', () => {
@@ -27,5 +28,16 @@ describe('report in one step', () => {
     expect(makeReport({ text: 'Call me on 0788 123 456 about water' }).ok).toBe(false);
     expect(makeReport({ text: 'My neighbour is being abused at home' })).toMatchObject({ ok: false, message: expect.stringContaining('112') });
     expect(makeReport({ text: 'water' })).toMatchObject({ ok: false, message: 'Say a bit more.' });
+  });
+});
+
+describe('photos and text cards', () => {
+  it('shrinks the longest side to 900px and never enlarges', () => {
+    expect(fitSize(4000, 3000)).toEqual({ w: 900, h: 675 });
+    expect(fitSize(600, 800)).toEqual({ w: 600, h: 800 });
+  });
+  it('text card colours come from the tokens', () => {
+    expect(cardVar(0)).toBe('var(--card-1)');
+    expect(cardVar(6)).toBe('var(--card-2)');
   });
 });

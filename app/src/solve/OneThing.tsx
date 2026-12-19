@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Coach } from '@/brain/coach';
 import type { Kit, Problem } from '@/brain/types';
-import { OasisMark } from './OasisMark';
+import { record, solveEvents } from '@/automation/outbox';
+import { OasisButton, OasisSheet } from '@/ui/Oasis';
 import { COLOR, back, coachContext, initState, kind, money, pct, type SolveState } from './engine';
 import { answer, autoPlan, oneStep, quiet, type Action } from './one';
 
@@ -28,7 +29,7 @@ function Panel({ title, onClose, children }: { title: string; onClose: () => voi
   return (
     <div className="csheet" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
       <div className="cpanel" onClick={(e) => e.stopPropagation()}>
-        <div className="chead"><OasisMark size={30} /><b>{title}</b><button type="button" className="cclose" aria-label="Close" onClick={onClose}>×</button></div>
+        <div className="chead"><b>{title}</b><button type="button" className="cclose" aria-label="Close" onClick={onClose}>×</button></div>
         {children}
       </div>
     </div>
@@ -91,6 +92,14 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
   }, [id, problem]);
   useEffect(() => { if (s) { try { localStorage.setItem(KEY(id), JSON.stringify(s)); } catch { /* ignore */ } } }, [s, id]);
 
+  // Each step can trigger messages (docs/AUTOMATION.md). Oasis plans them with the WhatsApp rules; nothing is sent yet.
+  const prev = useRef<SolveState | null>(null);
+  useEffect(() => {
+    if (!s) return;
+    if (prev.current && prev.current !== s) record(solveEvents(id, problem, prev.current, s, Date.now()), problem.title);
+    prev.current = s;
+  }, [s, id, problem]);
+
   // Oasis builds the plan and accepts it by itself. The person never sees a form.
   const needKit = !!s && kind(s) === 'auto' && !s.kit && !s.done;
   useEffect(() => {
@@ -117,11 +126,11 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
       <div className="o1top">
         <button type="button" className="scx" aria-label={`Close, ${pct(s)}% done`} onClick={onClose}><Ring pct={s.done ? 100 : pct(s)} /></button>
         <div className="o1dots" aria-hidden="true">{s.plan.map((_, i) => <i key={i} className={s.done || i < s.pi ? 'd' : i === s.pi ? 'n' : ''} />)}</div>
-        <button type="button" className="o1ai" aria-label="Ask Oasis" onClick={askCoach}><OasisMark size={30} /></button>
+        <OasisButton onClick={askCoach} />
       </div>
 
       <main className="o1main" key={k + s.pi + (s.done ? 'x' : '')}>
-        <div className={'o1icon' + (st.wait ? ' wait' : '')} aria-hidden="true">{st.wait ? <OasisMark size={96} /> : st.icon}</div>
+        <div className={'o1icon' + (st.wait ? ' wait' : '')} aria-hidden="true">{st.wait ? '✨' : st.icon}</div>
         <h1 className="o1title">{st.wait && offline ? 'Oasis is offline' : st.title}</h1>
 
         {st.action && <ActionButton a={st.action} />}
@@ -146,7 +155,7 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
         {s.pi > 0 && !s.done ? <button type="button" className="o1back" aria-label="Back" onClick={() => setS((x) => (x ? back(x) : x))}>‹</button> : <span />}
         {st.oasis.length > 0 && (
           <div className="o1did" aria-label="Oasis did">
-            <OasisMark size={18} />
+            <span className="o1by">Oasis</span>
             {st.oasis.map((d) => d.sheet
               ? <button key={d.label} type="button" className="o1tick" onClick={() => setSheet(d.sheet!)}><span aria-hidden="true">{d.icon}</span>{d.label}</button>
               : <span key={d.label} className="o1tick"><span aria-hidden="true">{d.icon}</span>{d.label}</span>)}
@@ -155,7 +164,7 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
       </footer>
 
       {sheet === 'plan' && s.kit && <Panel title="Oasis plan" onClose={() => setSheet(null)}><PlanView k={s.kit} /></Panel>}
-      {sheet === 'coach' && <Panel title="Oasis" onClose={() => setSheet(null)}><CoachView coach={coach} busy={busy} /></Panel>}
+      {sheet === 'coach' && <OasisSheet onClose={() => setSheet(null)}><h3 className="oa-h">Next</h3><CoachView coach={coach} busy={busy} /></OasisSheet>}
       {sheet === 'msg' && st.action && <Panel title="Message by Oasis" onClose={() => setSheet(null)}><p className="o1msg">{st.action.text}</p><p className="cnote">Oasis is AI and can be wrong.</p></Panel>}
     </div>
   );

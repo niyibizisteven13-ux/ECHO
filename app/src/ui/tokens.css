@@ -47,6 +47,12 @@
   --scene-line: #ffffff33;
   --scene-dash: #ffffff66;
   --scene-ink: #000000;
+  /* Text-card backgrounds for posts (white text passes AA on each). */
+  --card-1: #6d28d9;
+  --card-2: #be123c;
+  --card-3: #15803d;
+  --card-4: #1d4ed8;
+  --card-5: #b45309;
 
   /* type */
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;

@@ -30,6 +30,10 @@ describe('design tokens', () => {
   it.each(['--color-yes', '--color-maybe', '--color-no'])('white marks on %s pass AA', (t) => {
     expect(contrast('#ffffff', T[t])).toBeGreaterThanOrEqual(4.5);
   });
+  it.each(['--card-1', '--card-2', '--card-3', '--card-4', '--card-5'])('white text on text card %s passes AA', (t) => {
+    expect(T[t], t).toMatch(/^#/);
+    expect(contrast('#ffffff', T[t])).toBeGreaterThanOrEqual(4.5);
+  });
   it('tap targets are at least 44px', () => {
     expect(parseInt(css.match(/--tap:\s*(\d+)px/)![1], 10)).toBeGreaterThanOrEqual(44);
   });

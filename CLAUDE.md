@@ -20,7 +20,9 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 - Guarantee percentages and lender facts in the money guide are dated; show the date and say confirm with the office.
 
 ## Design standard
-- Shape of the app (like TikTok): Home is a full-screen reel of problem reports (swipe up for the next; right rail: Me too, Proof, Save, Share; Solve button). Tabs: Home, Discover, + (post), Solve, You. Opening a report opens the reel at it. Posting is one sentence; Oasis picks the topic and checks it.
+- Shape of the app: viewing is like Instagram (Home = stories for my projects on top, then a feed of post cards: picture, Me too / Proof / Share / Save, words, Solve). Posting is like TikTok (`/new`: full-screen capture with Photo or Text card, then one caption screen; Oasis picks the topic). Photos are redrawn on a canvas (shrinks them, removes EXIF/GPS) and kept on the phone. Tabs: Home, Discover, + (post), Solve, You.
+- Logos: Echo has its own mark (`app/src/ui/EchoMark.tsx`). The Oasis logo appears only on the one Oasis button (`app/src/ui/Oasis.tsx`), never as decoration.
+- Automation in the app: Solve taps and new posts become events; `app/src/automation/outbox.ts` plans the messages with the same rules as the server (quiet hours, one nudge a day, 24-hour window, STOP) and the Oasis button shows them as "Will send". Practice only: nothing is sent until the owner connects WhatsApp/email.
 - Tokens only: colours, type, space, radius, motion and layers come from `app/src/ui/tokens.css`. No raw hex or px values for these in components.
 - WCAG 2.1/2.2 AA: text contrast 4.5:1 (tested in `app/src/ui/__tests__/tokens.test.ts`), every tap target at least 44px, keyboard reachable, screen-reader names match visible text.
 - One thing per screen: Oasis does the work (plans, writes messages, prices, counts, decides); the person taps one button, then taps what happened. Big icon, title of 4 words or fewer (tested in `app/src/solve/__tests__/one.test.ts`), no "I did it" or "What happened?" screens. What Oasis did shows as small ticks; details open only on tap.
