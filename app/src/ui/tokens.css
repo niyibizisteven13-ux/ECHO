@@ -41,6 +41,7 @@
   --color-solve-soft: #22c55e26;
   --color-info: #4ca3ff;
   --color-link: #4ca3ff;
+  --color-on-link: #ffffff; /* the check inside the blue verified badge */
 
   /* answers (white marks sit on these) */
   --color-yes: #15803d;

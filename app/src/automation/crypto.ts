@@ -3,6 +3,9 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEq
 /** Stable id for a phone number: a salted hash. Used to look a person up without storing the number in the clear. */
 export const hashPhone = (phone: string, salt: string) => createHmac('sha256', salt).update(phone.replace(/\D/g, '')).digest('hex').slice(0, 32);
 
+/** Stable id for an email address, the same way. */
+export const hashEmail = (email: string, salt: string) => createHmac('sha256', salt).update('email:' + email.trim().toLowerCase()).digest('hex').slice(0, 32);
+
 const key = (hex: string) => {
   const k = Buffer.from(hex, 'hex');
   if (k.length !== 32) throw new Error('ECHO_DATA_KEY must be 64 hex characters');

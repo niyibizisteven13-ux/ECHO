@@ -16,6 +16,13 @@ const RULES: Record<EchoEvent['type'], Array<{ template: Template; delayH: numbe
   'sale.first': [{ template: 'first_sale', delayH: 0, nudge: false, channels: ['whatsapp', 'inapp'] }],
   stuck: [{ template: 'mentor_handoff', delayH: 0, nudge: false, channels: ['email'] }],
   weekly: [{ template: 'weekly_numbers', delayH: 0, nudge: true, channels: ['whatsapp', 'email', 'inapp'] }],
+  // Paid help: answers to something the person did, so never nudges. payload.to says who gets it.
+  'help.asked': [{ template: 'help_asked', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
+  'help.priced': [{ template: 'help_priced', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
+  'help.paid': [{ template: 'help_paid', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
+  'help.delivered': [{ template: 'help_delivered', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
+  'help.done': [{ template: 'help_payout', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
+  'help.message': [{ template: 'help_relay', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
 };
 
 const str = (x: unknown) => (x === undefined || x === null ? '' : String(x));

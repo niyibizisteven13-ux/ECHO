@@ -36,7 +36,7 @@ export default function JoinHelper() {
       roles, skills: [], languages: [], availability: 'this-week', about: '', verified: false, completed: 0, outcomes: 0,
     };
     saveMyProfile(c);
-    r.push('/you');
+    r.push('/contributors/desk');
   };
   const steps = [
     { e: '🙂', t: 'Your name?', body: <input className="n-text" style={{ fontSize: 'var(--text-xl)' }} value={name} autoFocus maxLength={60} aria-label="Your name" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') nextText(name, 2); }} />, go: () => nextText(name, 2), ok: name.trim().length >= 2 },
@@ -60,7 +60,7 @@ export default function JoinHelper() {
       {st.body}
       {err && <p className="n-err" role="alert">{err}</p>}
       <button type="button" className="n-post" disabled={!st.ok} onClick={st.go}>{step < steps.length - 1 ? <>Next<Icon name="chev" size={20} /></> : <><Icon name="check" size={20} />Join</>}</button>
-      <p className="n-note"><Icon name="shield" size={16} />Unpaid for now. No phone numbers.</p>
+      <p className="n-note"><Icon name="shield" size={16} />Set your own price. No phone numbers.</p>
     </div>
   );
 }

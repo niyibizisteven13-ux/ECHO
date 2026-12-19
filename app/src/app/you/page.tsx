@@ -15,6 +15,10 @@ import { useAccount, useActive, useProblems } from '@/ui/hooks';
 import { ProfileSheet } from '@/ui/ProfileSheet';
 import { Tile } from '@/ui/Tile';
 import { Glyph } from '@/ui/Glyph';
+import { Verified } from '@/ui/Verified';
+import { loadHelp } from '@/help/store';
+import { loadContact, maskContact, saveContact } from '@/lib/contact';
+import type { HelpRequest } from '@/help/flow';
 
 /** You: a profile like TikTok. Counts on top, your reports as a grid, settings behind one icon. */
 export default function You() {
@@ -23,6 +27,8 @@ export default function You() {
   const posts = useProblems();
   const profile = useLocal(() => loadMyProfile(), null);
   const account = useAccount();
+  const asked = useLocal(() => loadHelp().filter((h) => h.helperId !== 'me'), [] as HelpRequest[]);
+  const contact = useLocal(loadContact, null);
   const tools = toolsOf(account);
   const session = useSession();
   const canLogin = loginReady() && session.ready && !session.userId;
@@ -50,7 +56,7 @@ export default function You() {
       <div className="y-head">
         <button type="button" className="e-ibtn y-set" aria-label="Privacy and settings" onClick={() => setSettings(true)}><Icon name="shield" size={20} /></button>
         <span className="y-av" aria-hidden="true">{(account?.name ?? profile?.name)?.slice(0, 1).toUpperCase() ?? <Icon name="user" size={44} />}</span>
-        <h1 className="y-name">{account?.name ?? profile?.name ?? 'You'}</h1>
+        <h1 className="y-name">{account?.name ?? profile?.name ?? 'You'}{profile?.verified && <Verified size={20} label="Verified helper" />}</h1>
         {account?.bio && <p className="y-bio">{account.bio}</p>}
         {account && account.roles.length > 0 && (
           <div className="y-roles">
@@ -77,6 +83,12 @@ export default function You() {
             {account.roles.includes('helper') && !profile && <Link href="/contributors" className="e-btn sm"><Icon name="hand" size={18} />Skills</Link>}
           </div>
         )}
+        {(profile || asked.length > 0) && (
+          <div className="y-btns">
+            {profile && <Link href="/contributors/desk" className="e-btn sm"><Icon name="handshake" size={18} />Helper desk</Link>}
+            {asked.slice(0, 3).map((h) => <Link key={h.id} href={'/help/' + h.id} className="e-btn sm"><Icon name="money" size={18} />{h.helperName}</Link>)}
+          </div>
+        )}
       </div>
       <div className="y-tabs" role="group" aria-label="Show">
         <button type="button" aria-pressed={tab === 'mine'} aria-label="My posts" onClick={() => setTab('mine')}><Icon name="evidence" size={22} /></button>
@@ -90,7 +102,8 @@ export default function You() {
       {settings && (
         <Sheet title="Privacy" onClose={() => setSettings(false)}>
           <ul className="p-rows">
-            <li><span aria-hidden="true"><Glyph e="📵" /></span><small>Phone</small><b>Never stored</b></li>
+            <li><span aria-hidden="true"><Icon name="chat" size={20} /></span><small>Replies</small><b>{contact ? maskContact(contact) : 'Not set'}</b>{contact && <button type="button" className="e-btn sm" onClick={() => saveContact(null)}>Remove</button>}</li>
+            <li><span aria-hidden="true"><Glyph e="📵" /></span><small>Phone</small><b>Hidden from everyone</b></li>
             <li><span aria-hidden="true"><Glyph e="📱" /></span><small>Data</small><b>{session.userId ? 'Profile saved to your account' : 'On this phone only'}</b></li>
             {session.email && <li><span aria-hidden="true"><Icon name="mail" size={20} /></span><small>Signed in</small><b>{maskEmail(session.email)}</b></li>}
           </ul>

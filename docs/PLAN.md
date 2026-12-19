@@ -35,6 +35,7 @@ is checked by machines on every change.
 ## Decisions only you can make
 
 - Sign-in: DECIDED for now, email code (free). Built and tested (docs/LOGIN.md). Google can be added later.
+- Paid help: DECIDED, allowed. Solver pays Echo, Echo keeps 10%, helper paid after the solver confirms. Built in practice mode (docs/PAID_HELP.md). Still to choose: payment company, final fee, WhatsApp and email accounts, domain.
 - Hosting and a monthly budget (Vercel + Supabase have free tiers to start).
 - The domain name.
 - A WhatsApp Business account for Echo.

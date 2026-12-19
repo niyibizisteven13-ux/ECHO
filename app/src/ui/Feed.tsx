@@ -8,6 +8,7 @@ import { useLocal } from '@/lib/bus';
 import { loadMe, saveMe, type Category, type StoredProblem } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
 import { useAccount, useActive, useProblems } from './hooks';
+import { Verified } from './Verified';
 import { Icon } from './Icon';
 import { Media } from './Media';
 import { EvidenceSheet, ProofSheet, SolveSheet } from './sheets';
@@ -79,7 +80,7 @@ export function Card({ p }: { p: StoredProblem }) {
       </div>
 
       {adopted.length > 0 && (
-        <p className="f-on"><span aria-hidden="true"><Em>{"🤝 "}</Em></span>{adopted.map((a) => a.by).join(', ')} {adopted.length > 1 ? 'are' : 'is'} on it
+        <p className="f-on"><span aria-hidden="true"><Em>{"🤝 "}</Em></span>{adopted.map((a, i) => <span key={a.by}>{i > 0 && ', '}{a.by}{a.verified && <Verified size={14} />}</span>)} {adopted.length > 1 ? 'are' : 'is'} on it
           {adopted.some((a) => !a.verified) && <small> · not verified</small>}</p>
       )}
       <div className="f-text">

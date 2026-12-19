@@ -7,6 +7,7 @@ import { roleLabel } from '@/contributors/types';
 import { findProblem } from '@/lib/problems';
 import { useLocal } from '@/lib/bus';
 import { OasisMark } from '@/solve/OasisMark';
+import { Verified } from '@/ui/Verified';
 import { Icon } from '@/ui/Icon';
 import { useContributors } from '@/ui/hooks';
 import type { StoredProblem } from '@/lib/problems';
@@ -49,7 +50,7 @@ export default function TeamPage() {
                 {best.length ? best.map((c) => (
                   <div className="e-sugi" key={c.id}>
                     <span className="e-av" style={{ width: 36, height: 36, fontSize: 14 }}>{c.name[0]}</span>
-                    <div><b>{c.name}</b><small>{c.location}{c.verified ? ' · Verified' : ''}</small></div>
+                    <div><b>{c.name}{c.verified && <Verified />}</b><small>{c.location}</small></div>
                     <button className="e-btn sm" onClick={() => saveTeam(id, invite(team, a.id, c))}>Invite</button>
                   </div>
                 )) : <p className="e-p" style={{ fontSize: 13.5 }}>Nobody with this role yet.</p>}

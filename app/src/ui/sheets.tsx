@@ -35,7 +35,7 @@ export function SolveSheet({ p, onClose }: { p: StoredProblem; onClose: () => vo
   };
   return (
     <Sheet title="Solve it" onClose={onClose}>
-      <Tiles label="How" items={[{ e: '🙋', t: 'Alone', go: () => go('alone') }, { e: '👥', t: 'With a team', go: () => go('team') }]} />
+      <Tiles label="How" items={[{ e: '🙋', t: 'Alone', go: () => go('alone') }, { e: '👥', t: 'With a team', go: () => go('team') }, { e: '💵', t: 'Pay a helper', go: () => r.push('/help/ask/' + p.id) }]} />
       <p className="t-note"><Em>{"✨ Oasis makes the plan."}</Em></p>
     </Sheet>
   );

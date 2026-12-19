@@ -8,11 +8,23 @@ const { chromium } = require('playwright');
 const axe = require('axe-core');
 
 const BASE = process.env.BASE || 'http://localhost:3111';
-const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/join', '/login', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto'];
+const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/join', '/login', '/help/ask/seed-print', '/contributors/desk', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto', '/help/a11y-priced', '/help/a11y-asked', '/help/a11y-done'];
 
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
 let total = 0;
+// Paid help screens need requests on the phone: one waiting for the solver to pay, one waiting for my price (I am the helper), one done.
+await pg.goto(BASE + '/');
+await pg.evaluate(() => {
+  const base = { postId: 'seed-print', title: 'Printing costs too much near campus', helperName: 'Aline M.', helperVerified: true, practice: true, at: 1, updated: 1,
+    ask: 'Find me 2 printers near Huye', msgs: [{ id: 'm1', from: 'solver', text: 'Find me 2 printers near Huye', at: 1, via: 'app' }, { id: 'm2', from: 'helper', text: 'Which area?', at: 2, via: 'whatsapp' }] };
+  localStorage.setItem('echo:help', JSON.stringify([
+    { ...base, id: 'a11y-priced', helperId: 'c-1', sample: true, status: 'priced', price: 5000, fee: 500, payout: 4500 },
+    { ...base, id: 'a11y-asked', helperId: 'me', status: 'asked' },
+    { ...base, id: 'a11y-done', helperId: 'c-1', status: 'done', price: 5000, fee: 500, payout: 4500 },
+  ]));
+  localStorage.setItem('echo:contributor:me', JSON.stringify({ id: 'me', name: 'Kamali B', headline: 'Code', location: 'Huye', roles: ['developer'], skills: [], languages: [], availability: 'now', about: '', verified: true, completed: 0, outcomes: 0 }));
+});
 for (const path of PAGES) {
   await pg.goto(BASE + path);
   await pg.waitForTimeout(900);

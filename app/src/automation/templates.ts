@@ -13,6 +13,12 @@ const T: Record<Template, string> = {
   customer_fix_question: 'Thank you for buying from {name}. What is the one thing we should fix?',
   mentor_handoff: 'Mentor request from Echo.\nProblem: {title}\nWho has it: {who}\nTest result: {yes} of {total} YES\nPlan: {fix}\nWhere they are stuck: {stuck}',
   weekly_numbers: 'This week: {sales} sales, {left} left after costs. One action for the week: {action}',
+  help_asked: 'New help request on "{title}": {ask}\nSet your price in Echo, or reply here to ask a question.',
+  help_priced: '{helper} can help for {price}. Pay in Echo. Echo holds the money until you confirm the work.',
+  help_paid: 'Paid: {price} for "{title}". You can start. You get {payout} when the work is confirmed.',
+  help_delivered: '{helper} says the work is done. Check it, then confirm in Echo.',
+  help_payout: 'Confirmed. {payout} is on its way to you.',
+  help_relay: '{from}: {text}\n\nReply here to answer.',
 };
 
 export function render(t: Template, vars: Record<string, string | number>): string {

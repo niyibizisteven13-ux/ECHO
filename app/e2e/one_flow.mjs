@@ -18,6 +18,13 @@ await pg.getByRole('button', { name: 'Colour 3' }).click();
 await pg.getByRole('button', { name: 'Next' }).click();
 if (!(await pg.locator('.c-text').inputValue()).startsWith('Tomatoes')) fail('caption did not keep the text');
 await pg.click('.c-post');
+// Once: where Echo's bot sends replies. A wrong number is refused, a Rwanda number is kept.
+await pg.getByRole('heading', { name: 'Get replies' }).waitFor();
+await pg.getByLabel('WhatsApp number or email').fill('075 000 0000');
+await pg.getByRole('button', { name: 'Save' }).click();
+if (!(await pg.locator('.n-err').innerText()).includes('Rwanda number')) fail('bad number not refused');
+await pg.getByLabel('WhatsApp number or email').fill('078 123 4567');
+await pg.getByRole('button', { name: 'Save' }).click();
 await pg.waitForURL(/\/post\//); await pg.waitForTimeout(800);
 // Viewing, like Instagram: the post card on top, with its text card.
 const first = pg.locator('.f-card').first();

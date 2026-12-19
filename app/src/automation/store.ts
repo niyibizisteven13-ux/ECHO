@@ -12,6 +12,22 @@ export interface Store {
   due(now: number): Promise<QueuedAction[]>;
   markDone(id: number, r: SendResult): Promise<void>;
   log(postId?: string): Promise<QueuedAction[]>;
+  /** Paid-help chats the bot relays: who is on each side (contact ids) and the messages. */
+  thread(requestId: string): Promise<Thread | null>;
+  saveThread(t: Thread): Promise<void>;
+  /** The open chat a person is in, so their next WhatsApp reply goes there. */
+  openThreadFor(contactId: string): Promise<string | null>;
+}
+
+export interface Thread {
+  requestId: string;
+  postId: string;
+  title: string;
+  helperName: string;
+  solver: string;
+  helper: string;
+  open: boolean;
+  msgs: Array<{ from: 'solver' | 'helper'; text: string; via: 'app' | 'whatsapp' | 'email'; at: number }>;
 }
 
 export class MemoryStore implements Store {
@@ -24,6 +40,17 @@ export class MemoryStore implements Store {
   async due(now: number) { return this.q.filter((x) => !x.done && x.sendAt <= now); }
   async markDone(id: number, r: SendResult) { const x = this.q.find((y) => y.id === id); if (x) { x.done = true; x.result = r; } }
   async log(postId?: string) { return this.q.filter((x) => !postId || x.postId === postId); }
+  private threads = new Map<string, Thread>();
+  async thread(id: string) { return this.threads.get(id) ?? null; }
+  async saveThread(t: Thread) { this.threads.set(t.requestId, t); }
+  async openThreadFor(contactId: string) {
+    let best: Thread | null = null;
+    for (const t of this.threads.values()) {
+      if (!t.open || (t.solver !== contactId && t.helper !== contactId)) continue;
+      if (!best || (t.msgs.at(-1)?.at ?? 0) > (best.msgs.at(-1)?.at ?? 0)) best = t;
+    }
+    return best?.requestId ?? null;
+  }
 }
 
 /** Record an event: plan its messages and queue them. */

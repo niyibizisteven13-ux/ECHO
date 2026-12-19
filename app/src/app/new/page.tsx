@@ -9,6 +9,8 @@ import { CARD_BG, cardInk, cardVar, savePhoto, shrinkPhoto, type Media } from '@
 import { CATEGORIES, loadMine, saveMine } from '@/lib/problems';
 import { CAT_EMOJI, guessCategory, makeReport } from '@/lib/report';
 import { useAccount } from '@/ui/hooks';
+import { loadContact } from '@/lib/contact';
+import { ContactStep } from '@/ui/ContactStep';
 import { Icon } from '@/ui/Icon';
 import { Glyph } from '@/ui/Glyph';
 
@@ -20,7 +22,8 @@ type Mode = 'photo' | 'text';
  */
 export default function NewPost() {
   const r = useRouter();
-  const [step, setStep] = useState<'capture' | 'caption'>('capture');
+  const [step, setStep] = useState<'capture' | 'caption' | 'reach'>('capture');
+  const [posted, setPosted] = useState('');
   const [mode, setMode] = useState<Mode>('photo');
   const [photo, setPhoto] = useState<string | null>(null);
   const [bg, setBg] = useState(0);
@@ -56,8 +59,11 @@ export default function NewPost() {
       : { ...res.post, media };
     saveMine([p, ...loadMine()]);
     record(postEvents(p.id, p, p.at), p.title, p.at);
-    r.push('/post/' + p.id);
+    // Once: where Echo's bot sends replies and updates about this post.
+    if (loadContact()) r.push('/post/' + p.id); else { setPosted(p.id); setStep('reach'); }
   };
+
+  if (step === 'reach') return <ContactStep onDone={() => r.push('/post/' + posted)} />;
 
   if (step === 'caption') return (
     <form className="c-wrap" onSubmit={post}>
