@@ -44,6 +44,26 @@ function Seats({ talks }: { talks: Pay[] }) {
   );
 }
 
+
+const ROAD: Array<[string, string, string]> = [
+  ['🎯', 'Test', 'Ask 5 people if they have this problem. Echo reads the answers for you.'],
+  ['🛠', 'Build', 'Let Claude make the first version: a page, a message and a sales sheet.'],
+  ['💰', 'Sell', 'Name a price and make your first sale.'],
+  ['🚀', 'Grow', 'Ask each customer to bring one more.'],
+];
+
+function Road({ business }: { business: boolean }) {
+  const steps = ROAD.filter((r) => business || r[1] !== 'Sell');
+  return (
+    <div className="road">
+      <small>YOUR JOURNEY</small>
+      {steps.map(([e, t, d], i) => (
+        <div key={t} className="rstep"><span className="rn">{e}</span><div><b>{i + 1}. {t}</b><p>{d}</p></div></div>
+      ))}
+    </div>
+  );
+}
+
 function KitRow({ a, b }: { a: string; b?: string }) {
   return b ? <div className="kitr"><small>{a}</small><p>{b}</p></div> : null;
 }
@@ -128,7 +148,7 @@ export function SolveFlow({ problem, id, onClose }: { problem: Problem; id: stri
   if (k === 'auto') {
     const K = s.kit ?? kit;
     if (!K) { soft = true; label = 'Wait'; body = <>{move('Oasis plan')}{H('Building your plan…')}{SUB(busy ? 'Reading the problem. Finding who has it and what to build.' : 'Could not reach Oasis. Try again.')}<div className="kitwait"><OasisMark size={72} /></div></>; }
-    else { label = 'Start with this'; primary = () => set((x) => acceptKit(x, K)); body = <>{move('Oasis plan')}{H('Here is your plan.')}{SUB(K.fallback ? 'A starter plan. Oasis was not available.' : 'Oasis read your problem and built this. You can change anything later.')}<KitView k={K} />{SUB('AI can be wrong. People will tell you the truth in the next steps.', true)}</>; }
+    else { label = 'Start with this'; primary = () => set((x) => acceptKit(x, K)); body = <>{move('Oasis plan')}{H('Here is your plan.')}{SUB(K.fallback ? 'A starter plan. Oasis was not available.' : 'Oasis read your problem and built this. You can change anything later.')}<KitView k={K} /><Road business={s.plan.includes('sell')} />{SUB('AI can be wrong. People will tell you the truth in the next steps.', true)}</>; }
   }
   if (!body && (k === 'test' || k === 'test2')) {
     const two = k === 'test2', r = testResult(s, two);

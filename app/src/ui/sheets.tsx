@@ -13,20 +13,22 @@ import { Sheet } from './Sheet';
 
 export function SolveSheet({ p, onClose }: { p: StoredProblem; onClose: () => void }) {
   const r = useRouter();
+  const tp = teamPlan(p, 'team');
+  const hrs = tp.assignments.reduce((n, a) => n + a.hours, 0);
   const go = (mode: 'alone' | 'team') => {
     const cur = loadTeam(p.id);
     if (!cur || cur.mode !== mode) saveTeam(p.id, teamPlan(p, mode));
     r.push(mode === 'alone' ? '/solve/' + p.id : '/team/' + p.id);
   };
   return (
-    <Sheet title="How would you like to solve this?" sub="You can change your mind later." onClose={onClose}>
+    <Sheet title="How would you like to solve this?" sub={p.title} onClose={onClose}>
       <button className="e-opt" onClick={() => go('alone')}>
         <span className="ic"><Icon name="user" /></span>
-        <span><b>Work independently</b><small>Oasis prepares the research, the plan, the first test and your next action.</small></span>
+        <span><b>Work independently</b><small>Oasis prepares the plan, the first test and your next action.</small><i className="e-meta"><em>Start now</em><em>5 steps</em><em>You lead</em></i></span>
       </button>
       <button className="e-opt" onClick={() => go('team')}>
         <span className="ic"><Icon name="users" /></span>
-        <span><b>Build a contributor team</b><small>Oasis lists the skills, assignments and time needed. You approve before anyone is invited.</small></span>
+        <span><b>Build a contributor team</b><small>Oasis lists the skills and time needed. You approve before anyone is invited.</small><i className="e-meta"><em>{tp.assignments.length} assignments</em><em>~{hrs}h of help</em><em>~{tp.weeks} weeks</em><em>Volunteers</em></i></span>
       </button>
     </Sheet>
   );
