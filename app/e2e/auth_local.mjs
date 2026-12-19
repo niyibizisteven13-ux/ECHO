@@ -43,7 +43,7 @@ if (!sess) fail('no saved session');
 if (!acc?.userId) fail('account not linked to the user id');
 console.log('PASS: profile made after sign-in is linked to the account (' + acc.userId.slice(0, 8) + '…)');
 
-await pg.getByRole('button', { name: 'Privacy and settings' }).click().catch(() => {});
+await pg.getByRole('button', { name: 'Settings and privacy' }).click().catch(() => {});
 await pg.getByText(/Signed in/).waitFor({ timeout: 5000 }).catch(() => fail('no "Signed in" row'));
 await pg.getByRole('button', { name: 'Sign out' }).click();
 await pg.waitForTimeout(500);

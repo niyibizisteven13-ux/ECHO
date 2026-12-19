@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { EchoMark } from './EchoMark';
 import { Icon, type IconName } from './Icon';
 import { OasisButton, OasisSheet } from './Oasis';
@@ -18,14 +18,44 @@ const TABS: Tab[] = [
 const isOn = (path: string, href: string) =>
   href === '/' ? path === '/' || path.startsWith('/post') : path === href || path.startsWith(href + '/') || (href === '/discover' && path.startsWith('/contributors'));
 
+/** Sign up and sign in are focused: no tabs, no Oasis button, one Close. */
+const FOCUSED = ['/join', '/login'];
+
+/** True while the person scrolls down (the Oasis button steps aside so it never covers what they read). */
+function useScrollingDown() {
+  const [down, setDown] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const on = () => {
+      const y = window.scrollY;
+      if (y > last + 8 && y > 80) setDown(true);
+      else if (y < last - 8 || y < 80) setDown(false);
+      last = y;
+    };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  return down;
+}
+
 /**
- * Viewing is like Instagram (a feed of posts, stories on top); posting is like TikTok (full-screen capture).
+ * Viewing is like Instagram (a feed of posts, stories on top); posting is like an Instagram post (select, edit, share).
  * Echo has its own mark. The Oasis logo is only on the one Oasis button.
  */
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname() ?? '/';
+  const r = useRouter();
   const [oasis, setOasis] = useState(false);
+  const hideFab = useScrollingDown();
   if (/^\/solve\/[^/]+/.test(path) || path === '/new') return <>{children}</>;
+  if (FOCUSED.includes(path)) return (
+    <div className="e-focus">
+      <header className="e-ftop">
+        <button type="button" className="pe-ib e-fclose" aria-label="Close" onClick={() => (window.history.length > 1 ? r.back() : r.push('/'))}><Icon name="close" size={24} /></button>
+      </header>
+      <main>{children}</main>
+    </div>
+  );
   return (
     <div className="e-app">
       <aside className="e-rail" aria-label="Main">
@@ -35,12 +65,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
         ))}
       </aside>
       <main className="e-main">{children}</main>
-      <OasisButton floating onClick={() => setOasis(true)} />
+      <div className={'oa-fab' + (hideFab ? ' away' : '')} inert={hideFab}><OasisButton floating onClick={() => setOasis(true)} /></div>
       {oasis && <OasisSheet onClose={() => setOasis(false)} />}
       <nav className="e-nav" aria-label="Main">
         {TABS.map((t) => t.plus
           ? <Link key={t.href} href={t.href} className="e-plus" aria-label="Post a problem" aria-current={isOn(path, t.href) ? 'page' : undefined}><span><Icon name="plus" size={26} /></span></Link>
-          : <Link key={t.href} href={t.href} aria-current={isOn(path, t.href) ? 'page' : undefined}><Icon name={t.icon} size={24} />{t.label}</Link>)}
+          : <Link key={t.href} href={t.href} aria-current={isOn(path, t.href) ? 'page' : undefined}><span className="e-ni"><Icon name={t.icon} size={24} /></span>{t.label}</Link>)}
       </nav>
     </div>
   );

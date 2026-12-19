@@ -15,7 +15,7 @@ export default function PostPage() {
     <div className="f-page">
       <header className="f-top">
         <Link href="/" className="f-back" aria-label="Back"><Icon name="back" size={22} /></Link>
-        <h1 className="f-brand sm">Report</h1>
+        <h1 className="f-brand sm">Post</h1>
       </header>
       <Card p={p} />
       <h2 className="f-more">More</h2>
