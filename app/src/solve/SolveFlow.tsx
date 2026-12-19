@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Kit, Problem } from '@/brain/types';
+import type { Coach } from '@/brain/coach';
 import { OasisMark } from './OasisMark';
 import {
-  CHIP, COLOR, ONE, RES, acceptKit, back, choose, did, initState, isLast, kind, money, next, pct, phase,
+  CHIP, COLOR, ONE, RES, acceptKit, back, choose, coachContext, did, initState, isLast, kind, money, next, pct, phase,
   realityLabel, realityScore, sum, type Outcome, type Pay, type SolveState,
 } from './engine';
 
@@ -63,6 +64,24 @@ function KitView({ k }: { k: Kit }) {
   );
 }
 
+function CoachSheet({ coach, busy, onClose }: { coach: Coach | null; busy: boolean; onClose: () => void }) {
+  return (
+    <div className="csheet" role="dialog" aria-modal="true" aria-label="Oasis coach" onClick={onClose}>
+      <div className="cpanel" onClick={(e) => e.stopPropagation()}>
+        <div className="chead"><OasisMark size={30} /><b>Oasis coach</b><button type="button" className="cclose" aria-label="Close coach" onClick={onClose}>×</button></div>
+        {!coach ? <p className="cbusy">{busy ? 'Thinking about your step…' : 'Could not reach Oasis. Try again.'}</p> : (<>
+          <p className="csum">{coach.summary}</p>
+          <small>DO THIS WEEK</small>
+          <ol className="cacts">{coach.actions.map((a, i) => <li key={i}>{a}</li>)}</ol>
+          {coach.risk && <><small>WATCH OUT</small><p>{coach.risk}</p></>}
+          {coach.ask && <><small>ANSWER NEXT</small><p className="cask">{coach.ask}</p></>}
+          <p className="cnote">{coach.fallback ? 'Starter advice from Echo. ' : ''}{coach.note}</p>
+        </>)}
+      </div>
+    </div>
+  );
+}
+
 export function SolveFlow({ problem, id, onClose }: { problem: Problem; id: string; onClose: () => void }) {
   const [s, setS] = useState<SolveState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -83,6 +102,15 @@ export function SolveFlow({ problem, id, onClose }: { problem: Problem; id: stri
   const needKit = !!s && k === 'auto' && !s.kit;
 
   const [kit, setKit] = useState<Kit | null>(null);
+  const [coach, setCoach] = useState<Coach | null>(null);
+  const [coachOpen, setCoachOpen] = useState(false);
+  const [coachBusy, setCoachBusy] = useState(false);
+  const askCoach = () => {
+    if (!s) return;
+    setCoach(null); setCoachOpen(true); setCoachBusy(true);
+    fetch('/api/oasis/coach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ problem, context: coachContext(s, problem) }) })
+      .then((r) => r.json()).then((j) => setCoach((j.coach as Coach) ?? null)).catch(() => setCoach(null)).finally(() => setCoachBusy(false));
+  };
   useEffect(() => {
     if (!needKit || asked.current) return;
     asked.current = true;
@@ -99,7 +127,7 @@ export function SolveFlow({ problem, id, onClose }: { problem: Problem; id: stri
   const sold = sum(s.sales), spent = sum(s.expenses), left = sold - spent;
   const say = s.kit?.say ?? `I want to fix this: ${problem.title}. Do you have this problem too? Reply YES or NO.`;
   const q10 = `Would you pay ${v.price ? money(v.price) : 'a small amount'} for this? ${problem.title}\nReply YES or NO, and why.`;
-  const help = <div className="otip"><OasisMark size={22} /><span>Stuck? Ask Oasis</span><b>soon</b></div>;
+  const help = <button type="button" className="otip" onClick={askCoach}><OasisMark size={22} /><span>Stuck? Ask Oasis</span><b>›</b></button>;
   const move = (t = 'Your next move') => <span className="move"><OasisMark size={18} />{t}</span>;
   const H = (t: string, mid = false) => <h1 className={'big' + (mid ? ' mid' : '')}>{t}</h1>;
   const SUB = (t: string, dim = false) => <p className={'sub' + (dim ? ' dim' : '')}>{t}</p>;
@@ -199,6 +227,7 @@ export function SolveFlow({ problem, id, onClose }: { problem: Problem; id: stri
         <div className="scseg">{s.plan.map((_, i) => <button key={i} type="button" aria-label={`Step ${i + 1}`} className={i < s.pi ? 'd' : i === s.pi ? 'n' : ''} onClick={() => set((x) => ({ ...x, pi: i }))} />)}</div>
         <span className="scai"><OasisMark size={30} /></span>
       </div>
+      {coachOpen && <CoachSheet coach={coach} busy={coachBusy} onClose={() => setCoachOpen(false)} />}
       <div className="scfoot">
         {showBack ? <button type="button" className="scback" aria-label="Back" onClick={() => set(back)}>‹</button> : <span />}
         <button type="button" className={'scnext' + (soft || skipLabel ? ' soft' : '')} onClick={onNext} disabled={k === 'auto' && !s.kit && !kit}>{label}{!primary && !last ? <span className="scar">›</span> : null}</button>

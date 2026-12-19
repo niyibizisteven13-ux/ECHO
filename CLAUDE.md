@@ -35,7 +35,7 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 ## Milestones
 1. (DONE) Repo, TypeScript app skeleton, Postgres schema, auth (Contributors only), seed data.
 2. (DONE, browser-local data) Port the Solve path and Oasis plan from the prototype (web, mobile first). Not yet ported: feed, me-too/pledges/squads, mentors, money guide, Oasis chat panel, YouTube/Instagram embeds.
-3. Oasis brain: triage + plan builder + coach as a server module with tests and a mock mode.
+3. (DONE) Oasis brain: triage + plan builder + coach as a server module (`app/src/brain/index.ts`) with tests and a mock mode. "Stuck? Ask Oasis" opens the coach. Not yet: Oasis chat panel, web research with sources, rate limiting.
 4. Feed, me-too, pledges, squads, mentors.
 5. WhatsApp webhook (sandbox), click-to-chat test message, reminders, quiet hours.
 6. Email summaries, mentor handoff, weekly numbers.

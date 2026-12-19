@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptKit, back, choose, did, initState, kind, next, phase, realityLabel, realityScore } from '../engine';
+import { acceptKit, back, choose, coachContext, did, initState, kind, next, phase, realityLabel, realityScore } from '../engine';
 import { kitFallback, problemModel } from '@/brain/model';
 
 const p = { title: 'Moto riders lose money because fuel prices change daily', body: 'They guess the price at each station.' };
@@ -67,5 +67,18 @@ describe('solve engine', () => {
     s.metoo = 4;
     s.yes10 = 6;
     expect(realityScore(s)).toBeGreaterThanOrEqual(75);
+  });
+});
+
+describe('coachContext', () => {
+  it('counts talks and money for Oasis', () => {
+    const p = { title: 'Moto riders lose money because fuel prices change daily' };
+    let s = initState(p);
+    s = { ...s, talks: ['yes', 'no', 'yes'], sales: [1000, 1000], expenses: [300] };
+    const c = coachContext(s, p);
+    expect(c.step).toBe('auto');
+    expect(c.talks).toEqual({ yes: 2, maybe: 0, no: 1 });
+    expect(c.sold).toBe(2000);
+    expect(c.spent).toBe(300);
   });
 });

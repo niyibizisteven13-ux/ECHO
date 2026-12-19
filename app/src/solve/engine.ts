@@ -155,3 +155,14 @@ export const money = (n: number) => 'RWF ' + n.toLocaleString('en-US');
 export const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
 export type { Kit, ProblemModel };
+
+/** The numbers Oasis needs to coach this step. No private notes leave the device. */
+export function coachContext(s: SolveState, p: Problem): import('@/brain/coach').CoachContext {
+  const c = (x: Pay) => s.talks.filter((t) => t === x).length;
+  return {
+    step: kind(s), mode: problemModel(p).mode, metoo: s.metoo,
+    talks: { yes: c('yes'), maybe: c('maybe'), no: c('no') },
+    yes10: s.yes10, tried: s.tried, sales: s.sales.length, sold: sum(s.sales), spent: sum(s.expenses),
+    price: s.venture.price, score: realityScore(s),
+  };
+}

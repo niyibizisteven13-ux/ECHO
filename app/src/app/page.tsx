@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { OasisMark } from '@/solve/OasisMark';
+import { triage } from '@/brain/triage';
 import { SEEDS, loadMine, saveMine, type StoredProblem } from '@/lib/problems';
 
 export default function Home() {
@@ -14,11 +15,11 @@ export default function Home() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMine(loadMine()), []);
 
+  const tri = title.trim().length >= 5 ? triage({ title, body }) : null;
   const create = (e: React.FormEvent) => {
     e.preventDefault();
-    const t = title.trim();
-    if (t.length < 5) return;
-    const p: StoredProblem = { id: 'p' + Date.now().toString(36), at: Date.now(), title: t.slice(0, 160), body: body.trim().slice(0, 1000) };
+    if (!tri || !tri.ok) return;
+    const p: StoredProblem = { id: 'p' + Date.now().toString(36), at: Date.now(), title: tri.problem.title, body: tri.problem.body };
     saveMine([p, ...mine]);
     router.push('/solve/' + p.id);
   };
@@ -31,7 +32,8 @@ export default function Home() {
       <form className="hform" onSubmit={create}>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What is the problem?" maxLength={160} aria-label="Problem title" />
         <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="Who has it, and what happens? (optional)" maxLength={1000} rows={3} aria-label="Details" />
-        <button type="submit" disabled={title.trim().length < 5}>Solve it ›</button>
+        {tri && <p className={tri.ok ? 'hpath' : 'hwarn'} role={tri.ok ? undefined : 'alert'}>{tri.message}</p>}
+        <button type="submit" disabled={!tri || !tri.ok}>Solve it ›</button>
       </form>
       <h2 className="hh2">Problems</h2>
       <ul className="hlist">
