@@ -101,3 +101,16 @@ export function SourcesSheet({ p, ev, origin, onClose }: { p: StoredProblem; ev:
 }
 
 export const who = (p: StoredProblem) => problemModel(p).who;
+
+import { Tick } from './Tick';
+export function TickSheet({ onClose }: { onClose: () => void }) {
+  const row = (t: string, d: string) => <div className="e-row" style={{ display: 'block', padding: '12px 0' }}><b style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Tick size={18} />{t}</b><p className="e-p" style={{ marginTop: 4 }}>{d}</p></div>;
+  return (
+    <Sheet title="What the blue tick means" onClose={onClose}>
+      {row('Verified person', 'A person at Echo checked their documents against their profile. Contributors cannot give themselves the tick.')}
+      {row('Verified source', 'Echo confirmed who runs this organization, publication or account.')}
+      {row('Verified problem', 'Many affected people confirmed it and the evidence is strong. It is not about popularity.')}
+      <p className="e-p" style={{ marginTop: 10, fontSize: 13 }}>Posts marked Sample are examples. No sample carries a real verification.</p>
+    </Sheet>
+  );
+}

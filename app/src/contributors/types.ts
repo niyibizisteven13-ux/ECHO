@@ -49,6 +49,8 @@ export interface Assignment {
   contributorId?: string;
   /** Echo never pays in this version. Paid assignments need a funder and a licensed provider. */
   unpaid: true;
+  /** A note from the contributor: submitted work, or a change they ask for. */
+  note?: string;
 }
 
 export interface TeamPlan {

@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Origin } from '@/evidence/types';
-import { Icon } from '@/ui/Icon';
 import { PostCard } from '@/ui/PostCard';
+import { Stories } from '@/ui/Stories';
 import { useActive, useProblems } from '@/ui/hooks';
 
 const FILTERS: Array<{ id: string; label: string; test: (o: Origin) => boolean }> = [
@@ -18,17 +18,14 @@ export default function Home() {
   const posts = useProblems();
   const active = useActive();
   const [f, setF] = useState('all');
+  const [cat, setCat] = useState('all');
   const test = FILTERS.find((x) => x.id === f)!.test;
-  const shown = posts.filter((p) => test(p.origin ?? 'community'));
+  const shown = posts.filter((p) => test(p.origin ?? 'community') && (cat === 'all' || p.category === cat));
   const first = active.find((a) => a.pct < 100);
   return (
     <>
       <h1 className="e-sr">Home</h1>
-      <Link href="/new" className="e-compose">
-        <span className="e-av o"><Icon name="plus" size={20} /></span>
-        <span className="e-t">What problem do you see?</span>
-        <span className="e-pill ac">Report</span>
-      </Link>
+      <Stories cat={cat} onCat={setCat} />
       {first && (
         <Link href={'/solve/' + first.id} className="e-card hl" style={{ display: 'block' }}>
           <div className="e-h2">Your next action</div>

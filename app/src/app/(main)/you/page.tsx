@@ -7,6 +7,8 @@ import { PostCard } from '@/ui/PostCard';
 import { useActive, useProblems } from '@/ui/hooks';
 import { loadMe, loadMine } from '@/lib/problems';
 
+const CONTRIBUTOR_URL = process.env.NEXT_PUBLIC_CONTRIBUTOR_URL ?? '/c';
+
 export default function You() {
   const mine = useLocal(() => loadMine(), []);
   const active = useActive();
@@ -28,7 +30,7 @@ export default function You() {
         <div><b>{confirmed}</b><span>confirmations</span></div>
       </div>
       <div className="e-sec"><span className="e-h2">Contributor profile</span></div>
-      {profile ? <ContributorCard c={profile} /> : <div className="e-empty"><b>You are not a contributor yet</b>Share your skills with solvers.<div style={{ marginTop: 14 }}><Link href="/contributors" className="e-btn pri sm">Become a contributor</Link></div></div>}
+      {profile ? <><ContributorCard c={profile} /><div style={{ padding: '0 16px' }}><a className="e-btn sm" href={CONTRIBUTOR_URL}>Open the contributor app</a></div></> : <div className="e-empty"><b>Want to help solvers with your skills?</b>Contributors have their own app.<div style={{ marginTop: 14 }}><a href={CONTRIBUTOR_URL} className="e-btn pri sm">Open Echo Contributors</a></div></div>}
       <div className="e-sec"><span className="e-h2">My reports</span></div>
       {mine.length ? mine.map((p) => <PostCard key={p.id} p={p} />) : <div className="e-empty"><b>No reports yet</b><Link href="/new" className="e-btn sm" style={{ marginTop: 10 }}>Report a problem</Link></div>}
       {saved.length > 0 && <><div className="e-sec"><span className="e-h2">Saved</span></div>{saved.map((p) => <PostCard key={p.id} p={p} />)}</>}

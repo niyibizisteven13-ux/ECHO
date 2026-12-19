@@ -9,7 +9,6 @@ const TABS: Array<{ href: string; label: string; icon: IconName }> = [
   { href: '/', label: 'Home', icon: 'home' },
   { href: '/discover', label: 'Discover', icon: 'compass' },
   { href: '/solve', label: 'Solve', icon: 'bolt' },
-  { href: '/contributors', label: 'Contributors', icon: 'users' },
   { href: '/you', label: 'You', icon: 'user' },
 ];
 
