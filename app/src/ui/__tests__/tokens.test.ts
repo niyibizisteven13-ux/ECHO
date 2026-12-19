@@ -15,7 +15,7 @@ const lum = (hex: string) => {
 export const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
 const SURFACES = ['--color-bg', '--color-surface-1', '--color-surface-2', '--color-surface-3'];
-const TEXT = ['--color-text', '--color-text-muted', '--color-text-subtle', '--color-text-soft', '--color-accent', '--color-info', '--color-warn', '--color-danger', '--color-accent-text', '--color-warn-text', '--color-danger-text'];
+const TEXT = ['--color-text', '--color-text-muted', '--color-text-subtle', '--color-text-soft', '--color-accent', '--color-info', '--color-link', '--color-solve', '--color-warn', '--color-danger', '--color-accent-text', '--color-warn-text', '--color-danger-text'];
 
 describe('design tokens', () => {
   it('has every token the tests need', () => {
@@ -30,9 +30,17 @@ describe('design tokens', () => {
   it.each(['--color-yes', '--color-maybe', '--color-no'])('white marks on %s pass AA', (t) => {
     expect(contrast('#ffffff', T[t])).toBeGreaterThanOrEqual(4.5);
   });
-  it.each(['--card-1', '--card-2', '--card-3', '--card-4', '--card-5'])('white text on text card %s passes AA', (t) => {
-    expect(T[t], t).toMatch(/^#/);
+  it.each(['--card-1', '--card-2', '--card-3'])('white text on text card %s passes AA', (t) => {
     expect(contrast('#ffffff', T[t])).toBeGreaterThanOrEqual(4.5);
+  });
+  it('black text on the white card, and on the Solve green, passes AA', () => {
+    expect(contrast('#000000', T['--card-4'])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(T['--color-on-solve'], T['--color-solve'])).toBeGreaterThanOrEqual(4.5);
+  });
+  it('only black, white, greys, one green and one blue', () => {
+    const sat = (hex: string) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
+    const coloured = [...new Set(Object.entries(T).filter(([, v]) => sat(v) > 12).map(([, v]) => v.toLowerCase()))];
+    expect(coloured.sort()).toEqual(['#15803d', '#22c55e', '#4ca3ff'].sort());
   });
   it('tap targets are at least 44px', () => {
     expect(parseInt(css.match(/--tap:\s*(\d+)px/)![1], 10)).toBeGreaterThanOrEqual(44);

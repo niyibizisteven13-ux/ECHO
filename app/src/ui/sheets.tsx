@@ -11,6 +11,7 @@ import { teamPlan } from '@/contributors/plan';
 import { Ladder, Meters } from './Meters';
 import { Sheet } from './Sheet';
 import { usePost } from './usePost';
+import { Em, Glyph } from '@/ui/Glyph';
 
 /** Big tap tiles: an emoji and one or two words. */
 export function Tiles({ items, label }: { items: Array<{ e: string; t: string; on?: boolean; go: () => void }>; label: string }) {
@@ -18,7 +19,7 @@ export function Tiles({ items, label }: { items: Array<{ e: string; t: string; o
     <div className={'t-grid n' + items.length} role="group" aria-label={label}>
       {items.map((x) => (
         <button key={x.t} type="button" className={'t-tile' + (x.on ? ' on' : '')} aria-pressed={x.on} onClick={x.go}>
-          <span className="e" aria-hidden="true">{x.e}</span><b>{x.t}</b>
+          <span className="e" aria-hidden="true"><Glyph e={x.e} size={40} /></span><b>{x.t}</b>
         </button>
       ))}
     </div>
@@ -35,7 +36,7 @@ export function SolveSheet({ p, onClose }: { p: StoredProblem; onClose: () => vo
   return (
     <Sheet title="Solve it" onClose={onClose}>
       <Tiles label="How" items={[{ e: '🙋', t: 'Alone', go: () => go('alone') }, { e: '👥', t: 'With a team', go: () => go('team') }]} />
-      <p className="t-note">✨ Oasis makes the plan.</p>
+      <p className="t-note"><Em>{"✨ Oasis makes the plan."}</Em></p>
     </Sheet>
   );
 }
@@ -67,7 +68,7 @@ export function EvidenceSheet({ p, onClose }: { p: StoredProblem; onClose: () =>
   ];
   if (step === 9) return (
     <Sheet title="Counted" onClose={onClose}>
-      <div className="t-done" aria-hidden="true">✅</div>
+      <div className="t-done" aria-hidden="true"><Em>{"✅"}</Em></div>
       <button className="e-btn pri wide" onClick={onClose}>Done</button>
     </Sheet>
   );
@@ -77,7 +78,7 @@ export function EvidenceSheet({ p, onClose }: { p: StoredProblem; onClose: () =>
   );
 }
 
-const STATUS_TITLE: Record<string, string> = { REPORTED: '📣 Reported', 'EARLY EVIDENCE': '🌱 Early proof', CONFIRMED: '✅ Confirmed', 'STRONG EVIDENCE': '🌳 Strong proof' };
+const STATUS_TITLE: Record<string, string> = { REPORTED: 'Reported', 'EARLY EVIDENCE': 'Early proof', CONFIRMED: 'Confirmed', 'STRONG EVIDENCE': 'Strong proof' };
 
 /** Everything Oasis knows about a report, behind one tap. */
 export function ProofSheet({ p, onAdd, onClose }: { p: StoredProblem; onAdd: () => void; onClose: () => void }) {
@@ -94,13 +95,13 @@ export function ProofSheet({ p, onAdd, onClose }: { p: StoredProblem; onAdd: () 
   ];
   return (
     <Sheet title={STATUS_TITLE[status] ?? status} onClose={onClose}>
-      <ul className="p-rows">{rows.map(([e, a, b]) => <li key={a}><span aria-hidden="true">{e}</span><small>{a}</small><b>{b}</b></li>)}</ul>
+      <ul className="p-rows">{rows.map(([e, a, b]) => <li key={a}><span aria-hidden="true"><Glyph e={e} size={20} /></span><small>{a}</small><b>{b}</b></li>)}</ul>
       <Meters conf={conf} biz={biz} sol={solv} />
       <div style={{ marginTop: 12 }}><Ladder e={ev} s={sol} /></div>
-      <p className="t-note">{stop.stop ? `🛑 ${stop.reason}` : n ? `➡️ Next: ${n.label}` : '✅ All proven'}</p>
+      <p className="t-note"><Em>{stop.stop ? `🛑 ${stop.reason}` : n ? `➡️ ${n.label}` : '✅ All proven'}</Em></p>
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-        <button className="e-btn pri" style={{ flex: 1 }} onClick={onAdd}>➕ Add proof</button>
-        <button className="e-btn" onClick={() => setSrc(true)}>📎 Sources</button>
+        <button className="e-btn pri" style={{ flex: 1 }} onClick={onAdd}><Em>{"➕ Add proof"}</Em></button>
+        <button className="e-btn" onClick={() => setSrc(true)}><Em>{"📎 Sources"}</Em></button>
       </div>
     </Sheet>
   );
@@ -114,12 +115,12 @@ export function SourcesSheet({ p, ev, origin, onClose }: { p: StoredProblem; ev:
   return (
     <Sheet title="Sources" onClose={onClose}>
       <ul className="p-rows">
-        <li><span aria-hidden="true">🏷️</span><small>Type</small><b>{ORIGIN_LABEL[origin]}</b></li>
-        <li><span aria-hidden="true">📎</span><small>From</small><b>{p.source ? (safe ? <a href={safe} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>{p.source.name}</a> : p.source.name) : p.origin === 'direct' ? 'The person' : originText(origin, ev)}</b></li>
-        <li><span aria-hidden="true">✏️</span><small>Fixes</small><b>{ev.corrections}</b></li>
+        <li><span aria-hidden="true"><Glyph e="🏷️" /></span><small>Type</small><b>{ORIGIN_LABEL[origin]}</b></li>
+        <li><span aria-hidden="true"><Glyph e="📎" /></span><small>From</small><b>{p.source ? (safe ? <a href={safe} target="_blank" rel="noopener noreferrer" className="e-link">{p.source.name}</a> : p.source.name) : p.origin === 'direct' ? 'The person' : originText(origin, ev)}</b></li>
+        <li><span aria-hidden="true"><Glyph e="✏️" /></span><small>Fixes</small><b>{ev.corrections}</b></li>
       </ul>
       <textarea className="e-in" style={{ marginTop: 12 }} value={text} maxLength={300} aria-label="Something wrong?" placeholder="Something wrong?" onChange={(e) => { setText(e.target.value); setSaved(false); }} />
-      <button className="e-btn pri wide" style={{ marginTop: 12 }} onClick={save}>{saved ? '✅ Sent' : 'Send fix'}</button>
+      <button className="e-btn pri wide" style={{ marginTop: 12 }} onClick={save}><Em>{saved ? '✅ Sent' : 'Send fix'}</Em></button>
     </Sheet>
   );
 }

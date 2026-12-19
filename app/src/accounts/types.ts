@@ -1,41 +1,43 @@
 import type { Origin } from '@/evidence/types';
 import type { Category } from '@/lib/problems';
 
-/** Who someone is on Echo. Says what tools they get; it does not give write access by itself (see supabase/migrations). */
-export type AccountKind = 'person' | 'journalist' | 'researcher' | 'organization' | 'leader' | 'business' | 'helper';
+/**
+ * One general account for everyone. In the bio a person can add what they also are:
+ * journalist, researcher, organization, local leader, business, helper. Each adds a tool.
+ * A role never gives write access on the server (see supabase/migrations).
+ */
+export type Role = 'journalist' | 'researcher' | 'organization' | 'leader' | 'business' | 'helper';
 
-/** The extra tool each kind gets on every post. */
-export type CardTool = 'story' | 'adopt' | null;
+/** The extra tool a role adds on every post. */
+export type CardTool = 'story' | 'adopt';
 
-export interface KindInfo {
-  id: AccountKind;
-  emoji: string;
+export interface RoleInfo {
+  id: Role;
+  /** Emoji key; drawn as a line icon. */
+  icon: string;
   label: string;
-  /** What they get, in a few words. */
-  gets: string;
-  /** Label for the organization field, when the kind has one. */
+  /** Label for the organization field, when the role has one. */
   org?: string;
-  orgRequired?: boolean;
-  tool: CardTool;
-  /** The origin a post gets when they post with their name. */
+  tool?: CardTool;
   origin: Origin;
 }
 
-export const KINDS: KindInfo[] = [
-  { id: 'person', emoji: '🙋', label: 'Person', gets: 'Post problems, say me too', tool: null, origin: 'direct' },
-  { id: 'journalist', emoji: '📰', label: 'Journalist', gets: 'Stories with proof', org: 'Media outlet', orgRequired: true, tool: 'story', origin: 'journalism' },
-  { id: 'researcher', emoji: '🔬', label: 'Researcher', gets: 'Cite and export data', org: 'University or lab', tool: 'story', origin: 'research' },
-  { id: 'organization', emoji: '🏢', label: 'Organization', gets: 'Take on problems', org: 'Organization name', orgRequired: true, tool: 'adopt', origin: 'organization' },
-  { id: 'leader', emoji: '🏛️', label: 'Local leader', gets: 'See your area, act', org: 'Office, e.g. Gikondo sector', orgRequired: true, tool: 'adopt', origin: 'organization' },
-  { id: 'business', emoji: '💼', label: 'Business', gets: 'Find problems to solve', org: 'Business name', orgRequired: true, tool: 'adopt', origin: 'organization' },
-  { id: 'helper', emoji: '🙌', label: 'Helper', gets: 'Join teams with your skill', tool: null, origin: 'direct' },
+export const ROLES: RoleInfo[] = [
+  { id: 'journalist', icon: '📰', label: 'Journalist', org: 'Media outlet', tool: 'story', origin: 'journalism' },
+  { id: 'researcher', icon: '🔬', label: 'Researcher', org: 'University or lab', tool: 'story', origin: 'research' },
+  { id: 'organization', icon: '🏢', label: 'Organization', org: 'Organization', tool: 'adopt', origin: 'organization' },
+  { id: 'leader', icon: '🏛️', label: 'Leader', org: 'Office', tool: 'adopt', origin: 'organization' },
+  { id: 'business', icon: '💼', label: 'Business', org: 'Business', tool: 'adopt', origin: 'organization' },
+  { id: 'helper', icon: '🙌', label: 'Helper', origin: 'direct' },
 ];
-export const kindInfo = (k: AccountKind) => KINDS.find((x) => x.id === k) ?? KINDS[0];
+export const roleInfo = (r: Role) => ROLES.find((x) => x.id === r)!;
 
 export interface Account {
   id: string;
-  kind: AccountKind;
   name: string;
+  bio?: string;
+  roles: Role[];
+  /** Outlet, organization, office or business, when a role needs one. */
   org?: string;
   area?: string;
   topics: Category[];
@@ -44,5 +46,11 @@ export interface Account {
   createdAt: number;
 }
 
+/** Tools the account's roles add. */
+export const toolsOf = (a: Account | null): Set<CardTool> => new Set((a?.roles ?? []).map((r) => roleInfo(r).tool).filter((t): t is CardTool => !!t));
+/** Roles that need an organization name. */
+export const needsOrg = (roles: Role[]) => roles.some((r) => !!roleInfo(r).org);
 /** Name shown on posts made with credit: the organization if there is one. */
 export const creditName = (a: Account) => a.org || a.name;
+/** The origin of a post made with credit: the first role that has one. */
+export const creditOrigin = (a: Account): Origin => (a.roles.map((r) => roleInfo(r).origin).find((o) => o !== 'direct') ?? 'direct');

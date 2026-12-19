@@ -97,13 +97,13 @@ describe('access rules', () => {
 });
 
 describe('accounts', () => {
-  it('anyone can say what kind of account they are', async () => {
+  it('anyone can add roles to their bio', async () => {
     await as(B);
-    await db.exec(`update profiles set kind='journalist', org_name='Kigali Today' where id='${B}'`);
-    const r = await db.query<{ kind: string; verified: boolean }>(`select kind, verified from profiles where id='${B}'`);
-    expect(r.rows[0]).toEqual({ kind: 'journalist', verified: false });
+    await db.exec(`update profiles set roles='{journalist,researcher}', bio='Health reporter', org_name='Kigali Today' where id='${B}'`);
+    const r = await db.query<{ roles: string[]; verified: boolean }>(`select roles::text[] as roles, verified from profiles where id='${B}'`);
+    expect(r.rows[0]).toEqual({ roles: ['journalist', 'researcher'], verified: false });
   });
-  it('the account kind does not give write access', async () => {
+  it('a role does not give write access', async () => {
     await as(B);
     await expect(db.exec(`insert into posts (author, title) values ('${B}', 'Journalist without invite')`)).rejects.toThrow();
   });
@@ -113,7 +113,7 @@ describe('accounts', () => {
   });
   it('no phone numbers in profiles', async () => {
     await as(B);
-    await expect(db.exec(`update profiles set org_name='Call 0788 123 456' where id='${B}'`)).rejects.toThrow();
+    await expect(db.exec(`update profiles set bio='Call 0788 123 456' where id='${B}'`)).rejects.toThrow();
   });
   it('an admin verifies; changing the organization drops it', async () => {
     await as(ADMIN);
@@ -122,7 +122,7 @@ describe('accounts', () => {
     await db.exec(`update profiles set area='Huye' where id='${B}'`);
     let r = await db.query<{ verified: boolean }>(`select verified from profiles where id='${B}'`);
     expect(r.rows[0].verified).toBe(true);
-    await db.exec(`update profiles set org_name='Another Paper' where id='${B}'`);
+    await db.exec(`update profiles set roles='{journalist}' where id='${B}'`);
     r = await db.query<{ verified: boolean }>(`select verified from profiles where id='${B}'`);
     expect(r.rows[0].verified).toBe(false);
   });
@@ -130,7 +130,7 @@ describe('accounts', () => {
     await admin();
     const post = (await db.query<{ id: string }>(`select id from posts limit 1`)).rows[0].id;
     await as(A);
-    await db.exec(`update profiles set kind='organization', org_name='Water NGO' where id='${A}'`);
+    await db.exec(`update profiles set roles='{organization}', org_name='Water NGO' where id='${A}'`);
     await expect(db.exec(`insert into adoptions (post_id, user_id) values ('${post}', '${A}')`)).rejects.toThrow();
     await as(ADMIN);
     await db.exec(`update profiles set verified=true where id='${A}'`);
@@ -141,9 +141,9 @@ describe('accounts', () => {
   });
   it('verification requests are private and start pending', async () => {
     await as(B);
-    await db.exec(`insert into verify_requests (user_id, kind, evidence_url) values ('${B}', 'journalist', 'https://example.org/card')`);
-    await expect(db.exec(`insert into verify_requests (user_id, kind, status) values ('${B}', 'journalist', 'approved')`)).rejects.toThrow();
-    await expect(db.exec(`insert into verify_requests (user_id, kind, evidence_url) values ('${B}', 'journalist', 'http://x.org')`)).rejects.toThrow();
+    await db.exec(`insert into verify_requests (user_id, role, evidence_url) values ('${B}', 'journalist', 'https://example.org/card')`);
+    await expect(db.exec(`insert into verify_requests (user_id, role, status) values ('${B}', 'journalist', 'approved')`)).rejects.toThrow();
+    await expect(db.exec(`insert into verify_requests (user_id, role, evidence_url) values ('${B}', 'journalist', 'http://x.org')`)).rejects.toThrow();
     await as(A);
     const r = await db.query(`select * from verify_requests`);
     expect(r.rows.length).toBe(0);

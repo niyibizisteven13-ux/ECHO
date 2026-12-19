@@ -1,5 +1,6 @@
 // Accessibility check: runs axe-core (WCAG 2.1 and 2.2 A + AA rules) on every screen at phone size,
-// plus Echo's own rule: every button and link outside a sentence is at least 44 x 44 px.
+// plus Echo's own rules: every button and link outside a sentence is at least 44 x 44 px,
+// and nothing on screen is a colour emoji (Echo is black and white; icons are line icons).
 // Needs a running app: npm run build && OASIS_MOCK=1 npx next start -p 3111, then: node e2e/a11y.mjs
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -7,7 +8,7 @@ const { chromium } = require('playwright');
 const axe = require('axe-core');
 
 const BASE = process.env.BASE || 'http://localhost:3111';
-const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/join', '/post/seed-print', '/solve/seed-print'];
+const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/join', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto'];
 
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -27,6 +28,17 @@ for (const path of PAGES) {
       return Math.round(r.width) < 44 || Math.round(r.height) < 44;
     }).map((el) => `${el.tagName.toLowerCase()}.${el.className} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)}" ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);
     if (small.length) out.push({ id: 'echo-tap-44', impact: 'serious', n: small.length, ex: small.slice(0, 4) });
+    // Echo rule: black and white, no colour emoji in visible text.
+    const EMO = /\p{Extended_Pictographic}/u;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const emo = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const el = n.parentElement;
+      if (!el || el.closest('.gl-mono, script, style, svg') || !EMO.test(n.textContent || '')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height) emo.push(`${el.tagName.toLowerCase()}.${el.className} "${(n.textContent || '').trim().slice(0, 30)}"`);
+    }
+    if (emo.length) out.push({ id: 'echo-mono', impact: 'moderate', n: emo.length, ex: emo.slice(0, 6) });
     return out;
   });
   total += r.reduce((s, v) => s + v.n, 0);

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { businessPotential, problemConfidence } from '@/evidence/score';
 import { evidenceFor, loadMe, type StoredProblem } from '@/lib/problems';
 import { Media } from './Media';
+import { Em, Glyph } from '@/ui/Glyph';
 
 /** A post as a small square in a grid. Tap opens it. */
 export function Tile({ p }: { p: StoredProblem }) {
@@ -10,9 +11,9 @@ export function Tile({ p }: { p: StoredProblem }) {
   return (
     <Link href={'/post/' + p.id} className="g-tile">
       <span className="g-bg" aria-hidden="true"><Media p={p} /></span>
-      {proven && <span className="g-badge">✅</span>}
+      {proven && <span className="g-badge"><Em>{"✅"}</Em></span>}
       <b className="g-title">{p.title}</b>
-      <span className="g-count" aria-label={`${e.affected} have it`}>🙋 {e.affected}</span>
+      <span className="g-count" aria-label={`${e.affected} have it`}><Glyph e="🙋" size={14} /> {e.affected}</span>
     </Link>
   );
 }

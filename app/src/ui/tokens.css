@@ -7,39 +7,47 @@
 :root {
   color-scheme: dark;
 
-  /* colour: surfaces, darkest first */
-  --color-bg: #06080a;
-  --color-surface-1: #0d1210;
-  --color-surface-2: #131916;
-  --color-surface-3: #1a211d;
-  --color-line: #ffffff14;
-  --color-line-strong: #ffffff26;
+  /* colour: black and white. Green only for Solve and success, blue only for links and "verified". */
 
-  /* colour: text */
-  --color-text: #f3f7f4;
-  --color-text-muted: #9aa8a1;
-  --color-text-subtle: #8a9891;
-  --color-text-soft: #dfe9e3;
-  --color-accent-text: #b8f5d3;
-  --color-warn-text: #ffd699;
-  --color-danger-text: #ffb3bd;
-  --scrim: #000000a8;
+  /* surfaces, darkest first */
+  --color-bg: #000000;
+  --color-surface-1: #0a0a0a;
+  --color-surface-2: #161616;
+  --color-surface-3: #212121;
+  --color-line: #ffffff1a;
+  --color-line-strong: #ffffff30;
 
-  /* colour: brand and meaning */
-  --color-accent: #34e08a;
-  --color-accent-hover: #4af0a0;
-  --color-on-accent: #03150b;
-  --color-accent-soft: #34e08a1f;
-  --color-info: #5aa9ff;
-  --color-warn: #ffbd59;
-  --color-danger: #ff6b7e;
+  /* text */
+  --color-text: #ffffff;
+  --color-text-muted: #a8a8a8;
+  --color-text-subtle: #929292;
+  --color-text-soft: #e6e6e6;
+  --color-accent-text: #ffffff;
+  --color-warn-text: #e6e6e6;
+  --color-danger-text: #ffffff;
+  --scrim: #000000b3;
 
-  /* colour: answers (white marks sit on these) */
+  /* primary actions are white with black text */
+  --color-accent: #ffffff;
+  --color-accent-hover: #e6e6e6;
+  --color-on-accent: #000000;
+  --color-accent-soft: #ffffff1f;
+  --color-warn: #e6e6e6;
+  --color-danger: #ffffff;
+
+  /* the two colours: green for Solve, blue for links and verified */
+  --color-solve: #22c55e;
+  --color-on-solve: #000000;
+  --color-solve-soft: #22c55e26;
+  --color-info: #4ca3ff;
+  --color-link: #4ca3ff;
+
+  /* answers (white marks sit on these) */
   --color-yes: #15803d;
-  --color-maybe: #a16207;
-  --color-no: #be123c;
+  --color-maybe: #404040;
+  --color-no: #2b2b2b;
 
-  /* colour: full-screen Solve scenes (white on a dark tinted gradient) */
+  /* full-screen scenes (camera, Solve) */
   --scene-text: #ffffff;
   --scene-text-muted: #ffffffd1;
   --scene-fill: #ffffff14;
@@ -47,12 +55,12 @@
   --scene-line: #ffffff33;
   --scene-dash: #ffffff66;
   --scene-ink: #000000;
-  /* Text-card backgrounds for posts (white text passes AA on each). */
-  --card-1: #6d28d9;
-  --card-2: #be123c;
-  --card-3: #15803d;
-  --card-4: #1d4ed8;
-  --card-5: #b45309;
+
+  /* text cards for posts: three greys (white text) and white (black text) */
+  --card-1: #000000;
+  --card-2: #262626;
+  --card-3: #525252;
+  --card-4: #ffffff;
 
   /* type */
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;

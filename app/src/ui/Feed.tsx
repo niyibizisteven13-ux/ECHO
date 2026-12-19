@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { loadAdoptions, toggleAdopt } from '@/accounts/account';
-import { kindInfo } from '@/accounts/types';
+import { toolsOf } from '@/accounts/types';
 import { effectiveOrigin } from '@/evidence/score';
 import { useLocal } from '@/lib/bus';
 import { loadMe, saveMe, type Category, type StoredProblem } from '@/lib/problems';
@@ -13,6 +13,7 @@ import { Media } from './Media';
 import { EvidenceSheet, ProofSheet, SolveSheet } from './sheets';
 import { StorySheet } from './StorySheet';
 import { ago, usePost } from './usePost';
+import { Em, Glyph } from '@/ui/Glyph';
 
 const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
 const emojiOf = (p: StoredProblem) => CAT_EMOJI[(p.category as Category) ?? 'other'] ?? '📌';
@@ -29,7 +30,7 @@ export function Card({ p }: { p: StoredProblem }) {
   const { mine, ev, origin } = usePost(p);
   const [sheet, setSheet] = useState<'solve' | 'proof' | 'add' | 'story' | null>(null);
   const account = useAccount();
-  const tool = account ? kindInfo(account.kind).tool : null;
+  const tools = toolsOf(account);
   const adopted = useLocal(() => loadAdoptions(p.id), [], [p.id]);
   const mineOn = !!account && adopted.some((x) => x.by === (account.org || account.name));
   const [burst, setBurst] = useState(0);
@@ -45,7 +46,7 @@ export function Card({ p }: { p: StoredProblem }) {
   return (
     <article className="f-card" aria-label={p.title}>
       <header className="f-head">
-        <span className="f-av" aria-hidden="true">{emojiOf(p)}</span>
+        <span className="f-av" aria-hidden="true"><Glyph e={emojiOf(p)} size={22} /></span>
         <span className="f-who">
           <b>{p.source ? <span className="f-by">{p.source.name}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
           <small>{[p.source ? p.area : '', time, p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
@@ -55,30 +56,30 @@ export function Card({ p }: { p: StoredProblem }) {
 
       <div className="f-media" onClick={tap}>
         <Media p={p} />
-        {burst > 0 && <span key={burst} className="f-burst" aria-hidden="true">🙋</span>}
+        {burst > 0 && <span key={burst} className="f-burst" aria-hidden="true"><Glyph e="🙋" /></span>}
       </div>
 
       <div className="f-acts">
         <button type="button" className={'f-act' + (mine.experienced ? ' on' : '')} aria-pressed={mine.experienced} aria-label={`Me too, ${ev.affected}`} onClick={metoo}>
-          <span aria-hidden="true">🙋</span><b>{short(ev.affected)}</b>
+          <span aria-hidden="true"><Glyph e="🙋" /></span><b>{short(ev.affected)}</b>
         </button>
         <button type="button" className="f-act" aria-label={`Proof, ${ev.wouldPay} would pay`} onClick={() => setSheet('proof')}>
-          <span aria-hidden="true">💵</span><b>{short(ev.wouldPay)}</b>
+          <span aria-hidden="true"><Glyph e="💵" /></span><b>{short(ev.wouldPay)}</b>
         </button>
-        <button type="button" className="f-act" aria-label="Share" onClick={() => share(p)}><span aria-hidden="true">↗️</span></button>
-        {tool === 'story' && <button type="button" className="f-act" aria-label="Story kit" onClick={() => setSheet('story')}><span aria-hidden="true">📰</span></button>}
-        {tool === 'adopt' && account && (
+        <button type="button" className="f-act" aria-label="Share" onClick={() => share(p)}><span aria-hidden="true"><Glyph e="↗️" /></span></button>
+        {tools.has('story') && <button type="button" className="f-act" aria-label="Story kit" onClick={() => setSheet('story')}><span aria-hidden="true"><Glyph e="📰" /></span></button>}
+        {tools.has('adopt') && account && (
           <button type="button" className={'f-act' + (mineOn ? ' on' : '')} aria-pressed={mineOn} aria-label="We're on it" onClick={() => toggleAdopt(p.id, account)}>
-            <span aria-hidden="true">🤝</span>
+            <span aria-hidden="true"><Glyph e="🤝" /></span>
           </button>
         )}
         <button type="button" className={'f-act end' + (mine.saved ? ' on' : '')} aria-pressed={mine.saved} aria-label="Save" onClick={() => saveMe(p.id, { ...loadMe(p.id), saved: !loadMe(p.id).saved })}>
-          <span aria-hidden="true">🔖</span>
+          <span aria-hidden="true"><Glyph e="🔖" /></span>
         </button>
       </div>
 
       {adopted.length > 0 && (
-        <p className="f-on"><span aria-hidden="true">🤝 </span>{adopted.map((a) => a.by).join(', ')} {adopted.length > 1 ? 'are' : 'is'} on it
+        <p className="f-on"><span aria-hidden="true"><Em>{"🤝 "}</Em></span>{adopted.map((a) => a.by).join(', ')} {adopted.length > 1 ? 'are' : 'is'} on it
           {adopted.some((a) => !a.verified) && <small> · not verified</small>}</p>
       )}
       <div className="f-text">
@@ -108,7 +109,7 @@ export function Stories() {
         const p = posts.find((x) => x.id === a.id);
         return (
           <Link key={a.id} href={a.state ? `/solve/${a.id}` : `/team/${a.id}`} className="st-item" aria-label={`${a.title}, ${a.pct}% done`}>
-            <span className="st-ring" style={{ ['--p' as string]: `${a.pct}%` }}><span className="st-in" aria-hidden="true">{p ? emojiOf(p) : '📌'}</span></span>
+            <span className="st-ring" style={{ ['--p' as string]: `${a.pct}%` }}><span className="st-in" aria-hidden="true"><Glyph e={p ? emojiOf(p) : '📌'} size={28} /></span></span>
             <small aria-hidden="true">{a.ask.text.replace(/^\p{Extended_Pictographic}\S*\s/u, '')}</small>
           </Link>
         );

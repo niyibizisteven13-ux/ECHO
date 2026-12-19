@@ -5,6 +5,7 @@ import { saveMyProfile } from '@/contributors/data';
 import { ROLES, type Contributor, type RoleId } from '@/contributors/types';
 import { hasPhone } from '@/lib/privacy';
 import { Icon } from '@/ui/Icon';
+import { Glyph } from '@/ui/Glyph';
 
 const ROLE_EMOJI: Record<RoleId, string> = {
   researcher: '🔎', interviewer: '🎤', business: '📊', sector: '🌾', designer: '🎨',
@@ -44,7 +45,7 @@ export default function JoinHelper() {
       <div className="t-grid n3" role="group" aria-label="You can help with" style={{ width: '100%', maxWidth: 480 }}>
         {ROLES.map((x) => (
           <button key={x.id} type="button" className={'t-tile sm' + (roles.includes(x.id) ? ' on' : '')} aria-pressed={roles.includes(x.id)} onClick={() => toggle(x.id)}>
-            <span className="e" aria-hidden="true">{ROLE_EMOJI[x.id]}</span><b>{SHORT[x.id]}</b>
+            <span className="e" aria-hidden="true"><Glyph e={ROLE_EMOJI[x.id]} size={28} /></span><b>{SHORT[x.id]}</b>
           </button>
         ))}
       </div>
@@ -53,7 +54,7 @@ export default function JoinHelper() {
   const st = steps[step];
   return (
     <div className="n-wrap">
-      <div className="n-emoji" aria-hidden="true">{st.e}</div>
+      <div className="n-emoji" aria-hidden="true"><Glyph e={st.e} size={80} /></div>
       <h1 className="n-title">{st.t}</h1>
       <p className="n-note">{step + 1} / {steps.length}</p>
       {st.body}

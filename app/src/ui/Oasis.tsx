@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { loadOutbox, loadSeen, markSeen, whenText, type OutMsg } from '@/automation/outbox';
 import { useLocal } from '@/lib/bus';
 import { OasisMark } from '@/solve/OasisMark';
+import { Glyph } from '@/ui/Glyph';
 
 const CH: Record<OutMsg['channel'], [string, string]> = {
   whatsapp: ['💬', 'WhatsApp'], email: ['✉️', 'Email'], telegram: ['✈️', 'Telegram'], inapp: ['🔔', 'In app'],
@@ -33,7 +34,7 @@ function Row({ m, now }: { m: OutMsg; now: number }) {
     <li className="oa-row">
       <details>
         <summary>
-          <span className="oa-ic" aria-hidden="true">{ic}</span>
+          <span className="oa-ic" aria-hidden="true"><Glyph e={ic} size={22} /></span>
           <span className="oa-sum"><b>{ch} · {whenText(m.sendAt, now)}</b><small>{to} · {m.title}</small></span>
         </summary>
         <p className="oa-text">{m.text}</p>
@@ -57,7 +58,7 @@ export function Outbox() {
     <>
       <h3 className="oa-h">Will send</h3>
       <ul className="oa-list">{box.slice(0, 12).map((m) => <Row key={m.id} m={m} now={now} />)}</ul>
-      <p className="oa-rules"><span aria-hidden="true">🧪</span>Practice: nothing is sent yet. Quiet 20:00–07:00, 1 nudge a day, STOP ends it.</p>
+      <p className="oa-rules"><span aria-hidden="true"><Glyph e="🧪" /></span>Practice: nothing is sent yet. Quiet 20:00–07:00, 1 nudge a day, STOP ends it.</p>
     </>
   );
 }

@@ -38,6 +38,6 @@ describe('photos and text cards', () => {
   });
   it('text card colours come from the tokens', () => {
     expect(cardVar(0)).toBe('var(--card-1)');
-    expect(cardVar(6)).toBe('var(--card-2)');
+    expect(cardVar(5)).toBe('var(--card-2)');
   });
 });

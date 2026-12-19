@@ -5,8 +5,11 @@
  */
 export type Media = { kind: 'photo' } | { kind: 'text'; bg: number };
 
-export const CARD_BG = [1, 2, 3, 4, 5] as const;
-export const cardVar = (bg: number) => `var(--card-${((Math.abs(bg) % 5) + 5) % 5 + 1})`;
+export const CARD_BG = [1, 2, 3, 4] as const;
+const ci = (bg: number) => ((Math.abs(bg) % 4) + 4) % 4;
+export const cardVar = (bg: number) => `var(--card-${ci(bg) + 1})`;
+/** Text colour on a card: black on the white card, white on the others. */
+export const cardInk = (bg: number) => (ci(bg) === 3 ? 'var(--scene-ink)' : 'var(--scene-text)');
 
 const KEY = (id: string) => `echo:img:${id}`;
 export const MAX_SIDE = 900;

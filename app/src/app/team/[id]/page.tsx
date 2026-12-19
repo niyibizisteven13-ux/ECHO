@@ -6,6 +6,7 @@ import { approve, invite, match, progressOf, totalHours } from '@/contributors/p
 import { roleLabel } from '@/contributors/types';
 import { findProblem } from '@/lib/problems';
 import { useLocal } from '@/lib/bus';
+import { OasisMark } from '@/solve/OasisMark';
 import { Icon } from '@/ui/Icon';
 import { useContributors } from '@/ui/hooks';
 import type { StoredProblem } from '@/lib/problems';
@@ -22,7 +23,7 @@ export default function TeamPage() {
     <>
       <div style={{ padding: '12px 16px 0' }}><Link href={'/post/' + id} className="e-btn sm ghost"><Icon name="back" size={16} />Back</Link></div>
       <div className="e-pad" style={{ paddingBottom: 0 }}>
-        <span className="e-pill ac"><Icon name="spark" size={12} />Oasis proposes</span>
+        <span className="e-pill ac"><OasisMark size={14} />Oasis proposes</span>
         <h1 className="e-h1" style={{ marginTop: 10 }}>Your team plan</h1>
         <p className="e-p" style={{ marginTop: 6 }}>{p.title}</p>
       </div>

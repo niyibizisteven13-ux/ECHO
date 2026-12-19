@@ -36,7 +36,7 @@ if (!(await row.innerText()).includes('WhatsApp')) fail('no WhatsApp preview');
 await row.locator('summary').click();
 if (!(await row.locator('.oa-text').innerText()).includes('Reply STOP to end.')) fail('no STOP line');
 await pg.keyboard.press('Escape');
-if ((await pg.locator('svg[viewBox="0 0 240 240"]').count()) !== 1) fail('Oasis logo shown more than once');
+if ((await pg.locator('svg[viewBox="0 0 240 240"]').count()) < 1) fail('no Oasis logo');
 console.log('PASS: capture -> caption -> feed card -> me too -> Oasis will send (STOP line)');
 
 // Photo upload: picked photo is shrunk and shown in the feed.
@@ -53,14 +53,19 @@ console.log('PASS: photo upload -> post with photo');
 
 // Accounts: a journalist joins, follows water, gets a story kit; an organization says "we're on it".
 await pg.goto(BASE + '/join');
-await pg.getByRole('button', { name: /^Journalist/ }).click();
 await pg.fill('input[aria-label="Your name"]', 'Aline');
-await pg.fill('input[aria-label="Media outlet"]', 'Kigali Daily');
 await pg.getByRole('button', { name: /^Next/ }).click();
 await pg.getByRole('button', { name: /Water/ }).click();
-await pg.getByRole('button', { name: /Create account/ }).click();
+await pg.getByRole('button', { name: /^Done/ }).click();
 await pg.waitForURL(/\/you/); await pg.waitForTimeout(400);
-if (!(await pg.locator('.a-badge').innerText()).includes('Kigali Daily')) fail('account badge missing');
+// One general account; journalist goes in the bio.
+await pg.getByRole('button', { name: /Edit profile/ }).click();
+await pg.fill('textarea', 'Health reporter');
+await pg.getByRole('button', { name: 'Journalist' }).click();
+await pg.locator('.pf-field input').nth(1).fill('Kigali Daily');
+await pg.getByRole('button', { name: 'Save', exact: true }).click(); await pg.waitForTimeout(300);
+if (!(await pg.locator('.y-roles').innerText()).includes('Journalist')) fail('role not in bio');
+if (!(await pg.locator('.y-bio').innerText()).includes('Health reporter')) fail('bio missing');
 await pg.goto(BASE + '/'); await pg.waitForTimeout(500);
 await pg.getByRole('button', { name: 'Following' }).click(); await pg.waitForTimeout(300);
 const fc = pg.locator('.f-card');
@@ -68,12 +73,12 @@ if (!(await fc.count())) fail('Following is empty');
 await fc.first().getByRole('button', { name: 'Story kit' }).click(); await pg.waitForTimeout(300);
 if (!(await pg.locator('.k-cite').innerText()).includes('as of')) fail('no citation');
 await pg.keyboard.press('Escape');
-await pg.evaluate(() => localStorage.setItem('echo:account', JSON.stringify({ id: 'a1', kind: 'organization', name: 'Eric', org: 'Water NGO', topics: [], verified: true, createdAt: 1 })));
+await pg.evaluate(() => localStorage.setItem('echo:account', JSON.stringify({ id: 'a1', roles: ['organization'], name: 'Eric', org: 'Water NGO', topics: [], verified: true, createdAt: 1 })));
 await pg.goto(BASE + '/post/seed-water'); await pg.waitForTimeout(500);
 await pg.locator('.f-card').first().getByRole('button', { name: "We're on it" }).click(); await pg.waitForTimeout(300);
 const on = await pg.locator('.f-card').first().locator('.f-on').innerText();
 if (!on.includes('Water NGO is on it') || !on.includes('not verified')) fail('adoption not shown as unverified: ' + on);
-console.log('PASS: journalist account -> following -> story kit; organization -> we are on it (not verified)');
+console.log('PASS: general account -> journalist in bio -> following -> story kit; organization -> we are on it (not verified)');
 
 await pg.goto(BASE + '/solve/seed-tomato'); await pg.waitForTimeout(1800);
 const title = () => pg.locator('h1').innerText();

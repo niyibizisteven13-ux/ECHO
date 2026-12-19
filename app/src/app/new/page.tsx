@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import { creditName, kindInfo } from '@/accounts/types';
+import { creditName, creditOrigin } from '@/accounts/types';
 import { postEvents, record } from '@/automation/outbox';
-import { CARD_BG, cardVar, savePhoto, shrinkPhoto, type Media } from '@/lib/media';
+import { CARD_BG, cardInk, cardVar, savePhoto, shrinkPhoto, type Media } from '@/lib/media';
 import { CATEGORIES, loadMine, saveMine } from '@/lib/problems';
 import { CAT_EMOJI, guessCategory, makeReport } from '@/lib/report';
 import { useAccount } from '@/ui/hooks';
 import { Icon } from '@/ui/Icon';
+import { Glyph } from '@/ui/Glyph';
 
 type Mode = 'photo' | 'text';
 
@@ -28,8 +29,7 @@ export default function NewPost() {
   const [saw, setSaw] = useState(false);
   const [err, setErr] = useState('');
   const account = useAccount();
-  const k = account ? kindInfo(account.kind) : null;
-  const canCredit = !!account && !!k?.org && !!account.org;
+  const canCredit = !!account?.org;
   const [credit, setCredit] = useState(false);
   const [link, setLink] = useState('');
   const cam = useRef<HTMLInputElement>(null);
@@ -51,8 +51,8 @@ export default function NewPost() {
     if (credit && url && !/^https:\/\/[^\s]+$/.test(url)) { setErr('Link must start with https://'); return; }
     let media: Media | undefined = mode === 'text' ? { kind: 'text', bg } : undefined;
     if (mode === 'photo' && photo) media = savePhoto(res.post.id, photo) ? { kind: 'photo' } : undefined;
-    const p = credit && account && k
-      ? { ...res.post, media, anon: false, origin: k.origin, source: { name: creditName(account), url: url || undefined } }
+    const p = credit && account
+      ? { ...res.post, media, anon: false, origin: creditOrigin(account), source: { name: creditName(account), url: url || undefined } }
       : { ...res.post, media };
     saveMine([p, ...loadMine()]);
     record(postEvents(p.id, p, p.at), p.title, p.at);
@@ -67,23 +67,23 @@ export default function NewPost() {
         <span />
       </header>
       <div className="c-row">
-        <div className="c-thumb" aria-hidden="true" style={mode === 'text' ? { background: cardVar(bg) } : undefined}>
+        <div className="c-thumb" aria-hidden="true" style={mode === 'text' ? { background: cardVar(bg), color: cardInk(bg) } : undefined}>
           {mode === 'photo' && photo ? <img src={photo} alt="" /> : <span>{text}</span>}
         </div>
         <textarea className="c-text" value={text} maxLength={400} rows={5} autoFocus aria-label="What is the problem?"
           placeholder="What is the problem? One sentence." onChange={(e) => { setText(e.target.value); setErr(''); }} />
       </div>
       <ul className="c-list">
-        <li><label className="c-opt"><span aria-hidden="true">📍</span><input value={area} maxLength={40} aria-label="Where" placeholder="Where?" onChange={(e) => setArea(e.target.value)} /></label></li>
-        <li><button type="button" className={'c-opt' + (saw ? ' on' : '')} aria-pressed={saw} onClick={() => setSaw(!saw)}><span aria-hidden="true">👀</span>I saw it, not mine</button></li>
+        <li><label className="c-opt"><span aria-hidden="true"><Glyph e="📍" /></span><input value={area} maxLength={40} aria-label="Where" placeholder="Where?" onChange={(e) => setArea(e.target.value)} /></label></li>
+        <li><button type="button" className={'c-opt' + (saw ? ' on' : '')} aria-pressed={saw} onClick={() => setSaw(!saw)}><span aria-hidden="true"><Glyph e="👀" /></span>I saw it, not mine</button></li>
         {canCredit && account && (
           <li><button type="button" className={'c-opt' + (credit ? ' on' : '')} aria-pressed={credit} onClick={() => setCredit(!credit)}>
-            <span aria-hidden="true">{k!.emoji}</span>Post as {creditName(account)}</button></li>
+            <span aria-hidden="true"><Icon name="building" size={22} /></span>As {creditName(account)}</button></li>
         )}
         {credit && (
-          <li><label className="c-opt"><span aria-hidden="true">🔗</span><input value={link} maxLength={300} inputMode="url" aria-label="Source link" placeholder="Source link (https://…)" onChange={(e) => { setLink(e.target.value); setErr(''); }} /></label></li>
+          <li><label className="c-opt"><span aria-hidden="true"><Glyph e="🔗" /></span><input value={link} maxLength={300} inputMode="url" aria-label="Source link" placeholder="Source link (https://…)" onChange={(e) => { setLink(e.target.value); setErr(''); }} /></label></li>
         )}
-        <li><span className="c-opt ro"><span aria-hidden="true">{text.trim().length > 3 ? CAT_EMOJI[cat] : '🏷️'}</span>Topic: {text.trim().length > 3 ? topic : '…'}<small>by Oasis</small></span></li>
+        <li><span className="c-opt ro"><span aria-hidden="true"><Glyph e={text.trim().length > 3 ? CAT_EMOJI[cat] : '🏷️'} /></span>Topic: {text.trim().length > 3 ? topic : '…'}<small>by Oasis</small></span></li>
       </ul>
       {err && <p className="c-err" role="alert">{err}</p>}
       <p className="c-note"><Icon name="shield" size={16} />{credit ? 'Your organization is shown.' : 'Name hidden.'} No faces or phone numbers. Photo location removed.</p>
@@ -94,10 +94,10 @@ export default function NewPost() {
   return (
     <div className="k-wrap">
       <h1 className="e-sr">Post a problem</h1>
-      <div className="k-view" style={mode === 'text' ? { background: cardVar(bg) } : undefined}>
+      <div className="k-view" style={mode === 'text' ? { background: cardVar(bg), color: cardInk(bg) } : undefined}>
         {mode === 'photo' && (photo
           ? <img className="k-photo" src={photo} alt="Your photo" />
-          : <div className="k-empty"><span aria-hidden="true">📷</span><b>Show the problem</b></div>)}
+          : <div className="k-empty"><span aria-hidden="true"><Glyph e="📷" /></span><b>Show the problem</b></div>)}
         {mode === 'text' && (
           <textarea className="k-type" value={text} maxLength={200} rows={4} aria-label="Type the problem"
             placeholder="Type the problem…" onChange={(e) => { setText(e.target.value); setErr(''); }} />
@@ -113,10 +113,10 @@ export default function NewPost() {
         {err && <p className="k-err" role="alert">{err}</p>}
         {mode === 'photo' ? (
           <div className="k-ctrls">
-            <button type="button" className="k-side" onClick={() => gallery.current?.click()}><span aria-hidden="true">🖼️</span>Gallery</button>
+            <button type="button" className="k-side" onClick={() => gallery.current?.click()}><span aria-hidden="true"><Glyph e="🖼️" /></span>Gallery</button>
             <button type="button" className="k-shutter" aria-label={photo ? 'Retake photo' : 'Take photo'} onClick={() => cam.current?.click()}><span /></button>
             {photo
-              ? <button type="button" className="k-side" onClick={() => setPhoto(null)}><span aria-hidden="true">↺</span>Clear</button>
+              ? <button type="button" className="k-side" onClick={() => setPhoto(null)}><span aria-hidden="true"><Glyph e="↺" /></span>Clear</button>
               : <span className="k-side ghost" />}
           </div>
         ) : (

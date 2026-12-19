@@ -3,33 +3,38 @@ import { emptyEvidence } from '@/evidence/types';
 import type { StoredProblem } from '@/lib/problems';
 import { follows, makeAccount } from '../account';
 import { kitText, storyKit, toCsv } from '../story';
-import { KINDS } from '../types';
+import { creditOrigin, ROLES, toolsOf } from '../types';
 
 const NOW = Date.UTC(2026, 11, 19);
 const P: StoredProblem = { id: 'p1', at: NOW, title: 'No clean water, "near" our street', area: 'Gikondo', category: 'water', origin: 'direct', quote: 'We walk 40 minutes.',
   evidence: { ...emptyEvidence(), affected: 12, interviews: 4, wouldPay: 3, frequency: 'daily' } };
 
 describe('accounts', () => {
-  it('every kind has an emoji, a label and a short promise', () => {
-    for (const k of KINDS) { expect(k.emoji).toBeTruthy(); expect(k.gets.split(' ').length).toBeLessThanOrEqual(5); }
+  it('one general account: a name is enough', () => {
+    const r = makeAccount({ name: 'Aline' });
+    expect(r.ok && r.account.roles).toEqual([]);
   });
-  it('a journalist needs a media outlet', () => {
-    const r = makeAccount({ kind: 'journalist', name: 'Aline' });
-    expect(r.ok).toBe(false);
-    expect(makeAccount({ kind: 'journalist', name: 'Aline', org: 'Kigali Today' }).ok).toBe(true);
+  it('roles go in the bio; a journalist role needs an outlet', () => {
+    expect(makeAccount({ name: 'Aline', roles: ['journalist'] })).toMatchObject({ ok: false, field: 'org' });
+    const r = makeAccount({ name: 'Aline', roles: ['journalist', 'researcher'], org: 'Kigali Daily' });
+    expect(r.ok && toolsOf(r.account)).toEqual(new Set(['story']));
+    expect(r.ok && creditOrigin(r.account)).toBe('journalism');
   });
-  it('blocks phone numbers and never starts verified', () => {
-    expect(makeAccount({ kind: 'person', name: 'Call 0788123456' })).toMatchObject({ ok: false, message: 'No phone numbers.' });
-    const r = makeAccount({ kind: 'organization', name: 'Eric', org: 'Water NGO', topics: ['water', 'bogus'] });
+  it('blocks phone numbers anywhere, and never starts verified', () => {
+    expect(makeAccount({ name: 'Jo', bio: 'Call 0788123456' })).toMatchObject({ ok: false, field: 'bio' });
+    const r = makeAccount({ name: 'Eric', roles: ['organization'], org: 'Water NGO', topics: ['water', 'bogus'] });
     expect(r.ok && r.account.verified).toBe(false);
     expect(r.ok && r.account.topics).toEqual(['water']);
   });
-  it('a person has no organization field', () => {
-    const r = makeAccount({ kind: 'person', name: 'Jo', org: 'Should drop' });
+  it('drops the organization when no role needs it', () => {
+    const r = makeAccount({ name: 'Jo', roles: ['helper'], org: 'Should drop' });
     expect(r.ok && r.account.org).toBeUndefined();
   });
+  it('every role has an icon and one word', () => {
+    for (const x of ROLES) { expect(x.icon).toBeTruthy(); expect(x.label.split(' ').length).toBe(1); }
+  });
   it('follows by topic or area', () => {
-    const r = makeAccount({ kind: 'leader', name: 'Jo', org: 'Gikondo sector', area: 'gikondo' });
+    const r = makeAccount({ name: 'Jo', area: 'gikondo' });
     if (!r.ok) throw new Error();
     expect(follows(r.account, { category: 'food', area: 'Gikondo' })).toBe(true);
     expect(follows(r.account, { category: 'food', area: 'Huye' })).toBe(false);

@@ -7,6 +7,7 @@ import { CATEGORIES, evidenceFor, loadMe } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
 import { useContributors, useProblems } from '@/ui/hooks';
 import { Tile } from '@/ui/Tile';
+import { Em, Glyph } from '@/ui/Glyph';
 
 const initials = (n: string) => n.split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
 
@@ -23,7 +24,7 @@ export default function Discover() {
   return (
     <>
       <div className="d-head">
-        <input className="d-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Search" aria-label="Search" />
+        <input className="d-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search" />
         <div className="r-tabs solid" role="group" aria-label="Show">
           <button type="button" aria-pressed={seg === 'problems'} onClick={() => setSeg('problems')}>Problems</button>
           <button type="button" aria-pressed={seg === 'people'} onClick={() => setSeg('people')}>People</button>
@@ -32,8 +33,8 @@ export default function Discover() {
       <h1 className="e-sr">Discover</h1>
       {seg === 'problems' ? (<>
         <div className="d-cats" role="group" aria-label="Topic">
-          <button type="button" className="d-cat" aria-pressed={cat === 'all'} onClick={() => setCat('all')}><span aria-hidden="true">🌍</span>All</button>
-          {CATEGORIES.map((c) => <button key={c.id} type="button" className="d-cat" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}><span aria-hidden="true">{CAT_EMOJI[c.id]}</span>{c.label}</button>)}
+          <button type="button" className="d-cat" aria-pressed={cat === 'all'} onClick={() => setCat('all')}><span aria-hidden="true"><Glyph e="🌍" /></span>All</button>
+          {CATEGORIES.map((c) => <button key={c.id} type="button" className="d-cat" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}><span aria-hidden="true"><Glyph e={CAT_EMOJI[c.id]} size={26} /></span>{c.label}</button>)}
         </div>
         {shown.length ? <div className="g-grid">{shown.map((p) => <Tile key={p.id} p={p} />)}</div> : <div className="e-empty"><b>Nothing here</b></div>}
       </>) : (<>
@@ -41,11 +42,11 @@ export default function Discover() {
           {people.map((c) => (
             <li key={c.id} className="d-person">
               <span className="e-av" aria-hidden="true">{initials(c.name)}</span>
-              <div><b>{c.name}{c.verified && <span aria-label="Verified"> ✅</span>}</b><small>📍 {c.location} · {c.roles.map(roleLabel).slice(0, 2).join(', ')}</small></div>
+              <div><b>{c.name}{c.verified && <span aria-label="Verified"><Em>{" ✅"}</Em></span>}</b><small>📍 {c.location} · {c.roles.map(roleLabel).slice(0, 2).join(', ')}</small></div>
             </li>
           ))}
         </ul>
-        <div style={{ padding: '4px 16px 24px' }}><Link href="/contributors" className="e-btn pri wide">🙌 Join as helper</Link></div>
+        <div style={{ padding: '4px 16px 24px' }}><Link href="/contributors" className="e-btn pri wide"><Em>{"🙌 Join as helper"}</Em></Link></div>
       </>)}
     </>
   );

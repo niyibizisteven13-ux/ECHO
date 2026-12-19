@@ -2,7 +2,7 @@
 html, body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); }
 
 /* ---------- solve scenes ---------- */
-.solve{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--sc) 70%,var(--scene-ink)) 0%,var(--scene-ink) 70%);transition:background .5s}
+.solve{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--sc) 22%,var(--scene-ink)) 0%,var(--scene-ink) 70%);transition:background .5s}
 .stage{flex:1;position:relative;overflow:hidden}
 .scn{position:absolute;inset:0;overflow-y:auto;padding:84px 24px 120px;animation:scin .45s var(--ease)}
 @keyframes scin{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
@@ -89,9 +89,9 @@ button.otip{background:none;color:var(--scene-text);font:inherit;font-size:14px;
 .o1dots{flex:1;display:flex;gap:var(--space-1)}.o1dots i{flex:1;height:4px;border-radius:var(--radius-full);background:var(--scene-line)}.o1dots i.d,.o1dots i.n{background:var(--scene-text)}
 .o1ai{width:var(--tap-lg);height:var(--tap-lg);border-radius:50%;display:grid;place-items:center;background:var(--scene-fill);border:1px solid var(--scene-line);cursor:pointer;padding:0}
 .o1main{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-6);padding:var(--space-6) var(--space-6) var(--space-4);text-align:center;animation:scin .45s var(--ease)}
-.o1icon{font-size:96px;line-height:1;filter:drop-shadow(0 12px 32px var(--scrim))}.o1icon.wait{animation:kitp 1.6s ease-in-out infinite}
+.o1icon{line-height:1;color:var(--scene-text)}.o1icon svg{stroke-width:1.3}.o1icon.wait{animation:kitp 1.6s ease-in-out infinite}
 .o1title{margin:0;font-size:var(--text-display);line-height:1;letter-spacing:-.04em;font-weight:900;color:var(--scene-text);max-width:12ch}
-.o1act{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-3);min-width:220px;min-height:64px;padding:0 var(--space-8);border-radius:var(--radius-full);background:var(--scene-text);color:var(--scene-ink);font:inherit;font-size:var(--text-xl);font-weight:var(--weight-heavy);border:0;cursor:pointer;text-decoration:none;box-shadow:0 10px 30px var(--scrim);transition:transform var(--dur-fast)}
+.o1act{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-3);min-width:220px;min-height:64px;padding:0 var(--space-8);border-radius:var(--radius-full);background:var(--color-solve);color:var(--color-on-solve);font:inherit;font-size:var(--text-xl);font-weight:var(--weight-heavy);border:0;cursor:pointer;text-decoration:none;box-shadow:0 10px 30px var(--scrim);transition:transform var(--dur-fast)}
 .o1act:active{transform:scale(.97)}
 .o1peek{min-height:var(--tap);background:none;border:0;color:var(--scene-text-muted);font:inherit;font-size:var(--text-sm);font-weight:var(--weight-bold);text-decoration:underline;text-underline-offset:4px;cursor:pointer;margin-top:calc(var(--space-4) * -1)}
 .o1ans{display:grid;gap:var(--space-3);width:100%;max-width:420px}.o1ans.n1{grid-template-columns:1fr;max-width:240px}.o1ans.n2{grid-template-columns:1fr 1fr}.o1ans.n3{grid-template-columns:1fr 1fr 1fr}
@@ -106,7 +106,7 @@ button.otip{background:none;color:var(--scene-text);font:inherit;font-size:14px;
 button.o1tick{cursor:pointer}
 .o1plan{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
 .o1plan li{display:grid;grid-template-columns:32px 64px 1fr;align-items:center;gap:var(--space-2);padding:var(--space-3) 0;border-bottom:1px solid var(--scene-fill-strong);font-size:var(--text-md)}
-.o1plan li span{font-size:22px}.o1plan small{color:var(--scene-text-muted);font-size:var(--text-sm);font-weight:var(--weight-bold)}
+.o1plan li span{display:grid;place-items:center}.o1plan small{color:var(--scene-text-muted);font-size:var(--text-sm);font-weight:var(--weight-bold)}
 .o1msg{font-size:var(--text-lg)!important;line-height:var(--leading)!important;white-space:pre-line}
 .o1risk{display:flex;gap:var(--space-2);margin-top:var(--space-4)!important}
 .o1plan small{letter-spacing:0!important;margin:0!important;display:block!important}
