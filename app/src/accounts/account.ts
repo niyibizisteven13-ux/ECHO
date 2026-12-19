@@ -40,10 +40,10 @@ export function loadAccount(): Account | null {
     if (!a) return null;
     // Older phones saved one kind; it becomes a role.
     const roles = a.roles ?? (a.kind && a.kind !== 'person' ? [a.kind as Account['roles'][number]] : []);
-    return { ...a, roles, topics: a.topics ?? [], verified: false }; } catch { return null; }
+    return { ...a, roles, topics: a.topics ?? [], verified: !!a.userId && !!a.verified }; } catch { return null; }
 }
 export function saveAccount(a: Account | null) {
-  try { if (a) localStorage.setItem(KEY, JSON.stringify({ ...a, verified: false })); else localStorage.removeItem(KEY); window.dispatchEvent(new Event('echo:change')); } catch { /* ignore */ }
+  try { if (a) localStorage.setItem(KEY, JSON.stringify({ ...a, verified: !!a.userId && a.verified })); else localStorage.removeItem(KEY); window.dispatchEvent(new Event('echo:change')); } catch { /* ignore */ }
 }
 
 /** "We're on it" marks from organizations, leaders and businesses. */

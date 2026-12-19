@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const axe = require('axe-core');
 
 const BASE = process.env.BASE || 'http://localhost:3111';
-const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/join', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto'];
+const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/join', '/login', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto'];
 
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -18,7 +18,6 @@ for (const path of PAGES) {
   await pg.waitForTimeout(900);
   await pg.addScriptTag({ content: axe.source });
   const r = await pg.evaluate(async () => {
-    // eslint-disable-next-line no-undef
     const res = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
     const out = res.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, ex: v.nodes.slice(0, 3).map((x) => x.target.join(' ') + ' | ' + (x.failureSummary || '').split('\n')[1]) }));
     // Echo rule: 44px tap targets (links inside running text and the step bar are exempt).

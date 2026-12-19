@@ -453,3 +453,4 @@ a.e-link,.e-link{color:var(--color-link);text-decoration:underline;text-underlin
 .d-cat span{display:grid;place-items:center}
 .e-btn.pri svg{color:var(--color-on-accent)!important}
 .k-next{box-shadow:0 0 0 2px var(--scene-ink)}
+.j-code{text-align:center;letter-spacing:.5em;font-variant-numeric:tabular-nums;font-size:var(--text-2xl)!important}

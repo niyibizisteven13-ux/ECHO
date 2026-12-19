@@ -34,6 +34,8 @@ export const roleInfo = (r: Role) => ROLES.find((x) => x.id === r)!;
 
 export interface Account {
   id: string;
+  /** The login user id, when signed in. */
+  userId?: string;
   name: string;
   bio?: string;
   roles: Role[];

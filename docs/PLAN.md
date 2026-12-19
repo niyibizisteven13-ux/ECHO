@@ -34,7 +34,7 @@ is checked by machines on every change.
 
 ## Decisions only you can make
 
-- Sign-in: phone code (familiar, costs per SMS), email code (free), or Google (fast, not everyone has it).
+- Sign-in: DECIDED for now, email code (free). Built and tested (docs/LOGIN.md). Google can be added later.
 - Hosting and a monthly budget (Vercel + Supabase have free tiers to start).
 - The domain name.
 - A WhatsApp Business account for Echo.

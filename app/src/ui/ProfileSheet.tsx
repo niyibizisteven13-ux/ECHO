@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { makeAccount, saveAccount } from '@/accounts/account';
 import { needsOrg, ROLES, type Account, type Role } from '@/accounts/types';
+import { syncProfile } from '@/auth/session';
 import { Glyph } from './Glyph';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
@@ -17,7 +18,9 @@ export function ProfileSheet({ account, onClose }: { account: Account; onClose: 
   const save = () => {
     const res = makeAccount({ ...account, name, bio, roles, org }, account.createdAt, account.id);
     if (!res.ok) { setErr(res.message); return; }
-    saveAccount(res.account);
+    const a = { ...res.account, userId: account.userId };
+    saveAccount(a);
+    void syncProfile(a);
     onClose();
   };
   return (

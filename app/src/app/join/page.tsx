@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { makeAccount, saveAccount } from '@/accounts/account';
+import { useSession, syncProfile } from '@/auth/session';
 import { hasPhone } from '@/lib/privacy';
 import { CATEGORIES, type Category } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
@@ -16,11 +17,14 @@ export default function Join() {
   const [area, setArea] = useState('');
   const [topics, setTopics] = useState<Category[]>([]);
   const [err, setErr] = useState('');
+  const session = useSession();
   const toFollow = () => { if (hasPhone(name)) { setErr('No phone numbers.'); return; } setErr(''); setStep(1); };
   const save = () => {
     const res = makeAccount({ name, area, topics });
     if (!res.ok) { setErr(res.message); if (res.field === 'name') setStep(0); return; }
-    saveAccount(res.account);
+    const a = session.userId ? { ...res.account, userId: session.userId } : res.account;
+    saveAccount(a);
+    void syncProfile(a);
     r.push('/you');
   };
   const toggle = (c: Category) => setTopics((x) => (x.includes(c) ? x.filter((y) => y !== c) : [...x, c]));
@@ -53,7 +57,7 @@ export default function Join() {
           <button type="button" className="j-back" onClick={() => setStep(0)}><Icon name="back" size={18} />Back</button>
         </>
       )}
-      <p className="n-note"><Icon name="phone" size={16} />On this phone until login opens</p>
+      {!session.userId && <p className="n-note"><Icon name="phone" size={16} />On this phone</p>}
     </div>
   );
 }

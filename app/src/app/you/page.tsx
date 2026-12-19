@@ -1,7 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { saveAccount } from '@/accounts/account';
+import { loginReady } from '@/auth/client';
+import { maskEmail } from '@/auth/email';
+import { signOut, useSession } from '@/auth/session';
 import { toCsv } from '@/accounts/story';
 import { roleInfo, toolsOf } from '@/accounts/types';
 import { loadMyProfile } from '@/contributors/data';
@@ -22,6 +24,8 @@ export default function You() {
   const profile = useLocal(() => loadMyProfile(), null);
   const account = useAccount();
   const tools = toolsOf(account);
+  const session = useSession();
+  const canLogin = loginReady() && session.ready && !session.userId;
   const [edit, setEdit] = useState(false);
   const exportCsv = () => {
     const csv = toCsv(posts.filter((p) => !p.sample).map((p) => ({ p, e: evidenceFor(p, loadMe(p.id)) })));
@@ -59,7 +63,13 @@ export default function You() {
           <div><b>{active.length}</b><span>Solving</span></div>
           <div><b>{metoo}</b><span>Me too</span></div>
         </div>
-        {!account && <Link href="/join" className="e-btn pri"><Icon name="user" size={18} />Create account</Link>}
+        {(canLogin || !account) && (
+          <div className="y-btns">
+            {canLogin && <Link href="/login" className="e-btn pri"><Icon name="mail" size={18} />Sign in</Link>}
+            {!account && !session.userId && <Link href="/join" className={'e-btn' + (canLogin ? '' : ' pri')}><Icon name="user" size={18} />{canLogin ? 'On this phone' : 'Create account'}</Link>}
+            {!account && session.userId && <Link href="/join" className="e-btn pri"><Icon name="user" size={18} />Set up profile</Link>}
+          </div>
+        )}
         {account && (
           <div className="y-btns">
             <button type="button" className="e-btn sm" onClick={() => setEdit(true)}><Icon name="edit" size={18} />Edit profile</button>
@@ -81,9 +91,10 @@ export default function You() {
         <Sheet title="Privacy" onClose={() => setSettings(false)}>
           <ul className="p-rows">
             <li><span aria-hidden="true"><Glyph e="📵" /></span><small>Phone</small><b>Never stored</b></li>
-            <li><span aria-hidden="true"><Glyph e="📱" /></span><small>Data</small><b>On this phone only</b></li>
+            <li><span aria-hidden="true"><Glyph e="📱" /></span><small>Data</small><b>{session.userId ? 'Profile saved to your account' : 'On this phone only'}</b></li>
+            {session.email && <li><span aria-hidden="true"><Icon name="mail" size={20} /></span><small>Signed in</small><b>{maskEmail(session.email)}</b></li>}
           </ul>
-          {account && <button className="e-btn wide" style={{ marginTop: 14 }} onClick={() => { saveAccount(null); setSettings(false); }}><Icon name="logout" size={18} />Sign out</button>}
+          {(account || session.userId) && <button className="e-btn wide" style={{ marginTop: 14 }} onClick={() => { void signOut(); setSettings(false); }}><Icon name="logout" size={18} />Sign out</button>}
           <button className="e-btn wide" style={{ marginTop: 14 }} onClick={clear}><Icon name="trash" size={18} />Delete my data</button>
         </Sheet>
       )}

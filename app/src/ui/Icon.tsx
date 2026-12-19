@@ -46,6 +46,7 @@ const PATHS: Record<string, ReactNode> = {
   ear: P('M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6M10 10a2 2 0 0 1 4 0'),
   receipt: P('M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'),
   plusCircle: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>,
+  lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
   verified: <><path d="M12 2.5 14.6 5l3.5-.4.6 3.5 3 1.9-1.4 3.2 1.4 3.2-3 1.9-.6 3.5-3.5-.4L12 21.5 9.4 19l-3.5.4-.6-3.5-3-1.9L3.7 11 2.3 7.8l3-1.9.6-3.5 3.5.4z" /><path d="m8.5 12 2.4 2.4 4.6-4.8" /></>,
   home: P('M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'),
   compass: <><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>,
