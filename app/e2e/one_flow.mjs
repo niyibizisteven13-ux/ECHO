@@ -1,4 +1,4 @@
-// Browser test of the One-thing Solve path at phone size.
+// Browser test at phone size: post a problem in one step, see it full screen, then solve it one tap at a time.
 // Needs a running app: npm run build && OASIS_MOCK=1 npx next start -p 3111, then: node e2e/one_flow.mjs
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -9,9 +9,20 @@ const fail = (m) => { console.error('FAIL', m); process.exit(1); };
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
 const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));
-await pg.goto(BASE + '/solve/seed-tomato');
+await pg.goto(BASE + '/new');
 await pg.evaluate(() => localStorage.clear());
-await pg.reload(); await pg.waitForTimeout(1800);
+await pg.fill('textarea', 'Tomatoes spoil before sunset at our market. We throw away a crate each week.');
+await pg.click('.n-post');
+await pg.waitForURL(/\/post\//); await pg.waitForTimeout(1000);
+const first = pg.locator('.r-slide').first();
+if ((await first.locator('.r-title').innerText()) !== 'Tomatoes spoil before sunset at our market.') fail('new post is not shown full screen first');
+const metoo = first.getByRole('button', { name: /^Me too/ });
+const before = await metoo.getAttribute('aria-label');
+await metoo.click(); await pg.waitForTimeout(300);
+if ((await metoo.getAttribute('aria-pressed')) !== 'true' || (await metoo.getAttribute('aria-label')) === before) fail('me too did not count');
+console.log('PASS: post in one step -> full-screen report -> me too');
+
+await pg.goto(BASE + '/solve/seed-tomato'); await pg.waitForTimeout(1800);
 const title = () => pg.locator('h1').innerText();
 const tap = async (name) => { await pg.getByRole('button', { name: new RegExp('^' + name) }).click(); await pg.waitForTimeout(350); };
 

@@ -20,6 +20,7 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 - Guarantee percentages and lender facts in the money guide are dated; show the date and say confirm with the office.
 
 ## Design standard
+- Shape of the app (like TikTok): Home is a full-screen reel of problem reports (swipe up for the next; right rail: Me too, Proof, Save, Share; Solve button). Tabs: Home, Discover, + (post), Solve, You. Opening a report opens the reel at it. Posting is one sentence; Oasis picks the topic and checks it.
 - Tokens only: colours, type, space, radius, motion and layers come from `app/src/ui/tokens.css`. No raw hex or px values for these in components.
 - WCAG 2.1/2.2 AA: text contrast 4.5:1 (tested in `app/src/ui/__tests__/tokens.test.ts`), every tap target at least 44px, keyboard reachable, screen-reader names match visible text.
 - One thing per screen: Oasis does the work (plans, writes messages, prices, counts, decides); the person taps one button, then taps what happened. Big icon, title of 4 words or fewer (tested in `app/src/solve/__tests__/one.test.ts`), no "I did it" or "What happened?" screens. What Oasis did shows as small ticks; details open only on tap.

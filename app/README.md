@@ -10,13 +10,14 @@ Next.js (TypeScript) app. Milestones 1 and 2:
 - `src/app/api/oasis/plan/route.ts`: builds the Oasis plan. Uses Claude when `ANTHROPIC_API_KEY` is set and `OASIS_MOCK` is not `1`; otherwise returns the starter plan.
 - `src/brain/index.ts` (milestone 3): the Oasis brain used by every door. `triage.ts` (blocks phone numbers, points emergencies to 112, picks the path: Sell, Fix together, Connect), `oasis.ts` (plan builder), `coach.ts` (coach for each mission: rules in mock mode, Claude when a key is set), `safe.ts` (plain text, https links only, phone stripping), `claude.ts` (the real model).
 - API: `POST /api/oasis/triage`, `POST /api/oasis/plan`, `POST /api/oasis/coach` (`{ problem, context }`). All three run without a key (`OASIS_MOCK=1` or no `ANTHROPIC_API_KEY`) using the rule-based answers.
-- `e2e/one_flow.mjs` (`npm run e2e`): browser test of the whole path at phone size.
+- `src/ui/Reel.tsx`: the full-screen reel. `src/lib/report.ts`: post a problem in one sentence (topic picked by Oasis).
+- `e2e/one_flow.mjs` (`npm run e2e`): browser test at phone size: post, see it full screen, me too, then the whole Solve path.
 
 For now progress and problems are saved in the browser (localStorage). Supabase wiring comes in milestone 3/4.
 
 ```
 npm install
-npm test         # 106 tests
+npm test         # 110 tests
 npm run a11y     # accessibility scan (needs the app running on port 3111)
 npm run typecheck
 npm run dev

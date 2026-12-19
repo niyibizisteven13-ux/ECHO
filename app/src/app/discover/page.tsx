@@ -1,48 +1,52 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { businessPotential, problemConfidence, solutionEvidence, statusOf } from '@/evidence/score';
-import { evidenceFor, loadMe, solutionFor, CATEGORIES, type StoredProblem } from '@/lib/problems';
-import { Meters } from '@/ui/Meters';
-import { useProblems } from '@/ui/hooks';
+import { businessPotential, problemConfidence } from '@/evidence/score';
+import { roleLabel } from '@/contributors/types';
+import { CATEGORIES, evidenceFor, loadMe } from '@/lib/problems';
+import { CAT_EMOJI } from '@/lib/report';
+import { useContributors, useProblems } from '@/ui/hooks';
+import { Tile } from '@/ui/Tile';
 
-interface Row { p: StoredProblem; conf: number; biz: number; sol: number }
+const initials = (n: string) => n.split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
 
 export default function Discover() {
   const posts = useProblems();
+  const people = useContributors();
+  const [seg, setSeg] = useState<'problems' | 'people'>('problems');
   const [cat, setCat] = useState('all');
-  // Read what this person added on this device so the ranking matches the cards.
-  const rows: Row[] = posts.map((p) => {
-    const e = evidenceFor(p, loadMe(p.id));
-    return { p, conf: problemConfidence(e, p.origin ?? 'community'), biz: businessPotential(e), sol: solutionEvidence(solutionFor(p.id)) };
-  }).filter((r) => cat === 'all' || r.p.category === cat).sort((a, b) => b.biz + b.conf - (a.biz + a.conf));
-  const verified = rows.filter((r) => r.conf >= 50 && r.biz >= 30);
-  const early = rows.filter((r) => !verified.includes(r));
-  const card = (r: Row) => (
-    <Link key={r.p.id} href={'/post/' + r.p.id} className="e-opp">
-      <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-        <span className="e-pill ac">{statusOf(r.conf)}</span>
-        {r.p.sample && <span className="e-pill">Sample</span>}
-        {r.p.area && <span className="e-pill">{r.p.area}</span>}
-      </div>
-      <h3>{r.p.title}</h3>
-      <Meters conf={r.conf} biz={r.biz} sol={r.sol} />
-    </Link>
-  );
+  const [q, setQ] = useState('');
+  const score = (p: (typeof posts)[number]) => { const e = evidenceFor(p, loadMe(p.id)); return problemConfidence(e, p.origin ?? 'community') + businessPotential(e); };
+  const shown = posts
+    .filter((p) => (cat === 'all' || p.category === cat) && (!q || `${p.title} ${p.area ?? ''}`.toLowerCase().includes(q.toLowerCase())))
+    .sort((a, b) => score(b) - score(a));
   return (
     <>
-      <div className="e-pad" style={{ paddingBottom: 0 }}>
-        <h1 className="e-h1">Discover</h1>
-        <p className="e-p" style={{ marginTop: 6 }}>Ranked by proof, not likes.</p>
+      <div className="d-head">
+        <input className="d-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Search" aria-label="Search" />
+        <div className="r-tabs solid" role="group" aria-label="Show">
+          <button type="button" aria-pressed={seg === 'problems'} onClick={() => setSeg('problems')}>Problems</button>
+          <button type="button" aria-pressed={seg === 'people'} onClick={() => setSeg('people')}>People</button>
+        </div>
       </div>
-      <div className="e-chips" role="group" aria-label="Filter by topic">
-        <button className="e-chip" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>All</button>
-        {CATEGORIES.map((c) => <button key={c.id} className="e-chip" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}</button>)}
-      </div>
-      <div className="e-sec"><span className="e-h2">Proven</span></div>
-      {verified.length ? verified.map(card) : <div className="e-empty"><b>None yet</b>Needs people who have it and people who would pay.</div>}
-      <div className="e-sec"><span className="e-h2">Early</span></div>
-      {early.map(card)}
+      <h1 className="e-sr">Discover</h1>
+      {seg === 'problems' ? (<>
+        <div className="d-cats" role="group" aria-label="Topic">
+          <button type="button" className="d-cat" aria-pressed={cat === 'all'} onClick={() => setCat('all')}><span aria-hidden="true">🌍</span>All</button>
+          {CATEGORIES.map((c) => <button key={c.id} type="button" className="d-cat" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}><span aria-hidden="true">{CAT_EMOJI[c.id]}</span>{c.label}</button>)}
+        </div>
+        {shown.length ? <div className="g-grid">{shown.map((p) => <Tile key={p.id} p={p} />)}</div> : <div className="e-empty"><b>Nothing here</b></div>}
+      </>) : (<>
+        <ul className="d-people">
+          {people.map((c) => (
+            <li key={c.id} className="d-person">
+              <span className="e-av" aria-hidden="true">{initials(c.name)}</span>
+              <div><b>{c.name}{c.verified && <span aria-label="Verified"> ✅</span>}</b><small>📍 {c.location} · {c.roles.map(roleLabel).slice(0, 2).join(', ')}</small></div>
+            </li>
+          ))}
+        </ul>
+        <div style={{ padding: '4px 16px 24px' }}><Link href="/contributors" className="e-btn pri wide">🙌 Join as helper</Link></div>
+      </>)}
     </>
   );
 }
