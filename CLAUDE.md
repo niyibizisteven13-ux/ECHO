@@ -1,0 +1,43 @@
+# Echo: instructions for Claude Code
+
+## What we are building
+Echo: a problem-solving app for Rwanda. Person sends a problem (Echo app or WhatsApp). Oasis builds a plan (who has it, cheapest fix, name, price guess, a 5-person test message, first week). Then a coach loop: do this -> "what happened?" -> next action. Goal: first conversation in minutes, first sale or fixed problem in days. Make it extraordinary: fast, simple, few words, beautiful, trustworthy.
+
+## The prototype
+`prototype/echo-prototype.html` is the full working UX (single file, vanilla JS). It is the design reference: scenes, copy, coach loop, Oasis plan, mentors, money guide. Port its behaviour faithfully; do not redesign what works. Do not edit it except to fix bugs.
+
+## Path
+Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Improve, Grow. The user sees about 12 short missions, not 11 stages. Three paths: Sell, Fix together, Connect.
+
+## Hard rules
+- No payments, fees or money handling inside Echo. Solutions earn money for the person through their own mobile money or bank.
+- Only invited Contributors can write. Enforce on the server, not only in the UI.
+- Never store phone numbers beyond a hashed id. Block phone numbers in forms and AI input.
+- AI output is plain text. Link only https. Every AI answer says it can be wrong and shows sources.
+- Private data never goes into web-search queries. Send only public title, category and place.
+- WhatsApp: official Business Platform only, opt-in first, 24-hour window then approved templates, no messages 20:00-07:00 Africa/Kigali, max one nudge a day, always "Reply STOP to end". Echo never messages a person's contacts.
+- Email: transactional provider, unsubscribe link.
+- Guarantee percentages and lender facts in the money guide are dated; show the date and say confirm with the office.
+
+## Target architecture (propose, then confirm with the owner before big choices)
+- TypeScript everywhere. Web app (PWA, mobile first) + API server + worker/scheduler.
+- Postgres for data. Same collections as the prototype: posts, metoo, fixed, pledge, squad, react, price, sales, ventures, msgs, reports, journey (jr), mentors, plus runs and outcomes.
+- One "brain" module (triage, research, plan builder, coach) used by three doors: web app, WhatsApp webhook, Claude Code plugin commands (/echo-plan, /echo-test, /echo-next).
+- Event table + rules engine for automation (see docs/AUTOMATION.md).
+- Languages: English first; Kinyarwanda and French next. Keep all copy in translation files from day one.
+
+## How to work
+- Start with a short plan, then build in small milestones, each runnable and tested. Commit often.
+- Before anything that sends a real message, spends money or deploys, stop and ask the owner.
+- Say plainly what is not verified. No invented statistics.
+- Owner is a Rwandan student founder; keep explanations simple and short.
+
+## Milestones
+1. Repo, TypeScript app skeleton, Postgres schema, auth (Contributors only), seed data.
+2. Port the Solve path and Oasis plan from the prototype (web, mobile first).
+3. Oasis brain: triage + plan builder + coach as a server module with tests and a mock mode.
+4. Feed, me-too, pledges, squads, mentors.
+5. WhatsApp webhook (sandbox), click-to-chat test message, reminders, quiet hours.
+6. Email summaries, mentor handoff, weekly numbers.
+7. Claude Code plugin exposing the brain.
+8. Privacy notice, consent, Kinyarwanda/French, launch checklist.
