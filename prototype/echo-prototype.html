@@ -621,6 +621,8 @@ a.btn{text-decoration:none}
 .kitr p{margin:0;font-size:16px;line-height:1.35;color:#fff;white-space:pre-line}
 .kitwait{margin:26px 0;display:flex;opacity:.9;animation:kitp 1.6s ease-in-out infinite}
 @keyframes kitp{50%{opacity:.35;transform:scale(.96)}}
+
+*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 </style>
 <div id="app">
   <aside id="rail" aria-label="Main"></aside>
@@ -1750,7 +1752,7 @@ function problemModel(p){const t=(p.title+' '+(p.body||'')+' '+((CAT[p.cat]||{})
  const way=dig?'Give information':conn?'Connect people':near?'Bring it closer':cost?'Cut the cost':'Make it easy',label=com&&!sell?'community fix':dig?'information fix':conn?'matching fix':near?'supply fix':cost?'cost fix':'service fix';
  const WHOG=[['moto','Moto riders'],['rider','Moto riders'],['farmer','Farmers'],['shop','Shop owners'],['student','Students'],['parent','Parents'],['trader','Women traders'],['youth','Youth'],['worker','Workers']],tl=t,g=WHOG.find(x=>tl.includes(x[0]));
  return{m:com&&!sell?'community':'business',way,label,who:g?g[1]:'People'}}
-function makePlan(p,s,M,canSet){const pl=[];if(canSet&&!JV(p._id,'kit'))pl.push('auto');if(p.kind!=='idea'&&s.metoo<5)pl.push('share');if(talksOf(p).length<5)pl.push('talk');pl.push('verdict','idea','name','ask10','need','try');if(M.m==='business')pl.push('price','sell','earn');pl.push('fix','grow');return pl}
+function makePlan(p,s,M,canSet){const pl=[];if(canSet&&!JV(p._id,'kit'))pl.push('auto');pl.push('share','talk','try');if(M.m==='business')pl.push('sell');pl.push('grow');return pl}
 function resumeIdx(pl,p,cur,s){if(cur>=2){const i=pl.findIndex(k=>KST[k]>=cur);return i<0?pl.length-1:i}const t=pl.indexOf('talk');if((s.metoo>=2||talksOf(p).length>0)&&t>=0)return t;return 0}
 function nameIdeas(p){const stop=new Set('the and for with because from how why when who what where cannot cant lose loses lost need needs have many most every each some more very their there they them this that these those into over after before while daily weekly week day days month year years people'.split(' '));
  const w=(p.title.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(x=>!stop.has(x)).map((x,i)=>[x,i]).sort((a,b)=>a[0].length-b[0].length||b[1]-a[1]),k=(w[0]||['echo'])[0],K=k[0].toUpperCase()+k.slice(1,9);return[K+'wise',K+'Now',K+'Go']}

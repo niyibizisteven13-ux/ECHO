@@ -30,7 +30,7 @@ export interface Coach {
 /** Stage names the person can understand, for each mission. */
 export const STAGE: Record<MissionKind, string> = {
   auto: 'Plan', share: 'Need', share2: 'Need', rethink: 'Need', talk: 'Problem', talk2: 'Problem', pivot: 'Problem',
-  verdict: 'Problem', idea: 'Idea', name: 'Idea', ask10: 'Ask', need: 'Build', try: 'Test', fixfirst: 'Test',
+  verdict: 'Problem', test: 'Test', test2: 'Test', build: 'Build', idea: 'Idea', name: 'Idea', ask10: 'Ask', need: 'Build', try: 'Test', fixfirst: 'Test',
   price: 'Price', sell: 'Sell', sell2: 'Sell', earn: 'Earn', fix: 'Improve', grow: 'Grow',
 };
 
@@ -66,7 +66,11 @@ export function coachRules(p: Problem, c: CoachContext): Coach {
       return R(`${c.yes10} of 10 said yes so far.${c.yes10 >= 3 ? ' That is a real signal.' : ' Aim for at least 3 of 10.'}`,
         ['Ask people who have the problem, not friends.', 'Say the price out loud.', 'Ask each NO: what would make it a yes?'],
         'A polite yes is not proof. Ask them to agree on a day to try it.', 'Which person said yes most clearly?');
-    case 'need':
+    case 'test': case 'test2':
+      return R(`${c.talks.yes} yes, ${c.talks.maybe} maybe, ${c.talks.no} no so far. Test with people who have the problem before you build.`,
+        ['Send the test message to 5 people who have it.', 'Ask what they do about it today.', 'Count every YES and every NO.'],
+        'Counting polite answers from friends as proof.', 'What did the people who said no do instead?');
+    case 'build': case 'need':
       return R('Get only what the first version needs. Borrow before you buy.',
         ['Remove anything you can do by hand.', 'Ask a friend or shop to lend you one item.', 'Write the total cost next to each item.'],
         'Spending savings before anyone has paid.', 'What is the one thing you cannot start without?');

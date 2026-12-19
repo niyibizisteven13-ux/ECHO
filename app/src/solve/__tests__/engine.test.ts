@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptKit, back, choose, coachContext, did, initState, kind, next, phase, realityLabel, realityScore } from '../engine';
+import { acceptKit, back, choose, coachContext, decideTest, did, initState, kind, next, noReplies, phase, realityLabel, realityScore, testResult } from '../engine';
 import { kitFallback, problemModel } from '@/brain/model';
 
 const p = { title: 'Moto riders lose money because fuel prices change daily', body: 'They guess the price at each station.' };
@@ -10,48 +10,50 @@ describe('solve engine', () => {
     expect(kind(fresh())).toBe('auto');
   });
 
-  it('accepting the plan removes idea and name and moves on', () => {
-    const s = fresh();
-    const before = s.plan.length;
-    const a = acceptKit(s, kitFallback(p, problemModel(p)));
-    expect(a.plan.length).toBe(before - 2);
-    expect(a.plan).not.toContain('idea');
-    expect(kind(a)).toBe('share');
+  it('plan is short: Plan, Test, Build, Sell, Grow', () => {
+    expect(fresh().plan).toEqual(['auto', 'test', 'build', 'sell', 'grow']);
+  });
+
+  it('accepting the plan fills in price, name and needs and moves to Test', () => {
+    const a = acceptKit(fresh(), kitFallback(p, problemModel(p)));
+    expect(kind(a)).toBe('test');
     expect(a.venture.price).toBe(1000);
+    expect(a.venture.name).toBeTruthy();
     expect(a.needs.length).toBe(2);
   });
 
-  it('I did it flips to what happened, and back returns to the action', () => {
+  it('Test decides by itself from the taps', () => {
     let s = acceptKit(fresh(), kitFallback(p, problemModel(p)));
+    expect(testResult(s)).toBe('wait');
+    s.talks = ['yes', 'yes', 'yes'];
+    expect(testResult(s)).toBe('go');
+    expect(kind(decideTest(s))).toBe('build');
+    s.talks = ['yes', 'no', 'no', 'maybe', 'no'];
+    expect(testResult(s)).toBe('more');
+    const m = decideTest(s);
+    expect(kind(m)).toBe('test2');
+    s.talks = ['no', 'no', 'no', 'no', 'no'];
+    expect(kind(decideTest(s))).toBe('pivot');
+    s = acceptKit(fresh(), kitFallback(p, problemModel(p)));
+    expect(kind(noReplies(s))).toBe('share2');
+  });
+
+  it('pivot can send you back to Test', () => {
+    let s = acceptKit(fresh(), kitFallback(p, problemModel(p)));
+    s.talks = ['no', 'no', 'no'];
+    s = decideTest(s);
+    expect(kind(s)).toBe('pivot');
+    expect(kind(choose(s, 'again'))).toBe('test');
+  });
+
+  it('I did it flips share2 to what happened, and back returns to the action', () => {
+    let s = noReplies(acceptKit(fresh(), kitFallback(p, problemModel(p))));
     expect(phase(s)).toBe('do');
     s = did(s);
     expect(phase(s)).toBe('res');
     s = back(s);
     expect(phase(s)).toBe('do');
-  });
-
-  it('no answer after sharing adds another share step; not a problem adds rethink', () => {
-    let s = did(acceptKit(fresh(), kitFallback(p, problemModel(p))));
-    const len = s.plan.length;
-    const a = choose(s, 'weak');
-    expect(kind(a)).toBe('share2');
-    expect(a.plan.length).toBe(len + 1);
-    expect(kind(choose(s, 'bad'))).toBe('rethink');
-    s = choose(s, 'ok');
-    expect(kind(s)).toBe('talk');
-  });
-
-  it('mixed talks add a second round, then pivot', () => {
-    let s = acceptKit(fresh(), kitFallback(p, problemModel(p)));
-    s = next(s); // talk
-    expect(kind(s)).toBe('talk');
-    s = choose(s, 'weak');
-    expect(kind(s)).toBe('talk2');
-    s = choose(s, 'weak');
-    expect(kind(s)).toBe('pivot');
-    const again = choose(s, 'again');
-    expect(kind(again)).toBe('talk');
-    expect(phase(again)).toBe('do');
+    expect(kind(choose(did(s), 'ok'))).toBe('build');
   });
 
   it('finishing the last mission marks the journey done', () => {

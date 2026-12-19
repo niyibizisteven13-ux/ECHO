@@ -41,3 +41,10 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 6. Email summaries, mentor handoff, weekly numbers.
 7. Claude Code plugin exposing the brain.
 8. Privacy notice, consent, Kinyarwanda/French, launch checklist.
+
+
+## Status
+- Oasis brain DONE (branch claude/oasis-brain-m3): triage (phone block, 112 for emergencies, Sell/Fix together/Connect path), coach for every mission with mock mode, /api/oasis/triage and /api/oasis/coach, "Stuck? Ask Oasis" opens the coach. Code in app/src/brain.
+- Milestone 3 DONE: short path (Plan, Test, Build, Sell, Grow), dashboard home (one ask per problem), automation module, Claude plugin.
+- Next: Supabase-backed Store and login, real Claude key, domain, Kinyarwanda and French.
+- Milestone 4 DONE: evidence model (origins, 3 scores, stop rule, ladder), contributors (unpaid) with team plans, 5-tab shell and redesign. Rules: no money in the app; sample data is always labelled Sample; invitations are saved locally until accounts exist.

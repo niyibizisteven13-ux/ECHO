@@ -16,7 +16,7 @@ For now progress and problems are saved in the browser (localStorage). Supabase 
 
 ```
 npm install
-npm test         # 46 tests
+npm test         # 82 tests
 npm run typecheck
 npm run dev
 ```

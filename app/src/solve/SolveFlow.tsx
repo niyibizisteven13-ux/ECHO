@@ -5,7 +5,7 @@ import type { Kit, Problem } from '@/brain/types';
 import type { Coach } from '@/brain/coach';
 import { OasisMark } from './OasisMark';
 import {
-  CHIP, COLOR, ONE, RES, acceptKit, back, choose, coachContext, did, initState, isLast, kind, money, next, pct, phase,
+  CHIP, COLOR, ONE, RES, acceptKit, back, choose, coachContext, decideTest, did, initState, isLast, kind, money, next, noReplies, pct, phase, testResult,
   realityLabel, realityScore, sum, type Outcome, type Pay, type SolveState,
 } from './engine';
 
@@ -157,6 +157,18 @@ export function SolveFlow({ problem, id, onClose }: { problem: Problem; id: stri
     const K = s.kit ?? kit;
     if (!K) { soft = true; label = 'Wait'; body = <>{move('Oasis plan')}{H('Building your plan…')}{SUB(busy ? 'Reading the problem. Finding who has it and what to build.' : 'Could not reach Oasis. Try again.')}<div className="kitwait"><OasisMark size={72} /></div></>; }
     else { label = 'Start with this'; primary = () => set((x) => acceptKit(x, K)); body = <>{move('Oasis plan')}{H('Here is your plan.')}{SUB(K.fallback ? 'A starter plan. Oasis was not available.' : 'Oasis read your problem and built this. You can change anything later.')}<KitView k={K} />{SUB('AI can be wrong. People will tell you the truth in the next steps.', true)}</>; }
+  }
+  if (!body && (k === 'test' || k === 'test2')) {
+    const two = k === 'test2', r = testResult(s, two);
+    label = r === 'wait' ? 'No replies yet' : 'See result';
+    soft = r === 'wait';
+    primary = () => set((x) => (r === 'wait' ? noReplies(x) : decideTest(x)));
+    body = <>{move()}{H(two ? 'Ask 5 more people.' : 'Send this to 5 people.')}{SUB(two ? 'Same message, new people. Tap each answer.' : 'Then tap each answer you get. Echo decides for you.')}<Say text={say} /><div className="scbtns">{waLink(say)}</div><Seats talks={s.talks} />{SUB('Tap what each person said:', true)}<div className="payrow">{([['yes', '😍', 'Yes'], ['maybe', '🤔', 'Maybe'], ['no', '🙅', 'No']] as const).map(([p, e, l]) => <button key={p} type="button" className={'payb ' + p} onClick={() => addPay(p)}><span>{e}</span><b>{l}</b></button>)}</div>{help}</>;
+  }
+  if (!body && k === 'build') {
+    label = 'It is ready';
+    const bp = `Build the first version of this for me. Problem: ${problem.title}. The fix: ${s.kit ? s.kit.idea.title + '. ' + s.kit.idea.how : 'start small by hand'}. Name: ${v.name || 'pick one'}. Price: ${v.price ? money(v.price) : 'none'}. Make a one-page order site (a single HTML file), a WhatsApp catalog message and a simple sales sheet. Keep everything simple, in English. Ask me before you publish or send anything.`;
+    body = <>{move()}{H('Let Claude build it.')}{SUB('Copy this to Claude. It builds the page, the message and the sheet for you.')}<Say text={bp} /><div className="scbtns"><a className="scbtn on" href={'https://claude.ai/new?q=' + encodeURIComponent(bp)} target="_blank" rel="noopener noreferrer">✨ Open in Claude</a></div>{SUB('Using Claude Code? Install the Echo plugin and run /echo-build.', true)}{help}</>;
   }
   if (!body && (k === 'share' || k === 'share2')) {
     const two = k === 'share2';

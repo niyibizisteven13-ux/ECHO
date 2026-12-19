@@ -13,5 +13,5 @@ export default function SolvePage() {
   useEffect(() => setP(findProblem(id) ?? null), [id]);
   if (p === undefined) return null;
   if (p === null) return <main className="home"><p className="hsub">Problem not found.</p><button className="scbtn" onClick={() => router.push('/')}>Back</button></main>;
-  return <SolveFlow id={p.id} problem={p} onClose={() => router.push('/')} />;
+  return <SolveFlow id={p.id} problem={p} onClose={() => router.push('/solve')} />;
 }

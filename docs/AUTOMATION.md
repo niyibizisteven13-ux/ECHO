@@ -14,3 +14,18 @@ One event bus, three doors (WhatsApp, email, Echo app) plus the Claude Code plug
 | Weekly | Monday | Sales, money left, one action | WhatsApp, email |
 
 Rules: see CLAUDE.md hard rules. Quiet hours 20:00-07:00 Africa/Kigali. Store only a hashed id for a phone number.
+
+## Built (milestone 3)
+
+Code: `app/src/automation/` (policy, templates, rules, channels, store, crypto, runtime). Routes: `/api/whatsapp/webhook` (Meta verify + signed POST, STOP, first message becomes a plan) and `/api/cron/tick` (Bearer `CRON_SECRET`).
+
+- Dry-run: with no channel credentials nothing leaves the server.
+- Quiet hours 20:00-07:00 Africa/Kigali (checked when planned and again when sent), one nudge a day, 24-hour WhatsApp window then approved templates named `echo_<template>`, STOP honoured even for already queued messages.
+- Phone numbers: salted hash as the id, number kept AES-256-GCM encrypted only because WhatsApp needs it to reply.
+- The store is in memory. Production needs a Supabase-backed `Store` (next milestone).
+
+Env: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `PHONE_SALT`, `ECHO_DATA_KEY` (64 hex), `RESEND_API_KEY`, `EMAIL_FROM`, `TELEGRAM_BOT_TOKEN`, `CRON_SECRET`.
+
+## Plugin
+
+`plugin/echo/` with `.claude-plugin/marketplace.json` at the root. Install: `/plugin marketplace add niyibizisteven13-ux/echo` then `/plugin install echo@echo`.

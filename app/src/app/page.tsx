@@ -1,46 +1,45 @@
 'use client';
-
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { OasisMark } from '@/solve/OasisMark';
-import { triage } from '@/brain/triage';
-import { SEEDS, loadMine, saveMine, type StoredProblem } from '@/lib/problems';
+import { useState } from 'react';
+import type { Origin } from '@/evidence/types';
+import { Icon } from '@/ui/Icon';
+import { PostCard } from '@/ui/PostCard';
+import { useActive, useProblems } from '@/ui/hooks';
+
+const FILTERS: Array<{ id: string; label: string; test: (o: Origin) => boolean }> = [
+  { id: 'all', label: 'All', test: () => true },
+  { id: 'direct', label: 'From people', test: (o) => o === 'direct' || o === 'community' },
+  { id: 'signals', label: 'Signals', test: (o) => o === 'social' || o === 'journalism' || o === 'research' },
+  { id: 'challenges', label: 'Challenges', test: (o) => o === 'organization' },
+  { id: 'updates', label: 'Updates', test: (o) => o === 'update' },
+];
 
 export default function Home() {
-  const router = useRouter();
-  const [mine, setMine] = useState<StoredProblem[]>([]);
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setMine(loadMine()), []);
-
-  const tri = title.trim().length >= 5 ? triage({ title, body }) : null;
-  const create = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!tri || !tri.ok) return;
-    const p: StoredProblem = { id: 'p' + Date.now().toString(36), at: Date.now(), title: tri.problem.title, body: tri.problem.body };
-    saveMine([p, ...mine]);
-    router.push('/solve/' + p.id);
-  };
-
-  const all = [...mine, ...SEEDS];
+  const posts = useProblems();
+  const active = useActive();
+  const [f, setF] = useState('all');
+  const test = FILTERS.find((x) => x.id === f)!.test;
+  const shown = posts.filter((p) => test(p.origin ?? 'community'));
+  const first = active.find((a) => a.pct < 100);
   return (
-    <main className="home">
-      <header className="hhead"><OasisMark size={34} /><h1>Echo</h1></header>
-      <p className="hsub">Turn a problem into a fix or a first customer.</p>
-      <form className="hform" onSubmit={create}>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What is the problem?" maxLength={160} aria-label="Problem title" />
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="Who has it, and what happens? (optional)" maxLength={1000} rows={3} aria-label="Details" />
-        {tri && <p className={tri.ok ? 'hpath' : 'hwarn'} role={tri.ok ? undefined : 'alert'}>{tri.message}</p>}
-        <button type="submit" disabled={!tri || !tri.ok}>Solve it ›</button>
-      </form>
-      <h2 className="hh2">Problems</h2>
-      <ul className="hlist">
-        {all.map((p) => (
-          <li key={p.id}><Link href={'/solve/' + p.id}><b>{p.title}</b><small>{[p.area, p.sample ? 'Sample' : null].filter(Boolean).join(' · ')}</small></Link></li>
-        ))}
-      </ul>
-    </main>
+    <>
+      <h1 className="e-sr">Home</h1>
+      <Link href="/new" className="e-compose">
+        <span className="e-av o"><Icon name="plus" size={20} /></span>
+        <span className="e-t">What problem do you see?</span>
+        <span className="e-pill ac">Report</span>
+      </Link>
+      {first && (
+        <Link href={'/solve/' + first.id} className="e-card hl" style={{ display: 'block' }}>
+          <div className="e-h2">Your next action</div>
+          <p style={{ margin: '8px 0 4px', fontSize: 18, fontWeight: 800, lineHeight: 1.3 }}>{first.ask.text}</p>
+          <p className="e-p" style={{ fontSize: 13.5 }}>{first.title}</p>
+        </Link>
+      )}
+      <div className="e-chips" role="tablist" aria-label="Filter posts">
+        {FILTERS.map((x) => <button key={x.id} className="e-chip" aria-pressed={f === x.id} onClick={() => setF(x.id)}>{x.label}</button>)}
+      </div>
+      {shown.length === 0 ? <div className="e-empty"><b>Nothing here yet</b>Report a problem to start.</div> : shown.map((p) => <PostCard key={p.id} p={p} />)}
+    </>
   );
 }

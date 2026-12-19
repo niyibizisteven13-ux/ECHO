@@ -7,50 +7,33 @@ async def run(w,h,tag):
         pg=await b.new_page(viewport={'width':w,'height':h});errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'font' not in m.text.lower() and '403' not in m.text else None)
-        await pg.goto('http://localhost:3111/');await pg.wait_for_timeout(800)
-        await pg.screenshot(path=f'{tag}_home.png')
-        await pg.fill('input[aria-label="Problem title"]','Moto riders lose money because fuel prices change daily')
-        await pg.click('.hform button');await pg.wait_for_timeout(1500)
-        k=lambda:pg.locator('.scchip').inner_text()
-        print(tag,'chip:',await k());await pg.screenshot(path=f'{tag}_auto.png')
+        await pg.goto('http://localhost:3111/new');await pg.wait_for_timeout(800)
+        await pg.fill('input[placeholder^="Students"]','Moto riders lose money because fuel prices change daily')
+        await pg.get_by_role('button',name='Post').click();await pg.wait_for_url('**/post/**')
+        await pg.get_by_role('button',name='Solve this').last.click()
+        await pg.get_by_text('Work independently').click();await pg.wait_for_url('**/solve/**');await pg.wait_for_timeout(1500)
+        print(tag,'chip:',await pg.locator('.scchip').inner_text())
         seq=[]
-        async def step(label=None):
-            await pg.wait_for_timeout(700)
-            h1=await pg.locator('h1.big').first.inner_text()
-            seq.append(h1[:34])
-        await step()
-        await pg.click('.scnext');await step()                      # accept -> share
-        await pg.screenshot(path=f'{tag}_share.png')
-        await pg.click('.scnext');await step()                      # did it -> what happened
-        await pg.screenshot(path=f'{tag}_res.png')
-        await pg.locator('.stile >> nth=1').click();await step()    # no answer -> share2
-        await pg.click('.scnext');await step()
-        await pg.locator('.stile >> nth=0').click();await step()    # some said -> talk
-        for x in ['yes','yes','maybe','yes']:
-            await pg.locator('.payb.'+x).click();await pg.wait_for_timeout(120)
-        await pg.screenshot(path=f'{tag}_talk.png')
-        await pg.click('.scnext');await step();await pg.locator('.stile >> nth=0').click();await step()  # verdict
-        await pg.screenshot(path=f'{tag}_verdict.png')
-        await pg.click('.scnext');await step()                      # ask10
-        await pg.click('.scnext');await step();await pg.locator('.stile >> nth=0').click();await step()  # need
-        await pg.screenshot(path=f'{tag}_need.png')
-        await pg.click('.scnext');await step()                      # try
-        for _ in range(3): await pg.locator('.scbtn.on').click()
-        await pg.click('.scnext');await step();await pg.locator('.stile >> nth=0').click();await step()  # price
-        await pg.screenshot(path=f'{tag}_price.png')
-        await pg.click('.scnext');await step()                      # sell
-        await pg.locator('.scbtn.on').click()
-        await pg.click('.scnext');await step();await pg.locator('.stile >> nth=0').click();await step()  # earn
-        await pg.screenshot(path=f'{tag}_earn.png')
-        await pg.click('.scnext');await step()                      # fix
-        await pg.click('.scnext');await step()                      # grow
-        await pg.screenshot(path=f'{tag}_grow.png')
+        for i in range(40):
+            if '/solve/' not in pg.url: break
+            await pg.wait_for_timeout(500)
+            if await pg.locator('h1.big').count(): seq.append((await pg.locator('h1.big').first.inner_text())[:30])
+            if i<6: await pg.screenshot(path=f'{tag}_s{i}.png')
+            if await pg.locator('.payb.yes').count():
+                for x in ['yes','yes','maybe','yes','no']:
+                    await pg.locator('.payb.'+x).first.click();await pg.wait_for_timeout(100)
+            elif await pg.locator('.stile').count():
+                await pg.locator('.stile').first.click();continue
+            if await pg.locator('.scbtn.on').count():
+                for _ in range(3):
+                    if await pg.locator('.scbtn.on').count(): await pg.locator('.scbtn.on').first.click()
+            if await pg.locator('.scnext').count(): await pg.locator('.scnext').first.click()
         print(tag,'path:',seq)
-        await pg.click('.scnext');await pg.wait_for_timeout(800)
-        print(tag,'back home:',pg.url, 'errors:',errs or 'none')
+        await pg.wait_for_timeout(500)
+        print(tag,'after path:',pg.url, 'errors:',errs or 'none')
         # persistence
-        await pg.goto('http://localhost:3111/');await pg.wait_for_timeout(600)
-        print(tag,'problems listed:',await pg.locator('.hlist li').count())
+        await pg.goto('http://localhost:3111/solve');await pg.wait_for_timeout(600)
+        print(tag,'projects listed:',await pg.locator('.e-proj').count())
         await b.close()
 async def main():
     await run(390,844,'m');await run(1280,800,'d')

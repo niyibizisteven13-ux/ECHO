@@ -1,23 +1,108 @@
 import type { Problem } from '@/brain/types';
+import { emit } from '@/lib/bus';
+import { addAnswers, type MyAnswers } from '@/evidence/score';
+import { emptyEvidence, type Evidence, type Origin, type SolutionEvidence } from '@/evidence/types';
 
-export interface StoredProblem extends Problem { id: string; at: number; sample?: boolean }
+export type Category = 'transport' | 'water' | 'food' | 'education' | 'money' | 'energy' | 'work' | 'other';
+export const CATEGORIES: Array<{ id: Category; label: string; hue: number }> = [
+  { id: 'food', label: 'Food', hue: 38 },
+  { id: 'transport', label: 'Transport', hue: 205 },
+  { id: 'water', label: 'Water', hue: 190 },
+  { id: 'education', label: 'Education', hue: 265 },
+  { id: 'money', label: 'Money', hue: 150 },
+  { id: 'energy', label: 'Energy', hue: 55 },
+  { id: 'work', label: 'Work', hue: 330 },
+  { id: 'other', label: 'Other', hue: 170 },
+];
+export const hueOf = (c?: string) => CATEGORIES.find((x) => x.id === c)?.hue ?? 170;
+
+export interface StoredProblem extends Problem {
+  id: string;
+  at: number;
+  sample?: boolean;
+  origin?: Origin;
+  /** Original words from the person, kept separate from Echo's analysis. */
+  quote?: string;
+  /** Identity protected. */
+  anon?: boolean;
+  evidence?: Evidence;
+  /** Credit for the original source, for social, journalism, research and organization posts. */
+  source?: { name: string; url?: string };
+}
+
+const ev = (o: Partial<Evidence>): Evidence => ({ ...emptyEvidence(), ...o });
 
 export const SEEDS: StoredProblem[] = [
-  { id: 'seed-moto', at: 3, sample: true, title: 'Moto riders lose money because fuel prices change daily', body: 'Riders fill up without knowing the price at the next station, so they overpay most weeks in Kigali.', category: 'transport', area: 'Kigali' },
-  { id: 'seed-water', at: 2, sample: true, title: 'No clean water near our street in Gikondo', body: 'Women walk far every morning to fetch water.', category: 'water', area: 'Gikondo' },
-  { id: 'seed-tomato', at: 1, sample: true, title: 'Market sellers lose tomatoes because they spoil before sunset', body: 'Small sellers have no cool place to keep stock.', category: 'food', area: 'Nyamirambo' },
+  { id: 'seed-print', at: 8, sample: true, origin: 'direct', anon: true, category: 'education', area: 'Huye',
+    title: 'Students cannot find affordable printing near campus', body: 'Queues are long and prices change by the hour during exams.',
+    quote: 'Before every deadline I walk 25 minutes and still wait an hour to print ten pages.',
+    evidence: ev({ affected: 34, interviews: 8, wouldTest: 7, wouldPay: 5, frequency: 'weekly', alternative: 'Walk to town and queue, or ask a friend', lossVerified: false, sources: 1 }) },
+  { id: 'seed-tomato', at: 7, sample: true, origin: 'direct', anon: true, category: 'food', area: 'Huye',
+    title: 'Market sellers lose fresh produce before finding buyers', body: 'Small sellers have no cool place to keep stock, so tomatoes spoil before sunset.',
+    quote: 'Every week some tomatoes remain unsold and spoil.',
+    evidence: ev({ affected: 18, interviews: 5, wouldTest: 3, wouldPay: 2, frequency: 'weekly', alternative: 'Discount or discard', sources: 1 }) },
+  { id: 'seed-moto', at: 6, sample: true, origin: 'community', category: 'transport', area: 'Kigali',
+    title: 'Moto riders overpay because fuel prices change daily', body: 'Riders fill up without knowing the price at the next station.',
+    evidence: ev({ affected: 4, interviews: 1, wouldTest: 1, frequency: 'daily', alternative: 'Ask other riders', sources: 0 }) },
+  { id: 'seed-water', at: 5, sample: true, origin: 'community', category: 'water', area: 'Gikondo',
+    title: 'No clean water near our street in Gikondo', body: 'Women walk far every morning to fetch water.',
+    evidence: ev({ affected: 11, interviews: 2, wouldTest: 4, wouldPay: 1, frequency: 'daily', alternative: 'Walk far or buy from vendors', sources: 0 }) },
+  { id: 'seed-rooms', at: 4, sample: true, origin: 'social', category: 'education', area: 'Huye',
+    title: 'Students keep asking where to find safe, cheap rooms', body: 'The same question appears again and again in public student groups before each term.',
+    source: { name: 'Public student groups (sample)' },
+    evidence: ev({ affected: 2, interviews: 0, frequency: 'monthly', alternative: 'Ask in groups', sources: 1 }) },
+  { id: 'seed-maize', at: 3, sample: true, origin: 'journalism', category: 'food', area: 'Eastern Province',
+    title: 'Farmers lose part of the maize harvest in storage', body: 'Moisture and pests damage grain stored at home.',
+    source: { name: 'News report (sample)' },
+    evidence: ev({ affected: 6, interviews: 2, wouldTest: 2, wouldPay: 1, frequency: 'monthly', alternative: 'Dry in the sun and hope', lossVerified: false, sources: 2 }) },
+  { id: 'seed-foodloss', at: 2, sample: true, origin: 'organization', category: 'food', area: 'Rwanda',
+    title: 'Challenge: cut food loss between farm and market', body: 'An organization asks for tested ideas that reduce spoilage for small sellers.',
+    source: { name: 'Partner organization (sample)' },
+    evidence: ev({ affected: 9, interviews: 3, wouldTest: 3, wouldPay: 2, frequency: 'weekly', sources: 2 }) },
+  { id: 'seed-update', at: 1, sample: true, origin: 'update', category: 'education', area: 'Huye',
+    title: 'CampusPrint: three students asked to test a print-order service', body: 'Next step is to confirm a supplier can deliver tomorrow.',
+    evidence: ev({ affected: 34, interviews: 8, wouldTest: 7, wouldPay: 5, frequency: 'weekly', sources: 1 }) },
 ];
 
 const KEY = 'echo:problems';
-
 export function loadMine(): StoredProblem[] {
   try { return JSON.parse(localStorage.getItem(KEY) || '[]') as StoredProblem[]; } catch { return []; }
 }
-
 export function saveMine(list: StoredProblem[]) {
   try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* ignore */ }
+  emit();
 }
-
+export const allProblems = (): StoredProblem[] => [...loadMine(), ...SEEDS];
 export function findProblem(id: string): StoredProblem | undefined {
   return SEEDS.find((p) => p.id === id) ?? loadMine().find((p) => p.id === id);
+}
+
+/** What this person added to a post on this device. Becomes real data once accounts exist. */
+export interface Mine { experienced: boolean; answers: MyAnswers | null; saved: boolean; correction?: string }
+const MKEY = (id: string) => `echo:me:${id}`;
+export function loadMe(id: string): Mine {
+  try { return { experienced: false, answers: null, saved: false, ...JSON.parse(localStorage.getItem(MKEY(id)) || '{}') }; } catch { return { experienced: false, answers: null, saved: false }; }
+}
+export function saveMe(id: string, m: Mine) {
+  try { localStorage.setItem(MKEY(id), JSON.stringify(m)); } catch { /* ignore */ }
+  emit();
+}
+
+/** Evidence shown for a post: the stored counts plus what this person added. */
+export function evidenceFor(p: StoredProblem, m: Mine): Evidence {
+  let e = p.evidence ?? emptyEvidence();
+  if (m.answers) e = addAnswers(e, m.answers);
+  else if (m.experienced) e = { ...e, affected: e.affected + 1 };
+  if (m.correction) e = { ...e, corrections: e.corrections + 1 };
+  return e;
+}
+
+/** Solution evidence read from the Solve path state saved on this device. */
+export function solutionFor(id: string): SolutionEvidence {
+  try {
+    const s = JSON.parse(localStorage.getItem(`echo:solve:${id}`) || 'null') as { talks?: string[]; sales?: number[] } | null;
+    if (!s) return { asked: 0, yes: 0, orders: 0, paid: 0, repeat: 0 };
+    const talks = s.talks ?? [], sales = s.sales ?? [];
+    return { asked: talks.length, yes: talks.filter((t) => t === 'yes').length, orders: sales.length, paid: sales.length, repeat: 0 };
+  } catch { return { asked: 0, yes: 0, orders: 0, paid: 0, repeat: 0 }; }
 }

@@ -1,0 +1,7 @@
+{
+  "name": "echo",
+  "owner": { "name": "Echo" },
+  "plugins": [
+    { "name": "echo", "source": "./plugin/echo", "description": "Turn a real problem into a first version and first sales, with Claude." }
+  ]
+}
