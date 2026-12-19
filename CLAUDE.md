@@ -22,8 +22,8 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 ## Design standard
 - Tokens only: colours, type, space, radius, motion and layers come from `app/src/ui/tokens.css`. No raw hex or px values for these in components.
 - WCAG 2.1/2.2 AA: text contrast 4.5:1 (tested in `app/src/ui/__tests__/tokens.test.ts`), every tap target at least 44px, keyboard reachable, screen-reader names match visible text.
-- Few words, icon first: short labels (1-3 words) with an icon; no sentence where a word works.
-- Before shipping UI: `npm run build && OASIS_MOCK=1 npx next start -p 3111`, then `npm run a11y` must print `Total problems: 0`.
+- One thing per screen: Oasis does the work (plans, writes messages, prices, counts, decides); the person taps one button, then taps what happened. Big icon, title of 4 words or fewer (tested in `app/src/solve/__tests__/one.test.ts`), no "I did it" or "What happened?" screens. What Oasis did shows as small ticks; details open only on tap.
+- Before shipping UI: `npm run build && OASIS_MOCK=1 npx next start -p 3111`, then `npm run a11y` must print `Total problems: 0` and `npm run e2e` must PASS.
 
 ## Target architecture (propose, then confirm with the owner before big choices)
 - TypeScript everywhere. Web app (PWA, mobile first) + API server + worker/scheduler.

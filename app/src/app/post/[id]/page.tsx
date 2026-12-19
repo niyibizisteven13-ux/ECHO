@@ -25,7 +25,7 @@ function Detail({ p }: { p: StoredProblem }) {
         <div style={{ marginTop: 14 }}><Ladder e={ev} s={sol} /></div>
         <p className="e-p" style={{ marginTop: 14 }}>{stop.stop ? stop.reason : n ? `Next proof needed: ${n.label.toLowerCase()}.` : 'Every step is proven.'}</p>
       </section>
-      <div className="e-sticky"><button className="e-btn pri wide" onClick={() => setSolve(true)}><Icon name="bolt" size={18} />Solve this</button></div>
+      <div className="e-sticky"><button className="e-btn pri wide" onClick={() => setSolve(true)}><Icon name="bolt" size={18} />Solve</button></div>
       {solve && <SolveSheet p={p} onClose={() => setSolve(false)} />}
     </>
   );

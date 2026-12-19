@@ -191,3 +191,9 @@ textarea.e-in{resize:vertical;min-height:84px;line-height:1.4}
 .e-pfa{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);font-weight:var(--weight-medium)}
 .e-m>span{display:flex;align-items:center;gap:6px}
 .e-lab{display:flex;align-items:center;gap:6px}
+/* feed card, compact: picture, title, numbers, one button */
+.e-lite{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4) var(--space-4)}
+.e-stats{flex:1;display:flex;gap:var(--space-4);color:var(--color-text-muted);font-weight:var(--weight-bold);font-size:var(--text-md)}
+.e-stats span{display:inline-flex;align-items:center;gap:6px}
+.e-ibtn.on{background:var(--color-accent-soft);border-color:var(--color-accent);color:var(--color-accent)}
+.e-place{display:flex!important;align-items:center;gap:6px}.e-place small{font-weight:500}

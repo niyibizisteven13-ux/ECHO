@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { SolveFlow } from '@/solve/SolveFlow';
+import { OneThing } from '@/solve/OneThing';
 import { findProblem, type StoredProblem } from '@/lib/problems';
 
 export default function SolvePage() {
@@ -13,5 +13,5 @@ export default function SolvePage() {
   useEffect(() => setP(findProblem(id) ?? null), [id]);
   if (p === undefined) return null;
   if (p === null) return <main className="e-empty"><b>Problem not found</b><button className="e-btn sm" onClick={() => router.push("/")}>Back</button></main>;
-  return <SolveFlow id={p.id} problem={p} onClose={() => router.push('/solve')} />;
+  return <OneThing id={p.id} problem={p} onClose={() => router.push('/solve')} />;
 }

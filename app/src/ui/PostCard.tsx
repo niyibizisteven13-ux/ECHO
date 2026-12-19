@@ -26,8 +26,10 @@ export function PostCard({ p, detail = false }: { p: StoredProblem; detail?: boo
           {origin === 'direct' || origin === 'community' ? <Icon name="user" size={20} /> : <OasisMark size={24} />}
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <b>{originText(origin, ev)}</b>
-          <small>{[p.area, p.anon ? 'Identity protected' : null, time || null].filter(Boolean).join(' · ')}</small>
+          {detail ? (<>
+            <b>{originText(origin, ev)}</b>
+            <small>{[p.area, p.anon ? 'Identity protected' : null, time || null].filter(Boolean).join(' · ')}</small>
+          </>) : <b className="e-place"><Icon name="pin" size={16} />{p.area || 'Rwanda'}{time ? <small> · {time}</small> : null}</b>}
         </div>
         {p.sample && <span className="e-pill">Sample</span>}
         {community && eo === 'community' && <span className="e-pill am">Unconfirmed</span>}
@@ -40,11 +42,24 @@ export function PostCard({ p, detail = false }: { p: StoredProblem; detail?: boo
 
       <div className="e-pb">
         <h2>{detail ? p.title : <Link href={'/post/' + p.id}>{p.title}</Link>}</h2>
-        {p.quote && <blockquote className="e-q">“{p.quote}”</blockquote>}
-        {!p.quote && p.body && <p className="e-p" style={{ marginTop: 8 }}>{p.body}</p>}
-        {p.source && <p className="e-src">Source: {p.source.name}</p>}
+        {detail && p.quote && <blockquote className="e-q">“{p.quote}”</blockquote>}
+        {detail && !p.quote && p.body && <p className="e-p" style={{ marginTop: 8 }}>{p.body}</p>}
+        {detail && p.source && <p className="e-src">Source: {p.source.name}</p>}
       </div>
 
+      {!detail && (
+        <div className="e-lite">
+          <span className="e-stats" role="img" aria-label={`${ev.affected} have it, ${ev.interviews} talks, ${ev.wouldPay} would pay`}>
+            <span aria-hidden="true"><Icon name="metoo" size={18} />{ev.affected}</span>
+            <span aria-hidden="true"><Icon name="chat" size={18} />{ev.interviews}</span>
+            <span aria-hidden="true"><Icon name="money" size={18} />{ev.wouldPay}</span>
+          </span>
+          <button className={'e-ibtn' + (mine.experienced ? ' on' : '')} aria-pressed={mine.experienced} aria-label="Me too" onClick={toggle}><Icon name="metoo" size={20} /></button>
+          <button className="e-btn pri" onClick={() => setSheet('solve')}><Icon name="bolt" size={18} />Solve</button>
+        </div>
+      )}
+
+      {detail && (<>
       <section className="e-an" aria-label="Echo analysis">
         <div className="e-anh"><span className="e-h2"><Icon name="spark" size={16} />Echo check</span><span className="e-pill ac">{status}</span></div>
         <dl className="e-rows">
@@ -74,6 +89,8 @@ export function PostCard({ p, detail = false }: { p: StoredProblem; detail?: boo
         {p.source?.url && /^https:\/\//.test(p.source.url) && <a href={p.source.url} target="_blank" rel="noopener noreferrer" className="e-pfa"><Icon name="link" size={18} />Original</a>}
         <button onClick={() => saveMe(p.id, { ...loadMe(p.id), saved: !mine.saved })} style={{ marginLeft: 'auto', color: mine.saved ? 'var(--color-accent)' : undefined }} aria-pressed={mine.saved}><Icon name="bookmark" size={18} fill={mine.saved} />{mine.saved ? 'Saved' : 'Save'}</button>
       </div>
+
+      </>)}
 
       {sheet === 'solve' && <SolveSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'evidence' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}
