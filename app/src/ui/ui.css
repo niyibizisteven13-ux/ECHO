@@ -479,3 +479,54 @@ a.e-link,.e-link{color:var(--color-link);text-decoration:underline;text-underlin
 .h-say{display:flex;gap:var(--space-2);align-items:flex-end}
 .h-say textarea{flex:1;min-height:var(--tap);font-size:var(--text-md)!important;padding:var(--space-3)!important}
 .h-price{text-align:center;font-size:var(--text-2xl)!important;font-weight:var(--weight-heavy);font-variant-numeric:tabular-nums}
+
+/* project hub (behind "Solve this") */
+.e-art{position:relative;aspect-ratio:4/5;overflow:hidden;background:#000;cursor:pointer;user-select:none;-webkit-user-select:none}
+.e-art svg{position:absolute;inset:0;width:100%;height:100%}
+.e-art-top{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;z-index:2}
+.e-art-bot{position:absolute;left:0;right:0;bottom:0;padding:22px 18px 18px;z-index:2}
+.e-art-bot h2{margin:0;font-size:clamp(26px,7.4vw,34px);line-height:1.08;letter-spacing:-.035em;font-weight:900;text-shadow:0 2px 24px #000a}
+.e-art-bot .q{margin:10px 0 0;font-size:15.5px;line-height:1.4;font-style:italic;color:var(--color-text-muted);max-width:34ch}
+.e-sectitle{padding:18px 16px 10px;display:flex;align-items:center;gap:8px}
+.e-sectitle h2{margin:0;font-size:19px;letter-spacing:-.02em}
+.h-wrap{max-width:640px;margin:0 auto}
+.h-hero{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:0 0 26px 26px}
+.h-hero .e-art{aspect-ratio:auto;height:100%;border-radius:0}
+.h-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#000d 8%,#0000 62%);pointer-events:none}
+.h-back{position:absolute;top:12px;left:12px;z-index:3;width:40px;height:40px;border-radius:50%;background:#000a;backdrop-filter:blur(12px);display:grid;place-items:center;color:#fff}
+.h-ring{--p:0;position:absolute;top:12px;right:12px;z-index:3;width:48px;height:48px;border-radius:50%;background:conic-gradient(var(--color-text) calc(var(--p)*1%),#ffffff33 0);display:grid;place-items:center}
+.h-ring::before{content:attr(data-p);width:39px;height:39px;border-radius:50%;background:#000c;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:#fff}
+.h-ttl{position:absolute;left:16px;right:16px;bottom:14px;z-index:3}
+.h-ttl small{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--color-text)}
+.h-ttl h1{margin:4px 0 0;font-size:24px;line-height:1.12;letter-spacing:-.02em;color:#fff}
+.h-now{margin:16px;padding:18px;border-radius:22px;background:var(--color-surface-2);border:1px solid var(--color-line)}
+.h-tag{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--color-text)}
+.h-now h2{margin:8px 0 6px;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.h-now p{margin:0;color:var(--color-text-muted);font-size:14.5px;line-height:1.4}
+.h-cta{margin-top:16px;width:100%;height:52px;border-radius:999px;border:0;background:var(--color-solve);color:var(--color-on-solve);font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.h-proof{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px}
+.h-proof>div{background:var(--color-surface-2);border:1px solid var(--color-line);border-radius:16px;padding:12px 6px;text-align:center}
+.h-proof b{display:block;font-size:22px;letter-spacing:-.02em}.h-proof small{color:var(--color-text-muted);font-size:11.5px}
+.h-sec{margin:22px 16px 8px}
+.h-j{list-style:none;margin:0 16px;padding:0}
+.h-j li{display:flex;align-items:center;gap:12px;padding:11px 0;position:relative}
+.h-j li:not(:last-child)::after{content:"";position:absolute;left:15px;top:44px;bottom:-11px;width:2px;background:var(--color-line)}
+.h-j li.d:not(:last-child)::after{background:var(--color-text)}
+.h-j .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--color-surface-3);color:var(--color-text-muted);flex:none;z-index:1}
+.h-j li.d .dot{background:var(--color-text);color:var(--color-bg)}
+.h-j li.n .dot{background:#fff;color:#000;box-shadow:0 0 0 5px #ffffff33}
+.h-j li>div{flex:1}.h-j b{display:block;font-size:16px}.h-j small{color:var(--color-text-muted);font-size:13px}
+.h-j li.n b{color:#fff}
+.h-help{margin:0 16px}
+.h-help .e-opt{text-decoration:none;color:inherit}
+.h-auto{margin:18px 16px 0;padding:14px 16px;border-radius:16px;background:var(--color-surface-2);border:1px dashed var(--color-line)}
+.h-auto small{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--color-text-muted)}
+.h-auto p{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--color-text-muted)}
+.h-pad{height:96px}
+/* pitch on a feed card: an idea that needs backing. Echo never holds or moves money. */
+.f-pitch{margin:var(--space-3) var(--space-4) 0;padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid var(--color-line);display:flex;flex-direction:column;gap:var(--space-2)}
+.f-pitch-h{display:flex;align-items:center;justify-content:space-between}
+.f-pitch .ask{margin:0;color:var(--color-text-muted)}.f-pitch .ask b{font-size:24px;letter-spacing:-.02em;color:var(--color-text);margin-right:6px}
+.f-pitch ul{margin:0;padding-left:18px;line-height:1.5}
+.f-pitch .nd{margin:0;font-size:var(--text-sm);color:var(--color-text-muted)}
+.f-pitch small{font-size:var(--text-xs);line-height:1.4;color:var(--color-text-muted)}

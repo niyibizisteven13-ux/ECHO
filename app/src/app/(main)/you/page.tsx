@@ -20,6 +20,8 @@ import { loadHelp } from '@/help/store';
 import { loadContact, maskContact, saveContact } from '@/lib/contact';
 import type { HelpRequest } from '@/help/flow';
 
+const CONTRIBUTOR_URL = process.env.NEXT_PUBLIC_CONTRIBUTOR_URL ?? '/c';
+
 /** You: a profile like TikTok. Counts on top, your reports as a grid, settings behind one icon. */
 export default function You() {
   const mine = useLocal(() => loadMine(), []);
@@ -86,6 +88,7 @@ export default function You() {
         {(profile || asked.length > 0) && (
           <div className="y-btns">
             {profile && <Link href="/contributors/desk" className="e-btn sm"><Icon name="handshake" size={18} />Helper desk</Link>}
+            {profile && <a href={CONTRIBUTOR_URL} className="e-btn sm"><Icon name="users" size={18} />Contributor app</a>}
             {asked.slice(0, 3).map((h) => <Link key={h.id} href={'/help/' + h.id} className="e-btn sm"><Icon name="money" size={18} />{h.helperName}</Link>)}
           </div>
         )}

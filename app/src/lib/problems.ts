@@ -31,6 +31,8 @@ export interface StoredProblem extends Problem {
   source?: { name: string; url?: string };
   /** A photo (kept on this phone) or a text card colour. None: Echo draws a picture. */
   media?: Media;
+  /** An idea that needs backing. Echo does not handle the money. */
+  pitch?: { ask: number; uses: string[]; needs: Array<'money' | 'skills' | 'tools' | 'mentor'>; proof?: string };
 }
 
 const ev = (o: Partial<Evidence>): Evidence => ({ ...emptyEvidence(), ...o });
@@ -40,6 +42,11 @@ export const SEEDS: StoredProblem[] = [
     title: 'Students cannot find affordable printing near campus', body: 'Queues are long and prices change by the hour during exams.',
     quote: 'Before every deadline I walk 25 minutes and still wait an hour to print ten pages.',
     evidence: ev({ affected: 34, interviews: 8, wouldTest: 7, wouldPay: 5, frequency: 'weekly', alternative: 'Walk to town and queue, or ask a friend', lossVerified: false, sources: 1 }) },
+  { id: 'seed-pitch', at: 9, sample: true, origin: 'direct', anon: true, category: 'education', area: 'Huye',
+    title: 'Pitch: a print-order service for students, needs RWF 150,000 to start', body: 'A second-year student has a printer plan and three students ready to test. She needs a printer, paper and a month of data.',
+    quote: 'I have the idea and five students who said yes. I do not have the money for a printer.',
+    pitch: { ask: 150000, uses: ['Second-hand printer', 'Paper and ink for one month', 'Data for orders'], needs: ['money', 'tools', 'mentor'], proof: '5 of 8 students said they would pay' },
+    evidence: ev({ affected: 8, interviews: 5, wouldTest: 6, wouldPay: 5, frequency: 'weekly', alternative: 'Walk to town and queue', sources: 1 }) },
   { id: 'seed-tomato', at: 7, sample: true, origin: 'direct', anon: true, category: 'food', area: 'Huye',
     title: 'Market sellers lose fresh produce before finding buyers', body: 'Small sellers have no cool place to keep stock, so tomatoes spoil before sunset.',
     quote: 'Every week some tomatoes remain unsold and spoil.',

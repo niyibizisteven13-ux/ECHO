@@ -9,6 +9,7 @@ import { hasPhone } from '@/lib/privacy';
 import { loadTeam, saveTeam } from '@/contributors/data';
 import { teamPlan } from '@/contributors/plan';
 import { Ladder, Meters } from './Meters';
+import { addOffer, OFFER_LABEL, PITCH_WARNING, type OfferKind } from '@/lib/offers';
 import { Sheet } from './Sheet';
 import { usePost } from './usePost';
 import { Em, Glyph } from '@/ui/Glyph';
@@ -126,3 +127,47 @@ export function SourcesSheet({ p, ev, origin, onClose }: { p: StoredProblem; ev:
 }
 
 export const who = (p: StoredProblem) => problemModel(p).who;
+
+import { Tick } from './Tick';
+export function TickSheet({ onClose }: { onClose: () => void }) {
+  const row = (t: string, d: string) => <div className="e-row" style={{ display: 'block', padding: '12px 0' }}><b style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Tick size={18} />{t}</b><p className="e-p" style={{ marginTop: 4 }}>{d}</p></div>;
+  return (
+    <Sheet title="What the blue tick means" onClose={onClose}>
+      {row('Verified person', 'A person at Echo checked their documents against their profile. Contributors cannot give themselves the tick.')}
+      {row('Verified source', 'Echo confirmed who runs this organization, publication or account.')}
+      {row('Verified problem', 'Many affected people confirmed it and the evidence is strong. It is not about popularity.')}
+      <p className="e-p" style={{ marginTop: 10, fontSize: 13 }}>Posts marked Sample are examples. No sample carries a real verification.</p>
+    </Sheet>
+  );
+}
+
+export function BackSheet({ p, onClose }: { p: StoredProblem; onClose: () => void }) {
+  const [kind, setKind] = useState<OfferKind>('skills');
+  const [amount, setAmount] = useState('');
+  const [note, setNote] = useState('');
+  const [done, setDone] = useState(false);
+  const [err, setErr] = useState('');
+  const submit = () => {
+    if (hasPhone(note)) { setErr('Please remove phone numbers. Echo never stores them.'); return; }
+    addOffer(p.id, { kind, amount: kind === 'money' ? Math.min(50000000, +amount || 0) || undefined : undefined, note: note.trim().slice(0, 200) || undefined, at: Date.now() });
+    setDone(true);
+  };
+  if (done) return (
+    <Sheet title="Offer saved" onClose={onClose}>
+      <p className="e-p">Your offer is saved on this device. It reaches the idea owner when accounts launch. Echo does not hold or move money, so agree terms in writing before any money changes hands.</p>
+      <button className="e-btn pri wide" style={{ marginTop: 16 }} onClick={onClose}>Done</button>
+    </Sheet>
+  );
+  return (
+    <Sheet title="Back this idea" sub={p.title} onClose={onClose}>
+      <div className="e-f" style={{ padding: 0 }}>
+        <div className="e-fl">How can you help?<div className="e-seg">{(Object.keys(OFFER_LABEL) as OfferKind[]).map((k) => <button key={k} type="button" className={'e-btn sm' + (kind === k ? ' on' : '')} aria-pressed={kind === k} onClick={() => setKind(k)}>{OFFER_LABEL[k]}</button>)}</div></div>
+        {kind === 'money' && <label className="e-fl">About how much? (RWF, optional)<input className="e-in" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, '').slice(0, 9))} /></label>}
+        <label className="e-fl">A short note (optional)<input className="e-in" value={note} maxLength={200} onChange={(e) => { setNote(e.target.value); setErr(''); }} placeholder="What you can offer and when" /></label>
+        <div className="e-banner" role="note">{PITCH_WARNING}</div>
+        {err && <p className="e-err">{err}</p>}
+        <button className="e-btn pri wide" onClick={submit}>Save my offer</button>
+      </div>
+    </Sheet>
+  );
+}

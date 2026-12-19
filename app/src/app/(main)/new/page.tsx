@@ -10,6 +10,8 @@ import { CATEGORIES, loadMine, saveMine } from '@/lib/problems';
 import { CAT_EMOJI, guessCategory, makeReport } from '@/lib/report';
 import { useAccount } from '@/ui/hooks';
 import { loadContact } from '@/lib/contact';
+import { OFFER_LABEL, PITCH_WARNING, type OfferKind } from '@/lib/offers';
+import { hasPhone } from '@/lib/privacy';
 import { ContactStep } from '@/ui/ContactStep';
 import { Icon } from '@/ui/Icon';
 import { Glyph } from '@/ui/Glyph';
@@ -35,6 +37,11 @@ export default function NewPost() {
   const canCredit = !!account?.org;
   const [credit, setCredit] = useState(false);
   const [link, setLink] = useState('');
+  const [pitch, setPitch] = useState(false);
+  const [ask, setAsk] = useState('');
+  const [uses, setUses] = useState('');
+  const [needs, setNeeds] = useState<OfferKind[]>(['money']);
+  const [proof, setProof] = useState('');
   const cam = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
 
@@ -52,11 +59,18 @@ export default function NewPost() {
     if (!res.ok) { setErr(res.message); return; }
     const url = link.trim();
     if (credit && url && !/^https:\/\/[^\s]+$/.test(url)) { setErr('Link must start with https://'); return; }
+    if (pitch && hasPhone(`${uses} ${proof}`)) { setErr('Please remove phone numbers. Echo never stores them.'); return; }
+    const pitched = pitch ? {
+      ask: needs.includes('money') ? Math.min(50000000, Math.max(0, Math.round(+ask.replace(/\D/g, '') || 0))) : 0,
+      uses: needs.includes('money') ? uses.split('\n').map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 4) : [],
+      needs: needs.length ? needs : (['skills'] as OfferKind[]),
+      proof: proof.trim().slice(0, 120) || undefined,
+    } : undefined;
     let media: Media | undefined = mode === 'text' ? { kind: 'text', bg } : undefined;
     if (mode === 'photo' && photo) media = savePhoto(res.post.id, photo) ? { kind: 'photo' } : undefined;
     const p = credit && account
-      ? { ...res.post, media, anon: false, origin: creditOrigin(account), source: { name: creditName(account), url: url || undefined } }
-      : { ...res.post, media };
+      ? { ...res.post, media, pitch: pitched, anon: false, origin: creditOrigin(account), source: { name: creditName(account), url: url || undefined } }
+      : { ...res.post, media, pitch: pitched };
     saveMine([p, ...loadMine()]);
     record(postEvents(p.id, p, p.at), p.title, p.at);
     // Once: where Echo's bot sends replies and updates about this post.
@@ -89,11 +103,23 @@ export default function NewPost() {
         {credit && (
           <li><label className="c-opt"><span aria-hidden="true"><Glyph e="🔗" /></span><input value={link} maxLength={300} inputMode="url" aria-label="Source link" placeholder="Source link (https://…)" onChange={(e) => { setLink(e.target.value); setErr(''); }} /></label></li>
         )}
+        <li><button type="button" className={'c-opt' + (pitch ? ' on' : '')} aria-pressed={pitch} onClick={() => setPitch(!pitch)}><span aria-hidden="true"><Glyph e="💡" /></span>Pitch an idea: I need backing</button></li>
+        {pitch && <>
+          <li><div className="c-opt" role="group" aria-label="What do you need?" style={{ flexWrap: 'wrap', gap: 8 }}>
+            {(Object.keys(OFFER_LABEL) as OfferKind[]).map((k) => <button key={k} type="button" className={'e-btn sm' + (needs.includes(k) ? ' on' : '')} aria-pressed={needs.includes(k)} onClick={() => setNeeds(needs.includes(k) ? needs.filter((x) => x !== k) : [...needs, k])}>{OFFER_LABEL[k]}</button>)}
+          </div></li>
+          {needs.includes('money') && <>
+            <li><label className="c-opt"><span aria-hidden="true"><Glyph e="💵" /></span><input value={ask} inputMode="numeric" aria-label="How much to start, in RWF" placeholder="How much to start? (RWF)" onChange={(e) => setAsk(e.target.value.replace(/[^\d]/g, '').slice(0, 9))} /></label></li>
+            <li><label className="c-opt"><span aria-hidden="true"><Glyph e="🧾" /></span><textarea value={uses} maxLength={240} rows={2} aria-label="What the money is for, one per line" placeholder="What is it for? One per line" onChange={(e) => { setUses(e.target.value); setErr(''); }} /></label></li>
+          </>}
+          <li><label className="c-opt"><span aria-hidden="true"><Glyph e="✅" /></span><input value={proof} maxLength={120} aria-label="Proof so far (optional)" placeholder="Proof so far (optional)" onChange={(e) => { setProof(e.target.value); setErr(''); }} /></label></li>
+        </>}
         <li><span className="c-opt ro"><span aria-hidden="true"><Glyph e={text.trim().length > 3 ? CAT_EMOJI[cat] : '🏷️'} /></span>Topic: {text.trim().length > 3 ? topic : '…'}<small>by Oasis</small></span></li>
       </ul>
       {err && <p className="c-err" role="alert">{err}</p>}
       <p className="c-note"><Icon name="shield" size={16} />{credit ? 'Your organization is shown.' : 'Name hidden.'} No faces or phone numbers. Photo location removed.</p>
-      <button className="c-post" type="submit" disabled={text.trim().length < 8}><Icon name="send" size={20} />Post</button>
+      {pitch && <p className="c-note" role="note">{PITCH_WARNING}</p>}
+      <button className="c-post" type="submit" disabled={text.trim().length < 8 || (pitch && needs.length === 0)}><Icon name="send" size={20} />{pitch ? 'Post pitch' : 'Post'}</button>
     </form>
   );
 

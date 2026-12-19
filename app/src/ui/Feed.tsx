@@ -5,13 +5,14 @@ import { loadAdoptions, toggleAdopt } from '@/accounts/account';
 import { toolsOf } from '@/accounts/types';
 import { effectiveOrigin } from '@/evidence/score';
 import { useLocal } from '@/lib/bus';
+import { loadOffers, OFFER_LABEL, PITCH_WARNING } from '@/lib/offers';
 import { loadMe, saveMe, type Category, type StoredProblem } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
 import { useAccount, useActive, useProblems } from './hooks';
 import { Verified } from './Verified';
 import { Icon } from './Icon';
 import { Media } from './Media';
-import { EvidenceSheet, ProofSheet, SolveSheet } from './sheets';
+import { BackSheet, EvidenceSheet, ProofSheet, SolveSheet } from './sheets';
 import { StorySheet } from './StorySheet';
 import { ago, usePost } from './usePost';
 import { Em, Glyph } from '@/ui/Glyph';
@@ -29,7 +30,8 @@ function share(p: StoredProblem) {
 /** One post, like Instagram: who and where on top, the square picture, actions, then the words. */
 export function Card({ p }: { p: StoredProblem }) {
   const { mine, ev, origin } = usePost(p);
-  const [sheet, setSheet] = useState<'solve' | 'proof' | 'add' | 'story' | null>(null);
+  const [sheet, setSheet] = useState<'solve' | 'back' | 'proof' | 'add' | 'story' | null>(null);
+  const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
   const account = useAccount();
   const tools = toolsOf(account);
   const adopted = useLocal(() => loadAdoptions(p.id), [], [p.id]);
@@ -88,7 +90,19 @@ export function Card({ p }: { p: StoredProblem }) {
         {(p.quote || p.body) && <p className="f-quote">{p.quote ? `“${p.quote}”` : p.body}</p>}
       </div>
 
+      {p.pitch && (
+        <section className="f-pitch" aria-label="Pitch">
+          <div className="f-pitch-h"><b>Pitch</b>{offers.length > 0 && <span className="e-pill">{offers.length} {offers.length === 1 ? 'offer' : 'offers'}</span>}</div>
+          {p.pitch.ask > 0 && <p className="ask"><b>RWF {p.pitch.ask.toLocaleString('en-US')}</b> to start</p>}
+          {p.pitch.uses.length > 0 && <ul>{p.pitch.uses.map((u) => <li key={u}>{u}</li>)}</ul>}
+          <p className="nd">Needs: {p.pitch.needs.map((n) => OFFER_LABEL[n]).join(', ')}{p.pitch.proof ? ` · Proof: ${p.pitch.proof}` : ''}</p>
+          <small>{PITCH_WARNING}</small>
+          <button type="button" className="e-btn pri wide" onClick={() => setSheet('back')}><Icon name="handshake" size={18} />Back this idea</button>
+        </section>
+      )}
+
       {sheet === 'solve' && <SolveSheet p={p} onClose={() => setSheet(null)} />}
+      {sheet === 'back' && <BackSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'proof' && <ProofSheet p={p} onAdd={() => setSheet('add')} onClose={() => setSheet(null)} />}
       {sheet === 'add' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'story' && <StorySheet p={p} onClose={() => setSheet(null)} />}
