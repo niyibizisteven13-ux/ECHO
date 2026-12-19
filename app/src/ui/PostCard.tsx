@@ -2,12 +2,14 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { effectiveOrigin, originText, ORIGIN_LABEL } from '@/evidence/score';
+import { useLocal } from '@/lib/bus';
+import { loadOffers, OFFER_LABEL, PITCH_WARNING } from '@/lib/offers';
 import { CATEGORIES, loadMe, saveMe, type StoredProblem } from '@/lib/problems';
 import { OasisMark } from '@/solve/OasisMark';
 import { Art } from './Art';
 import { Gauge } from './Gauge';
 import { Icon } from './Icon';
-import { EvidenceSheet, SolveSheet, SourcesSheet, TickSheet, who } from './sheets';
+import { BackSheet, EvidenceSheet, SolveSheet, SourcesSheet, TickSheet, who } from './sheets';
 import { Tick } from './Tick';
 import { ago, usePost } from './usePost';
 
@@ -26,7 +28,8 @@ export function identity(p: StoredProblem): { name: string; tick: boolean; offic
 
 export function PostCard({ p, detail = false }: { p: StoredProblem; detail?: boolean }) {
   const { mine, ev, origin, conf, biz, solv, status, stop } = usePost(p);
-  const [sheet, setSheet] = useState<'solve' | 'evidence' | 'sources' | 'tick' | null>(null);
+  const [sheet, setSheet] = useState<'solve' | 'back' | 'evidence' | 'sources' | 'tick' | null>(null);
+  const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
   const [more, setMore] = useState(false);
   const [burst, setBurst] = useState(0);
   const [toast, setToast] = useState('');
@@ -83,6 +86,16 @@ export function PostCard({ p, detail = false }: { p: StoredProblem; detail?: boo
         {p.source && <p className="e-src">Source: {p.source.name}</p>}
       </div>
 
+      {p.pitch && (
+        <section className="e-pitch" aria-label="Pitch">
+          <div className="e-anh"><span className="e-h2"><Icon name="money" size={16} />Pitch</span>{offers.length > 0 && <span className="e-pill">{offers.length} {offers.length === 1 ? 'offer' : 'offers'}</span>}</div>
+          {p.pitch.ask > 0 && <p className="ask"><b>RWF {p.pitch.ask.toLocaleString('en-US')}</b> to start</p>}
+          {p.pitch.uses.length > 0 && <ul>{p.pitch.uses.map((u) => <li key={u}>{u}</li>)}</ul>}
+          <p className="nd">Needs: {p.pitch.needs.map((n) => OFFER_LABEL[n]).join(', ')}{p.pitch.proof ? ` · Proof: ${p.pitch.proof}` : ''}</p>
+          <small>{PITCH_WARNING}</small>
+        </section>
+      )}
+
       <section className="e-an" aria-label="Echo analysis">
         <div className="e-anh">
           <span className="e-h2"><Icon name="spark" size={16} />Echo analysis</span>
@@ -106,7 +119,9 @@ export function PostCard({ p, detail = false }: { p: StoredProblem; detail?: boo
 
       {stop.stop && <div className="e-banner stop" role="note"><b>Echo suggests stopping.</b> {stop.reason}</div>}
 
-      {!detail && <div className="e-cta"><button className="e-solve" onClick={() => setSheet('solve')}><Icon name="bolt" size={20} />Solve this</button></div>}
+      {!detail && (p.pitch
+        ? <div className="e-cta two"><button className="e-solve" onClick={() => setSheet('back')}><Icon name="users" size={20} />Back this idea</button><button className="e-solve alt" onClick={() => setSheet('solve')}><Icon name="bolt" size={20} />Solve</button></div>
+        : <div className="e-cta"><button className="e-solve" onClick={() => setSheet('solve')}><Icon name="bolt" size={20} />Solve this</button></div>)}
       <div className="e-pf">
         <button onClick={() => setSheet('sources')}>Sources</button>
         <button onClick={() => setSheet('sources')}>Corrections</button>
@@ -117,6 +132,7 @@ export function PostCard({ p, detail = false }: { p: StoredProblem; detail?: boo
       {sheet === 'solve' && <SolveSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'evidence' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'sources' && <SourcesSheet p={p} ev={ev} origin={origin} onClose={() => setSheet(null)} />}
+      {sheet === 'back' && <BackSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'tick' && <TickSheet onClose={() => setSheet(null)} />}
     </article>
   );

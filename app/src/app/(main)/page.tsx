@@ -6,8 +6,9 @@ import { PostCard } from '@/ui/PostCard';
 import { Stories } from '@/ui/Stories';
 import { useActive, useProblems } from '@/ui/hooks';
 
-const FILTERS: Array<{ id: string; label: string; test: (o: Origin) => boolean }> = [
+const FILTERS: Array<{ id: string; label: string; test: (o: Origin, pitch: boolean) => boolean }> = [
   { id: 'all', label: 'All', test: () => true },
+  { id: 'pitch', label: 'Pitches', test: (_o, pitch) => pitch },
   { id: 'direct', label: 'From people', test: (o) => o === 'direct' || o === 'community' },
   { id: 'signals', label: 'Signals', test: (o) => o === 'social' || o === 'journalism' || o === 'research' },
   { id: 'challenges', label: 'Challenges', test: (o) => o === 'organization' },
@@ -20,7 +21,7 @@ export default function Home() {
   const [f, setF] = useState('all');
   const [cat, setCat] = useState('all');
   const test = FILTERS.find((x) => x.id === f)!.test;
-  const shown = posts.filter((p) => test(p.origin ?? 'community') && (cat === 'all' || p.category === cat));
+  const shown = posts.filter((p) => test(p.origin ?? 'community', !!p.pitch) && (cat === 'all' || p.category === cat));
   const first = active.find((a) => a.pct < 100);
   return (
     <>

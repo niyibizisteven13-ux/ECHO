@@ -312,3 +312,11 @@ body{background:radial-gradient(90% 40% at 20% -5%,#34e08a14,transparent 60%),ra
 .h-auto small{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--mu)}
 .h-auto p{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--mu)}
 .h-pad{height:96px}
+
+/* Pitch */
+.e-pitch{margin:12px 16px 0;padding:16px;border-radius:20px;background:linear-gradient(160deg,#2a2410,#14110a 70%);border:1px solid #f5b84255}
+.e-pitch .ask{margin:10px 0 0;font-size:15px;color:var(--mu)}.e-pitch .ask b{font-size:26px;letter-spacing:-.02em;color:#fff;margin-right:6px}
+.e-pitch ul{margin:10px 0 0;padding-left:18px;font-size:14.5px;line-height:1.5}
+.e-pitch .nd{margin:10px 0 0;font-size:13.5px;color:var(--mu)}
+.e-pitch small{display:block;margin-top:10px;font-size:12px;line-height:1.4;color:#f5c26b}
+.e-cta.two{display:flex;gap:10px}.e-cta.two .e-solve{flex:2}.e-cta.two .e-solve.alt{flex:1;background:var(--s3);color:#fff;box-shadow:none}

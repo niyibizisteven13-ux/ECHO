@@ -8,13 +8,14 @@ import { useLocal } from '@/lib/bus';
 import { Icon } from '@/ui/Icon';
 import { Ladder } from '@/ui/Meters';
 import { PostCard } from '@/ui/PostCard';
-import { SolveSheet } from '@/ui/sheets';
+import { BackSheet, SolveSheet } from '@/ui/sheets';
 import { usePost } from '@/ui/usePost';
 import type { StoredProblem } from '@/lib/problems';
 
 function Detail({ p }: { p: StoredProblem }) {
   const { ev, sol, stop } = usePost(p);
   const [solve, setSolve] = useState(false);
+  const [back, setBack] = useState(false);
   const n = nextRung(ev, sol);
   return (
     <>
@@ -25,7 +26,11 @@ function Detail({ p }: { p: StoredProblem }) {
         <div style={{ marginTop: 14 }}><Ladder e={ev} s={sol} /></div>
         <p className="e-p" style={{ marginTop: 14 }}>{stop.stop ? stop.reason : n ? `Next proof needed: ${n.label.toLowerCase()}.` : 'Every step is proven.'}</p>
       </section>
-      <div className="e-sticky"><button className="e-btn pri wide" onClick={() => setSolve(true)}><Icon name="bolt" size={18} />Solve this</button></div>
+      <div className="e-sticky" style={p.pitch ? { display: 'flex', gap: 10 } : undefined}>
+        {p.pitch && <button className="e-btn pri wide" onClick={() => setBack(true)}><Icon name="users" size={18} />Back this idea</button>}
+        <button className={'e-btn wide' + (p.pitch ? '' : ' pri')} onClick={() => setSolve(true)}><Icon name="bolt" size={18} />{p.pitch ? 'Solve' : 'Solve this'}</button>
+      </div>
+      {back && <BackSheet p={p} onClose={() => setBack(false)} />}
       {solve && <SolveSheet p={p} onClose={() => setSolve(false)} />}
     </>
   );
