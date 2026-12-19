@@ -7,10 +7,11 @@ async def run(w,h,tag):
         pg=await b.new_page(viewport={'width':w,'height':h});errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'font' not in m.text.lower() and '403' not in m.text else None)
-        await pg.goto('http://localhost:3111/');await pg.wait_for_timeout(800)
-        await pg.screenshot(path=f'{tag}_home.png')
-        await pg.fill('input[aria-label="Problem title"]','Moto riders lose money because fuel prices change daily')
-        await pg.click('.hform button');await pg.wait_for_timeout(1500)
+        await pg.goto('http://localhost:3111/new');await pg.wait_for_timeout(800)
+        await pg.fill('input[placeholder^="Students"]','Moto riders lose money because fuel prices change daily')
+        await pg.get_by_role('button',name='Post').click();await pg.wait_for_url('**/post/**')
+        await pg.get_by_role('button',name='Solve this').last.click()
+        await pg.get_by_text('Work independently').click();await pg.wait_for_url('**/solve/**');await pg.wait_for_timeout(1500)
         print(tag,'chip:',await pg.locator('.scchip').inner_text())
         seq=[]
         for i in range(40):
@@ -29,10 +30,10 @@ async def run(w,h,tag):
             if await pg.locator('.scnext').count(): await pg.locator('.scnext').first.click()
         print(tag,'path:',seq)
         await pg.wait_for_timeout(500)
-        print(tag,'back home:',pg.url, 'errors:',errs or 'none')
+        print(tag,'after path:',pg.url, 'errors:',errs or 'none')
         # persistence
-        await pg.goto('http://localhost:3111/');await pg.wait_for_timeout(600)
-        print(tag,'problems listed:',await pg.locator('.hlist li').count())
+        await pg.goto('http://localhost:3111/solve');await pg.wait_for_timeout(600)
+        print(tag,'projects listed:',await pg.locator('.e-proj').count())
         await b.close()
 async def main():
     await run(390,844,'m');await run(1280,800,'d')

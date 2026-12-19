@@ -1,73 +1,45 @@
 'use client';
-
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { OasisMark } from '@/solve/OasisMark';
-import { summary } from '@/solve/dashboard';
-import type { SolveState } from '@/solve/engine';
-import { SEEDS, loadMine, saveMine, type StoredProblem } from '@/lib/problems';
+import { useState } from 'react';
+import type { Origin } from '@/evidence/types';
+import { Icon } from '@/ui/Icon';
+import { PostCard } from '@/ui/PostCard';
+import { useActive, useProblems } from '@/ui/hooks';
 
-type Row = { p: StoredProblem; s: SolveState | null };
+const FILTERS: Array<{ id: string; label: string; test: (o: Origin) => boolean }> = [
+  { id: 'all', label: 'All', test: () => true },
+  { id: 'direct', label: 'From people', test: (o) => o === 'direct' || o === 'community' },
+  { id: 'signals', label: 'Signals', test: (o) => o === 'social' || o === 'journalism' || o === 'research' },
+  { id: 'challenges', label: 'Challenges', test: (o) => o === 'organization' },
+  { id: 'updates', label: 'Updates', test: (o) => o === 'update' },
+];
 
 export default function Home() {
-  const router = useRouter();
-  const [rows, setRows] = useState<Row[]>([]);
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
-
-  useEffect(() => {
-    const mine = loadMine();
-    const load = (p: StoredProblem): Row => {
-      try { const raw = localStorage.getItem(`echo:solve:${p.id}`); return { p, s: raw ? (JSON.parse(raw) as SolveState) : null }; } catch { return { p, s: null }; }
-    };
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setRows([...mine, ...SEEDS].map(load));
-  }, []);
-
-  const create = (e: React.FormEvent) => {
-    e.preventDefault();
-    const t = title.trim();
-    if (t.length < 5) return;
-    const p: StoredProblem = { id: 'p' + Date.now().toString(36), at: Date.now(), title: t.slice(0, 160), body: body.trim().slice(0, 1000) };
-    saveMine([p, ...loadMine()]);
-    router.push('/solve/' + p.id);
-  };
-
-  const started = rows.filter((r) => r.s);
-  const fresh = rows.filter((r) => !r.s);
+  const posts = useProblems();
+  const active = useActive();
+  const [f, setF] = useState('all');
+  const test = FILTERS.find((x) => x.id === f)!.test;
+  const shown = posts.filter((p) => test(p.origin ?? 'community'));
+  const first = active.find((a) => a.pct < 100);
   return (
-    <main className="home">
-      <header className="hhead"><OasisMark size={34} /><h1>Echo</h1></header>
-      <p className="hsub">Tell Echo the problem. Echo does the rest and asks you only a few things.</p>
-      <form className="hform" onSubmit={create}>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What is the problem?" maxLength={160} aria-label="Problem title" />
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="Who has it, and what happens? (optional)" maxLength={1000} rows={2} aria-label="Details" />
-        <button type="submit" disabled={title.trim().length < 5}>Start ›</button>
-      </form>
-
-      {started.length > 0 && <>
-        <h2 className="hh2">Needs you</h2>
-        <ul className="hlist">
-          {started.map(({ p, s }) => { const m = summary(s!); return (
-            <li key={p.id} className="dcard">
-              <Link href={'/solve/' + p.id}>
-                <div className="drow"><b>{p.title}</b><span className="dpct">{m.pct}%</span></div>
-                <div className="cbar"><i style={{ width: m.pct + '%' }} /></div>
-                <p className="dask">{m.ask.text}</p>
-                <span className="dcta">{m.ask.cta} ›</span>
-              </Link>
-              <details className="ddo"><summary>Echo is doing</summary><ul>{m.lines.map((l) => <li key={l}>{l}</li>)}</ul></details>
-            </li>); })}
-        </ul>
-      </>}
-
-      <h2 className="hh2">{started.length ? 'More problems' : 'Try one'}</h2>
-      <ul className="hlist">
-        {fresh.map(({ p }) => (
-          <li key={p.id}><Link href={'/solve/' + p.id}><b>{p.title}</b><small>{[p.area, p.sample ? 'Sample' : null].filter(Boolean).join(' · ')}</small></Link></li>
-        ))}
-      </ul>
-    </main>
+    <>
+      <h1 className="e-sr">Home</h1>
+      <Link href="/new" className="e-compose">
+        <span className="e-av o"><Icon name="plus" size={20} /></span>
+        <span className="e-t">What problem do you see?</span>
+        <span className="e-pill ac">Report</span>
+      </Link>
+      {first && (
+        <Link href={'/solve/' + first.id} className="e-card hl" style={{ display: 'block' }}>
+          <div className="e-h2">Your next action</div>
+          <p style={{ margin: '8px 0 4px', fontSize: 18, fontWeight: 800, lineHeight: 1.3 }}>{first.ask.text}</p>
+          <p className="e-p" style={{ fontSize: 13.5 }}>{first.title}</p>
+        </Link>
+      )}
+      <div className="e-chips" role="tablist" aria-label="Filter posts">
+        {FILTERS.map((x) => <button key={x.id} className="e-chip" aria-pressed={f === x.id} onClick={() => setF(x.id)}>{x.label}</button>)}
+      </div>
+      {shown.length === 0 ? <div className="e-empty"><b>Nothing here yet</b>Report a problem to start.</div> : shown.map((p) => <PostCard key={p.id} p={p} />)}
+    </>
   );
 }
