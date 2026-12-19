@@ -1,14 +1,20 @@
 # Echo app
 
-Next.js (TypeScript) app. Milestone 1 contains:
+Next.js (TypeScript) app. Milestones 1 and 2:
 
 - `src/brain/`: the Oasis plan builder. Problem model, mission plan, starter plan, safe cleaning of AI output, with a mock-able model interface.
 - `../supabase/migrations/0001_init.sql`: full schema with access rules (Contributors only write; nobody promotes themselves; mentor verification is admin-only; journey data is private to the poster and squad; no payments; no phone numbers).
 - `src/db/__tests__/rls.test.ts`: runs the migration in an in-memory Postgres and tests those rules.
 
+- `src/solve/`: the Solve path. `engine.ts` is a pure, tested state machine (missions, do/what-happened phases, adaptive steps, reality score). `SolveFlow.tsx` is the mobile-first UI ported from the prototype.
+- `src/app/api/oasis/plan/route.ts`: builds the Oasis plan. Uses Claude when `ANTHROPIC_API_KEY` is set and `OASIS_MOCK` is not `1`; otherwise returns the starter plan.
+- `e2e/solve_flow.py`: browser test of the whole path on phone and desktop sizes.
+
+For now progress and problems are saved in the browser (localStorage). Supabase wiring comes in milestone 3/4.
+
 ```
 npm install
-npm test         # 21 tests
+npm test         # 28 tests
 npm run typecheck
 npm run dev
 ```
