@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Card, Feed } from '@/ui/Feed';
-import { Icon } from '@/ui/Icon';
+import { Empty, TopBar } from '@/ui/TopBar';
 import { useProblems } from '@/ui/hooks';
 
 /** One post, like Instagram: the post on top, more posts under it. */
@@ -10,13 +10,10 @@ export default function PostPage() {
   const { id } = useParams<{ id: string }>();
   const posts = useProblems();
   const p = posts.find((x) => x.id === id);
-  if (!p) return <div className="e-empty"><b>Not found</b><Link href="/" className="e-btn sm">Home</Link></div>;
+  if (!p) return <><TopBar title="Post" /><Empty icon="search" title="Post not found" text="It may have been removed."><Link href="/" className="y-link">Go to Home</Link></Empty></>;
   return (
     <div className="f-page">
-      <header className="f-top">
-        <Link href="/" className="f-back" aria-label="Back"><Icon name="back" size={22} /></Link>
-        <h1 className="f-brand sm">Post</h1>
-      </header>
+      <TopBar title="Post" />
       <Card p={p} />
       <h2 className="f-more">More</h2>
       <Feed posts={posts.filter((x) => x.id !== id)} />

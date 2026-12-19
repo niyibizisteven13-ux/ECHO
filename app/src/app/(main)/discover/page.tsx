@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { Icon } from '@/ui/Icon';
+import { Verified } from '@/ui/Verified';
 import { useState } from 'react';
 import { businessPotential, problemConfidence } from '@/evidence/score';
 import { roleLabel } from '@/contributors/types';
@@ -42,7 +44,7 @@ export default function Discover() {
           {people.map((c) => (
             <li key={c.id} className="d-person">
               <span className="e-av" aria-hidden="true">{initials(c.name)}</span>
-              <div><b>{c.name}{c.verified && <span aria-label="Verified"><Em>{" ✅"}</Em></span>}</b><small>📍 {c.location} · {c.roles.map(roleLabel).slice(0, 2).join(', ')}</small></div>
+              <div><b>{c.name}{c.verified && <Verified size={16} />}</b><small><Icon name="pin" size={14} />{c.location} · {c.roles.map(roleLabel).slice(0, 2).join(', ')}</small></div>
             </li>
           ))}
         </ul>

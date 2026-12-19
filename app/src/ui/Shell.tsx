@@ -18,8 +18,9 @@ const TABS: Tab[] = [
 const isOn = (path: string, href: string) =>
   href === '/' ? path === '/' || path.startsWith('/post') : path === href || path.startsWith(href + '/') || (href === '/discover' && path.startsWith('/contributors'));
 
-/** Sign up and sign in are focused: no tabs, no Oasis button, one Close. */
-const FOCUSED = ['/join', '/login'];
+/** Sign up, sign in, joining as a helper and asking a helper are focused: no tabs, no Oasis button, one Close. */
+const FOCUSED = ['/join', '/login', '/contributors'];
+const isFocused = (path: string) => FOCUSED.includes(path) || path.startsWith('/help/ask/');
 
 /** True while the person scrolls down (the Oasis button steps aside so it never covers what they read). */
 function useScrollingDown() {
@@ -48,7 +49,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [oasis, setOasis] = useState(false);
   const hideFab = useScrollingDown();
   if (/^\/solve\/[^/]+/.test(path) || path === '/new') return <>{children}</>;
-  if (FOCUSED.includes(path)) return (
+  if (isFocused(path)) return (
     <div className="e-focus">
       <header className="e-ftop">
         <button type="button" className="pe-ib e-fclose" aria-label="Close" onClick={() => (window.history.length > 1 ? r.back() : r.push('/'))}><Icon name="close" size={24} /></button>

@@ -620,3 +620,11 @@ a.e-link,.e-link{color:var(--color-link);text-decoration:underline;text-underlin
 .e-focus .n-wrap{min-height:calc(100dvh - var(--top-h) - env(safe-area-inset-top));justify-content:flex-start;padding-top:12dvh}
 .g-tile.text::after{display:none}
 .f-brand{flex:none}
+/* ---------- Inner screens: one top bar ---------- */
+.t-bar{position:sticky;top:0;z-index:var(--z-top);display:grid;grid-template-columns:var(--tap) 1fr var(--tap);align-items:center;gap:var(--space-2);min-height:var(--top-h);padding:env(safe-area-inset-top) var(--space-2) 0;background:var(--color-bg);border-bottom:1px solid var(--color-line)}
+.t-back{width:var(--tap);height:var(--tap);display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--color-text);cursor:pointer}
+.t-back:active{background:var(--color-surface-2)}
+.t-title{margin:0;text-align:center;font-size:var(--text-md);font-weight:var(--weight-heavy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-end{display:flex;justify-content:flex-end}
+.d-person b{display:flex;align-items:center;gap:var(--space-1)}
+.d-person small svg{vertical-align:-2px;margin-right:2px}
