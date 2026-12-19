@@ -1,16 +1,19 @@
 'use client';
 import { useState } from 'react';
 import { businessPotential, problemConfidence } from '@/evidence/score';
+import { follows } from '@/accounts/account';
 import { evidenceFor, loadMe } from '@/lib/problems';
 import { EchoMark } from '@/ui/EchoMark';
 import { Feed, Stories } from '@/ui/Feed';
-import { useProblems } from '@/ui/hooks';
+import { useAccount, useProblems } from '@/ui/hooks';
 
-/** Home, like Instagram: my projects as stories, then a feed of problem posts. "Proven" puts the strongest evidence first. */
+/** Home, like Instagram: my projects as stories, then a feed of problem posts. "Following" shows my topics and area; "Proven" puts the strongest evidence first. */
 export default function Home() {
   const posts = useProblems();
-  const [tab, setTab] = useState<'new' | 'proven'>('new');
-  const shown = tab === 'new' ? posts : [...posts].sort((a, b) => {
+  const account = useAccount();
+  const [tab, setTab] = useState<'new' | 'following' | 'proven'>('new');
+  const canFollow = !!account && (account.topics.length > 0 || !!account.area);
+  const shown = tab === 'new' ? posts : tab === 'following' ? posts.filter((p) => follows(account, p)) : [...posts].sort((a, b) => {
     const s = (p: typeof a) => { const e = evidenceFor(p, loadMe(p.id)); return problemConfidence(e, p.origin ?? 'community') + businessPotential(e); };
     return s(b) - s(a);
   });
@@ -20,6 +23,7 @@ export default function Home() {
         <h1 className="f-brand"><EchoMark size={28} />Echo</h1>
         <div className="f-tabs" role="group" aria-label="Feed">
           <button type="button" aria-pressed={tab === 'new'} onClick={() => setTab('new')}>For you</button>
+          {canFollow && <button type="button" aria-pressed={tab === 'following'} onClick={() => setTab('following')}>Following</button>}
           <button type="button" aria-pressed={tab === 'proven'} onClick={() => setTab('proven')}>Proven</button>
         </div>
       </header>

@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const axe = require('axe-core');
 
 const BASE = process.env.BASE || 'http://localhost:3111';
-const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/post/seed-print', '/solve/seed-print'];
+const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/join', '/post/seed-print', '/solve/seed-print'];
 
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 390, height: 844 } });

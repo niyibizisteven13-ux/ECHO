@@ -4,7 +4,8 @@ import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 // Runs the real migration in an in-memory Postgres and checks the access rules.
-const SQL = readFileSync(join(__dirname, '../../../../supabase/migrations/0001_init.sql'), 'utf8');
+const MIG = join(__dirname, '../../../../supabase/migrations');
+const SQL = ['0001_init.sql', '0002_accounts.sql'].map((f) => readFileSync(join(MIG, f), 'utf8')).join('\n');
 const A = '00000000-0000-0000-0000-00000000000a'; // contributor
 const B = '00000000-0000-0000-0000-00000000000b'; // plain member
 const ADMIN = '00000000-0000-0000-0000-0000000000ad';
@@ -94,3 +95,58 @@ describe('access rules', () => {
     await expect(db.exec(`insert into posts (author, title, src_url) values ('${A}', 'Bad link post here', 'javascript:alert(1)')`)).rejects.toThrow();
   });
 });
+
+describe('accounts', () => {
+  it('anyone can say what kind of account they are', async () => {
+    await as(B);
+    await db.exec(`update profiles set kind='journalist', org_name='Kigali Today' where id='${B}'`);
+    const r = await db.query<{ kind: string; verified: boolean }>(`select kind, verified from profiles where id='${B}'`);
+    expect(r.rows[0]).toEqual({ kind: 'journalist', verified: false });
+  });
+  it('the account kind does not give write access', async () => {
+    await as(B);
+    await expect(db.exec(`insert into posts (author, title) values ('${B}', 'Journalist without invite')`)).rejects.toThrow();
+  });
+  it('nobody verifies themselves', async () => {
+    await as(B);
+    await expect(db.exec(`update profiles set verified=true where id='${B}'`)).rejects.toThrow();
+  });
+  it('no phone numbers in profiles', async () => {
+    await as(B);
+    await expect(db.exec(`update profiles set org_name='Call 0788 123 456' where id='${B}'`)).rejects.toThrow();
+  });
+  it('an admin verifies; changing the organization drops it', async () => {
+    await as(ADMIN);
+    await db.exec(`update profiles set verified=true, verified_by='${ADMIN}', verified_at=now() where id='${B}'`);
+    await as(B);
+    await db.exec(`update profiles set area='Huye' where id='${B}'`);
+    let r = await db.query<{ verified: boolean }>(`select verified from profiles where id='${B}'`);
+    expect(r.rows[0].verified).toBe(true);
+    await db.exec(`update profiles set org_name='Another Paper' where id='${B}'`);
+    r = await db.query<{ verified: boolean }>(`select verified from profiles where id='${B}'`);
+    expect(r.rows[0].verified).toBe(false);
+  });
+  it('only verified organizations can say they are on it', async () => {
+    await admin();
+    const post = (await db.query<{ id: string }>(`select id from posts limit 1`)).rows[0].id;
+    await as(A);
+    await db.exec(`update profiles set kind='organization', org_name='Water NGO' where id='${A}'`);
+    await expect(db.exec(`insert into adoptions (post_id, user_id) values ('${post}', '${A}')`)).rejects.toThrow();
+    await as(ADMIN);
+    await db.exec(`update profiles set verified=true where id='${A}'`);
+    await as(A);
+    await db.exec(`insert into adoptions (post_id, user_id) values ('${post}', '${A}')`);
+    await as(B);
+    await expect(db.exec(`insert into adoptions (post_id, user_id) values ('${post}', '${A}')`)).rejects.toThrow();
+  });
+  it('verification requests are private and start pending', async () => {
+    await as(B);
+    await db.exec(`insert into verify_requests (user_id, kind, evidence_url) values ('${B}', 'journalist', 'https://example.org/card')`);
+    await expect(db.exec(`insert into verify_requests (user_id, kind, status) values ('${B}', 'journalist', 'approved')`)).rejects.toThrow();
+    await expect(db.exec(`insert into verify_requests (user_id, kind, evidence_url) values ('${B}', 'journalist', 'http://x.org')`)).rejects.toThrow();
+    await as(A);
+    const r = await db.query(`select * from verify_requests`);
+    expect(r.rows.length).toBe(0);
+  });
+});
+

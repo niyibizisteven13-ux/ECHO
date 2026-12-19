@@ -1,13 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
+import { loadAdoptions, toggleAdopt } from '@/accounts/account';
+import { kindInfo } from '@/accounts/types';
 import { effectiveOrigin } from '@/evidence/score';
+import { useLocal } from '@/lib/bus';
 import { loadMe, saveMe, type Category, type StoredProblem } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
-import { useActive, useProblems } from './hooks';
+import { useAccount, useActive, useProblems } from './hooks';
 import { Icon } from './Icon';
 import { Media } from './Media';
 import { EvidenceSheet, ProofSheet, SolveSheet } from './sheets';
+import { StorySheet } from './StorySheet';
 import { ago, usePost } from './usePost';
 
 const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
@@ -23,7 +27,11 @@ function share(p: StoredProblem) {
 /** One post, like Instagram: who and where on top, the square picture, actions, then the words. */
 export function Card({ p }: { p: StoredProblem }) {
   const { mine, ev, origin } = usePost(p);
-  const [sheet, setSheet] = useState<'solve' | 'proof' | 'add' | null>(null);
+  const [sheet, setSheet] = useState<'solve' | 'proof' | 'add' | 'story' | null>(null);
+  const account = useAccount();
+  const tool = account ? kindInfo(account.kind).tool : null;
+  const adopted = useLocal(() => loadAdoptions(p.id), [], [p.id]);
+  const mineOn = !!account && adopted.some((x) => x.by === (account.org || account.name));
   const [burst, setBurst] = useState(0);
   const last = useRef(0);
   const metoo = () => saveMe(p.id, { ...loadMe(p.id), experienced: !loadMe(p.id).experienced });
@@ -39,8 +47,8 @@ export function Card({ p }: { p: StoredProblem }) {
       <header className="f-head">
         <span className="f-av" aria-hidden="true">{emojiOf(p)}</span>
         <span className="f-who">
-          <b>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</b>
-          <small>{[time, p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
+          <b>{p.source ? <span className="f-by">{p.source.name}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
+          <small>{[p.source ? p.area : '', time, p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
         <button type="button" className="f-solve" onClick={() => setSheet('solve')}><Icon name="bolt" size={18} />Solve</button>
       </header>
@@ -58,11 +66,21 @@ export function Card({ p }: { p: StoredProblem }) {
           <span aria-hidden="true">💵</span><b>{short(ev.wouldPay)}</b>
         </button>
         <button type="button" className="f-act" aria-label="Share" onClick={() => share(p)}><span aria-hidden="true">↗️</span></button>
+        {tool === 'story' && <button type="button" className="f-act" aria-label="Story kit" onClick={() => setSheet('story')}><span aria-hidden="true">📰</span></button>}
+        {tool === 'adopt' && account && (
+          <button type="button" className={'f-act' + (mineOn ? ' on' : '')} aria-pressed={mineOn} aria-label="We're on it" onClick={() => toggleAdopt(p.id, account)}>
+            <span aria-hidden="true">🤝</span>
+          </button>
+        )}
         <button type="button" className={'f-act end' + (mine.saved ? ' on' : '')} aria-pressed={mine.saved} aria-label="Save" onClick={() => saveMe(p.id, { ...loadMe(p.id), saved: !loadMe(p.id).saved })}>
           <span aria-hidden="true">🔖</span>
         </button>
       </div>
 
+      {adopted.length > 0 && (
+        <p className="f-on"><span aria-hidden="true">🤝 </span>{adopted.map((a) => a.by).join(', ')} {adopted.length > 1 ? 'are' : 'is'} on it
+          {adopted.some((a) => !a.verified) && <small> · not verified</small>}</p>
+      )}
       <div className="f-text">
         <h2 className="f-title">{p.title}</h2>
         {(p.quote || p.body) && <p className="f-quote">{p.quote ? `“${p.quote}”` : p.body}</p>}
@@ -71,6 +89,7 @@ export function Card({ p }: { p: StoredProblem }) {
       {sheet === 'solve' && <SolveSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'proof' && <ProofSheet p={p} onAdd={() => setSheet('add')} onClose={() => setSheet(null)} />}
       {sheet === 'add' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}
+      {sheet === 'story' && <StorySheet p={p} onClose={() => setSheet(null)} />}
     </article>
   );
 }

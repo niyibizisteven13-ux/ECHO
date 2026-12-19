@@ -17,7 +17,7 @@ For now progress and problems are saved in the browser (localStorage). Supabase 
 
 ```
 npm install
-npm test         # 122 tests
+npm test         # 137 tests
 npm run a11y     # accessibility scan (needs the app running on port 3111)
 npm run typecheck
 npm run dev

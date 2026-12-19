@@ -3,10 +3,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { creditName, kindInfo } from '@/accounts/types';
 import { postEvents, record } from '@/automation/outbox';
 import { CARD_BG, cardVar, savePhoto, shrinkPhoto, type Media } from '@/lib/media';
 import { CATEGORIES, loadMine, saveMine } from '@/lib/problems';
 import { CAT_EMOJI, guessCategory, makeReport } from '@/lib/report';
+import { useAccount } from '@/ui/hooks';
 import { Icon } from '@/ui/Icon';
 
 type Mode = 'photo' | 'text';
@@ -25,6 +27,11 @@ export default function NewPost() {
   const [area, setArea] = useState('');
   const [saw, setSaw] = useState(false);
   const [err, setErr] = useState('');
+  const account = useAccount();
+  const k = account ? kindInfo(account.kind) : null;
+  const canCredit = !!account && !!k?.org && !!account.org;
+  const [credit, setCredit] = useState(false);
+  const [link, setLink] = useState('');
   const cam = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
 
@@ -40,9 +47,13 @@ export default function NewPost() {
     e.preventDefault();
     const res = makeReport({ text, area, saw });
     if (!res.ok) { setErr(res.message); return; }
+    const url = link.trim();
+    if (credit && url && !/^https:\/\/[^\s]+$/.test(url)) { setErr('Link must start with https://'); return; }
     let media: Media | undefined = mode === 'text' ? { kind: 'text', bg } : undefined;
     if (mode === 'photo' && photo) media = savePhoto(res.post.id, photo) ? { kind: 'photo' } : undefined;
-    const p = { ...res.post, media };
+    const p = credit && account && k
+      ? { ...res.post, media, anon: false, origin: k.origin, source: { name: creditName(account), url: url || undefined } }
+      : { ...res.post, media };
     saveMine([p, ...loadMine()]);
     record(postEvents(p.id, p, p.at), p.title, p.at);
     r.push('/post/' + p.id);
@@ -65,10 +76,17 @@ export default function NewPost() {
       <ul className="c-list">
         <li><label className="c-opt"><span aria-hidden="true">📍</span><input value={area} maxLength={40} aria-label="Where" placeholder="Where?" onChange={(e) => setArea(e.target.value)} /></label></li>
         <li><button type="button" className={'c-opt' + (saw ? ' on' : '')} aria-pressed={saw} onClick={() => setSaw(!saw)}><span aria-hidden="true">👀</span>I saw it, not mine</button></li>
+        {canCredit && account && (
+          <li><button type="button" className={'c-opt' + (credit ? ' on' : '')} aria-pressed={credit} onClick={() => setCredit(!credit)}>
+            <span aria-hidden="true">{k!.emoji}</span>Post as {creditName(account)}</button></li>
+        )}
+        {credit && (
+          <li><label className="c-opt"><span aria-hidden="true">🔗</span><input value={link} maxLength={300} inputMode="url" aria-label="Source link" placeholder="Source link (https://…)" onChange={(e) => { setLink(e.target.value); setErr(''); }} /></label></li>
+        )}
         <li><span className="c-opt ro"><span aria-hidden="true">{text.trim().length > 3 ? CAT_EMOJI[cat] : '🏷️'}</span>Topic: {text.trim().length > 3 ? topic : '…'}<small>by Oasis</small></span></li>
       </ul>
       {err && <p className="c-err" role="alert">{err}</p>}
-      <p className="c-note"><Icon name="shield" size={16} />Name hidden. No faces or phone numbers. Photo location removed.</p>
+      <p className="c-note"><Icon name="shield" size={16} />{credit ? 'Your organization is shown.' : 'Name hidden.'} No faces or phone numbers. Photo location removed.</p>
       <button className="c-post" type="submit" disabled={text.trim().length < 8}><Icon name="send" size={20} />Post</button>
     </form>
   );

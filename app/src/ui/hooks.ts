@@ -5,6 +5,7 @@ import { useLocal } from '@/lib/bus';
 import { allProblems, SEEDS } from '@/lib/problems';
 import { loadTeam } from '@/contributors/data';
 import { askFor } from '@/solve/dashboard';
+import { loadAccount } from '@/accounts/account';
 import type { SolveState } from '@/solve/engine';
 
 export const useProblems = () => useLocal(allProblems, SEEDS);
@@ -30,3 +31,6 @@ export function useActive(): Active[] {
     return out;
   }, [] as Active[], [list]);
 }
+
+/** The account on this phone, or null. */
+export const useAccount = () => useLocal(loadAccount, null);
