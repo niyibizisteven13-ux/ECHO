@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const axe = require('axe-core');
 
 const BASE = process.env.BASE || 'http://localhost:3111';
-const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/new?step=edit', '/new?step=share', '/join', '/login', '/connect', '/help/ask/seed-print', '/contributors/desk', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto', '/help/a11y-priced', '/help/a11y-asked', '/help/a11y-done', '/contributors/desk/post', '/contributors/desk/posts', '/contributors/desk/analyse', '/contributors/desk/notifications', '/post/l-a11y-yt', '/post/l-a11y-tt'];
+const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/new?step=edit', '/new?step=share', '/join', '/login', '/connect', '/help/ask/seed-print', '/contributors/desk', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto', '/help/a11y-priced', '/help/a11y-asked', '/help/a11y-done', '/contributors/desk/post', '/contributors/desk/posts', '/contributors/desk/analyse', '/contributors/desk/notifications', '/post/l-a11y-yt', '/post/l-a11y-tt', '/post/a11y-photos', '/post/a11y-doc', '/post/a11y-art'];
 
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: Number(process.env.A11Y_W || 390), height: Number(process.env.A11Y_H || 844) } });
@@ -33,7 +33,15 @@ await pg.evaluate(() => {
       source: { ...by, url: 'https://www.youtube.com/watch?v=abcDEF12345' }, media: { kind: 'embed', embed: { platform: 'youtube', id: 'abcDEF12345', url: 'https://www.youtube.com/watch?v=abcDEF12345', shape: 'wide' } } },
     { id: 'l-a11y-tt', at: 1, title: 'Moto riders share fuel prices each morning', area: 'Kigali', category: 'transport', anon: false, origin: 'social',
       source: { ...by, url: 'https://www.tiktok.com/video/7351234567890123456' }, media: { kind: 'embed', embed: { platform: 'tiktok', id: '7351234567890123456', url: 'https://www.tiktok.com/video/7351234567890123456', shape: 'tall' } } },
+    // A photo collection, a document link and an article.
+    { id: 'a11y-photos', at: 1, title: 'Three stalls at Nyabugogo with no shade', area: 'Kigali', category: 'work', anon: true, origin: 'direct', media: { kind: 'photos', n: 3, ratio: 0.8 } },
+    { id: 'a11y-doc', at: 1, title: 'District water report 2026', area: 'Huye', category: 'water', anon: true, origin: 'direct', media: { kind: 'doc', doc: { url: 'https://example.org/water-report.pdf', name: 'water report', host: 'example.org', type: 'PDF' } } },
+    { id: 'a11y-art', at: 1, title: 'Why bus queues in Huye are so long', area: 'Huye', category: 'transport', anon: true, origin: 'direct',
+      media: { kind: 'article', body: 'Every morning the queue starts at six.\n\n## What we counted\n- 40 people at 6:30\n- 2 buses by 7:00\n\nThe fix could be a shared moto list.' } },
   ]));
+  const dot = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR4nGP8z8DwnwEJMDGgAQwBAD0PAwH7m2/9AAAAAElFTkSuQmCC';
+  for (let i = 0; i < 3; i++) localStorage.setItem('echo:img:a11y-photos#' + i, dot);
+  localStorage.setItem('echo:comments:a11y-art', JSON.stringify([{ id: 'c1', by: 'Aline', text: 'Same at Rubavu.', at: 1 }]));
   localStorage.setItem('echo:pro:draft', JSON.stringify({ link: 'https://youtu.be/abcDEF12345', title: 'Clay pot cooler for market sellers', text: '', area: 'Huye', topic: '' }));
   localStorage.setItem('echo:contributor:me', JSON.stringify({ id: 'me', name: 'Kamali B', headline: 'Code', location: 'Huye', roles: ['developer'], skills: [], languages: [], availability: 'now', about: '', verified: true, completed: 0, outcomes: 0 }));
 });

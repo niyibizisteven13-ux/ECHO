@@ -1,11 +1,13 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- photos are local data URLs; next/image cannot optimise them */
 import { useLocal } from '@/lib/bus';
-import { cardInk, cardVar, loadPhoto } from '@/lib/media';
+import { cardInk, cardVar, loadPhoto, loadPhotos } from '@/lib/media';
 import type { Category, StoredProblem } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
 import { PostVisual } from './PostVisual';
 import { EmbedPlayer, EmbedThumb } from './Embed';
+import { ArticleCover, Carousel, DocCard } from './Post';
+import { Icon } from './Icon';
 import { Glyph } from '@/ui/Glyph';
 
 /**
@@ -14,6 +16,14 @@ import { Glyph } from '@/ui/Glyph';
  */
 export function Media({ p, big, live }: { p: StoredProblem; big?: boolean; live?: boolean }) {
   const photo = useLocal(() => (p.media?.kind === 'photo' ? loadPhoto(p.id) : null), null, [p.id, p.media?.kind]);
+  const n = p.media?.kind === 'photos' ? p.media.n : 0;
+  const photos = useLocal(() => (n ? loadPhotos(p.id, n) : []), [], [p.id, n]);
+  if (p.media?.kind === 'photos' && photos.length) {
+    if (live && photos.length > 1) return <Carousel photos={photos} ratio={p.media.ratio} title={p.title} />;
+    return <><img className="m-img" src={photos[0]} alt={`Photo: ${p.title}`} />{photos.length > 1 && <span className="m-many" aria-label={`${photos.length} photos`}><Icon name="grid" size={16} /></span>}</>;
+  }
+  if (p.media?.kind === 'doc') return <DocCard doc={p.media.doc} title={p.title} still={!live} />;
+  if (p.media?.kind === 'article') return <ArticleCover title={p.title} body={p.media.body} />;
   if (p.media?.kind === 'embed') return live ? <EmbedPlayer e={p.media.embed} title={p.title} /> : <EmbedThumb e={p.media.embed} title={p.title} />;
   if (photo) return <img className="m-img" src={photo} alt={`Photo: ${p.title}`} />;
   if (p.media?.kind === 'text') {

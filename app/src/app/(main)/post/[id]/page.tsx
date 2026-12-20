@@ -16,7 +16,7 @@ export default function PostPage() {
   return (
     <div className="f-page pd">
       <TopBar title="Post" />
-      <div className="pd-one"><Card p={p} /></div>
+      <div className="pd-one"><Card p={p} full /></div>
       <h2 className="f-more">More</h2>
       <div className="pd-feed"><Feed posts={others} /></div>
       <div className="g-grid pd-grid">{others.map((x) => <Tile key={x.id} p={x} />)}</div>

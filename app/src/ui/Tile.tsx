@@ -12,7 +12,7 @@ export function Tile({ p }: { p: StoredProblem }) {
   const mine = useLocal(() => loadMe(p.id), { experienced: false, answers: null, saved: false }, [p.id]);
   const e = evidenceFor(p, mine);
   // A text card already shows the words; no second title on top of it.
-  const text = p.media?.kind === 'text';
+  const text = p.media?.kind === 'text' || p.media?.kind === 'article' || p.media?.kind === 'doc';
   const proven = problemConfidence(e, p.origin ?? 'community') >= 50 && businessPotential(e) >= 30;
   return (
     <Link href={'/post/' + p.id} className={'g-tile' + (text ? ' text' : '')}>

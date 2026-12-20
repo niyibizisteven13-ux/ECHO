@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react';
 import { creditName, creditOrigin } from '@/accounts/types';
 import { postEvents, record } from '@/automation/outbox';
-import { cardInk, cardVar, savePhoto, type Media } from '@/lib/media';
+import { cardInk, cardVar, savePhoto, savePhotos, type Media } from '@/lib/media';
+import { ARTICLE_MIN } from '@/lib/article';
+import { RATIOS } from '@/lib/embed';
+import { readLink } from './LinkArticle';
 import { bakePhoto, loadImage } from '@/lib/photoEdit';
 import { CATEGORIES, loadMine, saveMine, type Category } from '@/lib/problems';
 import { CAT_EMOJI, guessCategory, makeReport } from '@/lib/report';
@@ -24,7 +27,10 @@ export function ShareStep({ d, set, onBack, onDone }: {
   const [err, setErr] = useState('');
   const [final, setFinal] = useState<string | null>(null);
   const [topics, setTopics] = useState(false);
-  const photo = d.mode === 'photo' && !!d.photo;
+  const many = d.mode === 'photo' && (d.photos?.length ?? 0) > 1;
+  const photo = d.mode === 'photo' && !!d.photo && !many;
+  const [shape, setShape] = useState(1);
+  const link = d.mode === 'link' ? readLink(d.url, d.ratio) : null;
 
   // The edited photo, redrawn once (crop and filter written into the pixels; no EXIF).
   useEffect(() => {
@@ -33,7 +39,14 @@ export function ShareStep({ d, set, onBack, onDone }: {
     return () => { on = false; };
   }, [photo, d.photo, d.edits]);
 
-  const guessed = guessCategory(d.text);
+  // A collection takes the first photo's shape (never cropped).
+  useEffect(() => {
+    let on = true;
+    if (many && d.photos[0]) loadImage(d.photos[0]).then((i) => { if (on && i.naturalHeight) setShape(i.naturalWidth / i.naturalHeight); }).catch(() => {});
+    return () => { on = false; };
+  }, [many, d.photos]);
+
+  const guessed = guessCategory(d.mode === 'article' ? `${d.text} ${d.body.slice(0, 600)}` : d.text);
   const cat: Category = d.topic || guessed;
   const label = CATEGORIES.find((c) => c.id === cat)?.label ?? 'Other';
   const known = d.topic !== '' || d.text.trim().length > 3;
@@ -48,6 +61,9 @@ export function ShareStep({ d, set, onBack, onDone }: {
     if (credit && url && !/^https:\/\/[^\s]+$/.test(url)) { setErr('Link must start with https://'); return; }
     if (d.pitch && hasPhone(`${d.uses} ${d.proof}`)) { setErr('Please remove phone numbers. Echo never stores them.'); return; }
     if (photo && !final) { setErr('One moment, the photo is still being made.'); return; }
+    if (d.mode === 'article' && d.body.trim().length < ARTICLE_MIN) { setErr('Write a little more in the article.'); return; }
+    if (d.mode === 'article' && (hasPhone(d.body) || /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(d.body))) { setErr('Remove phone numbers and emails from the article. Echo never shows them.'); return; }
+    if (d.mode === 'link' && !link?.embed && !link?.doc) { setErr('Use one public video or post link, or a document link.'); return; }
     const pitched = d.pitch ? {
       ask: needs.includes('money') ? Math.min(50000000, Math.max(0, Math.round(+d.ask.replace(/\D/g, '') || 0))) : 0,
       uses: needs.includes('money') ? d.uses.split('\n').map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 4) : [],
@@ -56,6 +72,13 @@ export function ShareStep({ d, set, onBack, onDone }: {
     } : undefined;
     let media: Media | undefined = d.mode === 'text' ? { kind: 'text', bg: d.bg } : undefined;
     if (photo && final) media = savePhoto(res.post.id, final) ? { kind: 'photo' } : undefined;
+    if (many) {
+      if (!savePhotos(res.post.id, d.photos)) { setErr('This phone is full. Pick fewer photos.'); return; }
+      media = { kind: 'photos', n: Math.min(d.photos.length, 10), ratio: shape };
+    }
+    if (link?.embed) media = { kind: 'embed', embed: RATIOS.some(([x]) => x === d.ratio) ? { ...link.embed, ratio: d.ratio } : { ...link.embed, ratio: undefined } };
+    if (link?.doc) media = { kind: 'doc', doc: link.doc };
+    if (d.mode === 'article') media = { kind: 'article', body: d.body.trim() };
     const base = { ...res.post, category: cat, media, pitch: pitched };
     const p = credit && account
       ? { ...base, anon: false, origin: creditOrigin(account), source: { name: creditName(account), url: url || undefined } }
@@ -75,10 +98,12 @@ export function ShareStep({ d, set, onBack, onDone }: {
       </header>
       <div className="c-row">
         <div className="c-thumb" aria-hidden="true" style={d.mode === 'text' ? { background: cardVar(d.bg), color: cardInk(d.bg) } : undefined}>
-          {photo ? (final ? <img src={final} alt="" /> : null) : <span>{d.text}</span>}
+          {photo ? (final ? <img src={final} alt="" /> : null) : many ? <img src={d.photos[0]} alt="" />
+            : d.mode === 'link' ? <Icon name={link?.doc ? 'evidence' : 'play'} size={32} />
+            : d.mode === 'article' ? <Icon name="book" size={32} /> : <span>{d.text}</span>}
         </div>
         <textarea className="c-text" value={d.text} maxLength={400} rows={5} autoFocus aria-label="Write a caption"
-          placeholder="Write a caption: what is the problem?" onChange={(e) => { set({ text: e.target.value }); setErr(''); }} />
+          placeholder={d.mode === 'article' ? 'Title' : 'Write a caption: what is the problem?'} onChange={(e) => { set({ text: e.target.value }); setErr(''); }} />
       </div>
       <ul className="c-list">
         <li><label className="c-opt"><span aria-hidden="true"><Icon name="pin" size={22} /></span><input value={d.area} maxLength={40} aria-label="Add location" placeholder="Add location" onChange={(e) => set({ area: e.target.value })} /></label></li>
@@ -118,7 +143,7 @@ export function ShareStep({ d, set, onBack, onDone }: {
         </>}
       </ul>
       {err && <p className="c-err" role="alert">{err}</p>}
-      <p className="c-note"><Icon name="shield" size={16} />{d.credit && canCredit ? 'Your organization is shown.' : 'Name hidden.'} No faces or phone numbers. Photo location removed.</p>
+      <p className="c-note"><Icon name="shield" size={16} />{d.credit && canCredit ? 'Your organization is shown.' : 'Name hidden.'} No faces or phone numbers. Photo location removed.{many ? ` ${d.photos.length} photos.` : ''}</p>
       <p className="c-note"><Icon name="bookmark" size={16} />Draft saved on this phone.</p>
       {d.pitch && <p className="c-note" role="note">{PITCH_WARNING}</p>}
       <button className="c-post" type="submit" disabled={d.text.trim().length < 8 || (d.pitch && needs.length === 0)}><Icon name="send" size={20} />{d.pitch ? 'Share pitch' : 'Share'}</button>

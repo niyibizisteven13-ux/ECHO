@@ -17,6 +17,8 @@ import { OasisMark } from '@/solve/OasisMark';
 import { Icon } from './Icon';
 import { Media } from './Media';
 import { EmbedSource } from './Embed';
+import { ArticleBody } from './Post';
+import { CommentsSheet, useCommentCount } from './Comments';
 import { PLATFORM_NAME } from '@/lib/embed';
 import { loadAnalyses, verdictLabel } from '@/pro/analysis';
 import { BackSheet, EvidenceSheet, ProofSheet } from './sheets';
@@ -35,10 +37,11 @@ function share(p: StoredProblem) {
 }
 
 /** One post, like Instagram: who and where on top, the square picture, actions, then the words. */
-export function Card({ p }: { p: StoredProblem }) {
+export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const { mine, ev, origin } = usePost(p);
   const router = useRouter();
-  const [sheet, setSheet] = useState<'back' | 'proof' | 'add' | 'story' | null>(null);
+  const [sheet, setSheet] = useState<'back' | 'proof' | 'add' | 'story' | 'comments' | null>(null);
+  const comments = useCommentCount(p.id);
   const [oasis, setOasis] = useState(false);
   const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
   const account = useAccount();
@@ -57,6 +60,9 @@ export function Card({ p }: { p: StoredProblem }) {
   const unconfirmed = origin === 'community' && effectiveOrigin(origin, ev) === 'community';
   const time = ago(p.at);
   const embed = p.media?.kind === 'embed' ? p.media.embed : null;
+  const kind = p.media?.kind;
+  // These keep their own shape (a collection, a document, an article), never squeezed into a square.
+  const free = kind === 'photos' || kind === 'doc' || kind === 'article';
   return (
     <article className="f-card" aria-label={p.title}>
       <header className="f-head">
@@ -68,7 +74,7 @@ export function Card({ p }: { p: StoredProblem }) {
         <button type="button" className="f-solve" onClick={() => router.push('/solve/' + p.id)}><Icon name="bolt" size={18} />Solve</button>
       </header>
 
-      <div className={'f-media' + (embed ? ' em' : '')} onClick={embed ? undefined : tap}>
+      <div className={'f-media' + (embed ? ' em' : '') + (free ? ' free ' + kind : '')} onClick={embed || kind === 'doc' ? undefined : tap}>
         <Media p={p} live />
         {burst > 0 && <span key={burst} className="f-burst" aria-hidden="true"><Glyph e="🙋" /></span>}
       </div>
@@ -78,6 +84,9 @@ export function Card({ p }: { p: StoredProblem }) {
           <span aria-hidden="true"><Glyph e="🙋" /></span><b>{short(ev.affected)}</b>
         </button>
         <Rating p={p} mine={mine} />
+        <button type="button" className="f-act" aria-label={`Comments, ${comments}`} onClick={() => setSheet('comments')}>
+          <span aria-hidden="true"><Icon name="chat" size={24} /></span>{comments > 0 && <b>{short(comments)}</b>}
+        </button>
         <button type="button" className="f-act" aria-label={`Proof, ${ev.wouldPay} would pay`} onClick={() => setSheet('proof')}>
           <span aria-hidden="true"><Glyph e="💵" /></span><b>{short(ev.wouldPay)}</b>
         </button>
@@ -103,8 +112,9 @@ export function Card({ p }: { p: StoredProblem }) {
           {analyses[0].text && <> · {analyses[0].text}</>}{analyses.length > 1 && <small> · {analyses.length - 1} more</small>}</span></p>
       )}
       <div className="f-text">
-        <h2 className="f-title">{p.title}</h2>
-        {(p.quote || p.body) && <p className="f-quote">{p.quote ? `“${p.quote}”` : p.body}</p>}
+        <h2 className={'f-title' + (kind === 'article' || kind === 'doc' ? ' e-sr' : '')}>{p.title}</h2>
+        {kind === 'article' && p.media?.kind === 'article' && <ArticleBody body={p.media.body} full={full} />}
+        {kind !== 'article' && (p.quote || p.body) && <p className="f-quote">{p.quote ? `“${p.quote}”` : p.body}</p>}
         {embed && <EmbedSource e={embed} />}
       </div>
 
@@ -124,6 +134,7 @@ export function Card({ p }: { p: StoredProblem }) {
       {sheet === 'proof' && <ProofSheet p={p} onAdd={() => setSheet('add')} onClose={() => setSheet(null)} />}
       {sheet === 'add' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'story' && <StorySheet p={p} onClose={() => setSheet(null)} />}
+      {sheet === 'comments' && <CommentsSheet p={p} onClose={() => setSheet(null)} />}
     </article>
   );
 }
