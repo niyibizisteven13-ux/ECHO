@@ -25,6 +25,9 @@ import { BackSheet, EvidenceSheet, ProofSheet } from './sheets';
 import { StorySheet } from './StorySheet';
 import { ago, usePost } from './usePost';
 import { Em, Glyph } from '@/ui/Glyph';
+import { actionsFor, type PostAction } from '@/lib/actions';
+import { loadReports, OFFICES } from '@/lib/officials';
+import { Sheet } from './Sheet';
 
 const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
 const emojiOf = (p: StoredProblem) => CAT_EMOJI[(p.category as Category) ?? 'other'] ?? '📌';
@@ -40,7 +43,7 @@ function share(p: StoredProblem) {
 export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const { mine, ev, origin } = usePost(p);
   const router = useRouter();
-  const [sheet, setSheet] = useState<'back' | 'proof' | 'add' | 'story' | 'comments' | null>(null);
+  const [sheet, setSheet] = useState<'back' | 'proof' | 'add' | 'story' | 'comments' | 'ways' | null>(null);
   const comments = useCommentCount(p.id);
   const [oasis, setOasis] = useState(false);
   const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
@@ -49,6 +52,19 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const adopted = useLocal(() => loadAdoptions(p.id), [], [p.id]);
   const analyses = useLocal(() => loadAnalyses(p.id), [], [p.id]);
   const mineOn = !!account && adopted.some((x) => x.by === (account.org || account.name));
+  const reports = useLocal(() => loadReports(p.id), [], [p.id]);
+  // The main button fits the post: Report a broken pipe, Invest in a pitch, Start a business, Act together.
+  const ways = actionsFor(p, account?.roles ?? []).filter((a) => a.id !== 'respond' || !!account);
+  const main = ways[0];
+  const run = (a: PostAction) => {
+    setSheet(null);
+    if (a.id === 'report') router.push('/report/' + p.id);
+    else if (a.id === 'invest') setSheet('back');
+    else if (a.id === 'respond') { if (account) toggleAdopt(p.id, account); }
+    else if (a.id === 'follow') saveMe(p.id, { ...loadMe(p.id), saved: !loadMe(p.id).saved });
+    else router.push('/solve/' + p.id);
+  };
+  const mainLabel = main.id === 'respond' && mineOn ? 'On it' : main.id === 'follow' && mine.saved ? 'Following' : main.label;
   const [burst, setBurst] = useState(0);
   const last = useRef(0);
   const metoo = () => saveMe(p.id, { ...loadMe(p.id), experienced: !loadMe(p.id).experienced });
@@ -71,7 +87,8 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
           <b>{p.source ? <span className="f-by">{p.source.name}{p.source.verified && <Verified size={14} />}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
           <small>{[p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
-        <button type="button" className="f-solve" onClick={() => router.push('/solve/' + p.id)}><Icon name="bolt" size={18} />Solve</button>
+        <button type="button" className="f-solve" aria-pressed={main.id === 'respond' ? mineOn : main.id === 'follow' ? mine.saved : undefined} onClick={() => run(main)}><Icon name={mainLabel === main.label ? main.icon : 'check'} size={18} />{mainLabel}</button>
+        {ways.length > 1 && <button type="button" className="f-more-btn" aria-label="More ways to act" onClick={() => setSheet('ways')}><Icon name="more" size={22} /></button>}
       </header>
 
       <div className={'f-media' + (embed ? ' em' : '') + (free ? ' free ' + kind : '')} onClick={embed || kind === 'doc' ? undefined : tap}>
@@ -107,6 +124,9 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
         <p className="f-on"><span aria-hidden="true"><Em>{"🤝 "}</Em></span>{adopted.map((a, i) => <span key={a.by}>{i > 0 && ', '}{a.by}{a.verified && <Verified size={14} />}</span>)} {adopted.length > 1 ? 'are' : 'is'} on it
           {adopted.some((a) => !a.verified) && <small> · not verified</small>}</p>
       )}
+      {reports.length > 0 && (
+        <p className="f-on f-an"><Icon name="building" size={16} /><span>Reported to {reports.map((r) => OFFICES[r.office]?.name).filter(Boolean).join(', ')}<small> · by you</small></span></p>
+      )}
       {analyses.length > 0 && (
         <p className="f-on f-an"><Icon name="evidence" size={16} /><span>{analyses[0].by}{analyses[0].verified && <Verified size={14} />}: <b>{verdictLabel(analyses[0].verdict)}</b>
           {analyses[0].text && <> · {analyses[0].text}</>}{analyses.length > 1 && <small> · {analyses.length - 1} more</small>}</span></p>
@@ -125,7 +145,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
           {p.pitch.uses.length > 0 && <ul>{p.pitch.uses.map((u) => <li key={u}>{u}</li>)}</ul>}
           <p className="nd">Needs: {p.pitch.needs.map((n) => OFFER_LABEL[n]).join(', ')}{p.pitch.proof ? ` · Proof: ${p.pitch.proof}` : ''}</p>
           <small>{PITCH_WARNING}</small>
-          <button type="button" className="e-btn pri wide" onClick={() => setSheet('back')}><Icon name="handshake" size={18} />Back this idea</button>
+          <button type="button" className="e-btn pri wide" onClick={() => setSheet('back')}><Icon name="handshake" size={18} />Invest or help</button>
         </section>
       )}
 
@@ -135,6 +155,17 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
       {sheet === 'add' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'story' && <StorySheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'comments' && <CommentsSheet p={p} onClose={() => setSheet(null)} />}
+      {sheet === 'ways' && (
+        <Sheet title="Ways to act" sub={p.title} onClose={() => setSheet(null)}>
+          <ul className="wy-list">
+            {ways.map((a, i) => (
+              <li key={a.id}><button type="button" className={'wy-opt' + (i === 0 ? ' first' : '')} onClick={() => run(a)}>
+                <span className="wy-ic"><Icon name={a.icon} size={20} /></span><span><b>{a.label}</b><small>{a.hint}</small></span>
+              </button></li>
+            ))}
+          </ul>
+        </Sheet>
+      )}
     </article>
   );
 }

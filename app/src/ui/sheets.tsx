@@ -141,7 +141,7 @@ export function BackSheet({ p, onClose }: { p: StoredProblem; onClose: () => voi
     </Sheet>
   );
   return (
-    <Sheet title="Back this idea" sub={p.title} onClose={onClose}>
+    <Sheet title="Invest or help" sub={p.title} onClose={onClose}>
       <div className="e-f" style={{ padding: 0 }}>
         <div className="e-fl">How can you help?<div className="e-seg">{(Object.keys(OFFER_LABEL) as OfferKind[]).map((k) => <button key={k} type="button" className={'e-btn sm' + (kind === k ? ' on' : '')} aria-pressed={kind === k} onClick={() => setKind(k)}>{OFFER_LABEL[k]}</button>)}</div></div>
         {kind === 'money' && <label className="e-fl">About how much? (RWF, optional)<input className="e-in" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, '').slice(0, 9))} /></label>}
