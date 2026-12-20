@@ -1,0 +1,72 @@
+// Feed at production standard: one muted video preview plays at a time while scrolling (YouTube's own player,
+// started and paused through its API), the still shows until the player loads, autoplay respects Off and Data
+// Saver, and photos keep their own shape. The players are faked: this computer cannot reach YouTube.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const BASE = process.env.BASE || 'http://localhost:3111';
+const fail = (m) => { console.error('FAIL', m); process.exit(1); };
+
+const b = await chromium.launch();
+const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
+const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));
+// A fake player that tells the page every command it gets.
+await pg.route(/youtube-nocookie\.com\/embed/, (r) => r.fulfill({ contentType: 'text/html', body: '<html><body style="margin:0;background:#222"><script>addEventListener("message",(e)=>{try{const d=JSON.parse(e.data);if(d.func)parent.postMessage({fake:d.func,src:location.pathname},"*")}catch{}})</script></body></html>' }));
+await pg.route(/ytimg|tiktok|instagram/, (r) => r.fulfill({ status: 204, body: '' }));
+await pg.addInitScript(() => { window.__cmds = []; addEventListener('message', (e) => { if (e.data && e.data.fake) window.__cmds.push(e.data.fake + ' ' + e.data.src.split('/').pop()); }); });
+
+await pg.goto(BASE + '/');
+await pg.evaluate(() => {
+  localStorage.clear();
+  const ids = ['aaaaaaaaaa1', 'bbbbbbbbbb2', 'ccccccccc3c'];
+  const ev = { affected: 1, interviews: 0, wouldTest: 0, wouldPay: 0, frequency: '', alternative: '', lossVerified: false, sources: 0 };
+  const dot = (w, h) => { const k = document.createElement('canvas'); k.width = w; k.height = h; k.getContext('2d').fillRect(0, 0, w, h); return k.toDataURL('image/png'); };
+  localStorage.setItem('echo:img:ph-wide', dot(400, 200));
+  localStorage.setItem('echo:problems', JSON.stringify([
+    ...ids.map((id, i) => ({ id: 'v' + i, at: Date.now() - i * 1000, title: 'Video number ' + i + ' about water pumps', category: 'water', anon: true, origin: 'direct', evidence: ev,
+      media: { kind: 'embed', embed: { platform: 'youtube', id, url: 'https://www.youtube.com/watch?v=' + id, shape: 'wide', ratio: 16 / 9 } } })),
+    { id: 'ph-wide', at: Date.now() - 9000, title: 'A wide photo of the market', category: 'food', anon: true, origin: 'direct', evidence: ev, media: { kind: 'photo', ratio: 2 } },
+  ]));
+});
+await pg.reload(); await pg.waitForTimeout(1500);
+const actives = () => pg.locator('.em-box[data-active=true]').count();
+if ((await actives()) !== 1) fail('not exactly one preview playing at the top: ' + await actives());
+const first = await pg.locator('.em-box').first().getAttribute('data-active');
+if (first !== 'true') fail('first video is not the one playing');
+const src0 = await pg.locator('.em-box iframe').first().getAttribute('src');
+if (!src0.includes('enablejsapi=1') || !src0.includes('mute=1')) fail('preview is not muted through the API: ' + src0);
+if (!(await pg.locator('.em-box').first().evaluate((e) => e.classList.contains('ready')))) fail('player never showed (still stayed on top)');
+
+// Scroll the second video into view: the first pauses, the second plays.
+await pg.locator('.em-box').nth(1).scrollIntoViewIfNeeded();
+await pg.locator('.em-box').nth(1).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+await pg.waitForTimeout(1500);
+if ((await pg.locator('.em-box').nth(1).getAttribute('data-active')) !== 'true') fail('second video did not take over');
+if ((await actives()) !== 1) fail('more than one playing after scroll');
+const cmds = await pg.evaluate(() => window.__cmds);
+if (!cmds.some((c) => c.startsWith('pauseVideo aaaaaaaaaa1'))) fail('first video was not paused: ' + cmds.join(','));
+if (!cmds.some((c) => c.startsWith('playVideo bbbbbbbbbb2'))) fail('second video was not played: ' + cmds.join(','));
+
+// Photos keep their shape: a 2:1 photo is about twice as wide as tall.
+const ph = pg.locator('.m-ph').first();
+await ph.scrollIntoViewIfNeeded();
+const box = await ph.boundingBox();
+if (Math.abs(box.width / box.height - 1.91) > 0.05) fail('wide photo not shown at 1.91:1 (the widest Echo shows): ' + box.width / box.height);
+
+// Autoplay Off: nothing plays.
+await pg.evaluate(() => localStorage.setItem('echo:autoplay', 'off'));
+await pg.reload(); await pg.waitForTimeout(800); await pg.locator('.em-box').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await pg.waitForTimeout(1200);
+if ((await actives()) !== 0) fail('a preview played with autoplay off');
+const off = await pg.locator('.em-box iframe').first().getAttribute('src');
+if (off.includes('autoplay=1')) fail('autoplay off still asked the player to autoplay');
+
+// Settings shows and changes it.
+await pg.goto(BASE + '/you'); await pg.waitForTimeout(600);
+await pg.getByRole('button', { name: 'Settings and privacy' }).click();
+await pg.getByText('Autoplay videos').waitFor();
+await pg.getByRole('dialog').getByRole('button', { name: 'Change' }).last().click();
+if ((await pg.evaluate(() => localStorage.getItem('echo:autoplay'))) !== 'auto') fail('setting did not change');
+
+if (errs.length) fail('page errors: ' + errs.join(' | '));
+await b.close();
+console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected');

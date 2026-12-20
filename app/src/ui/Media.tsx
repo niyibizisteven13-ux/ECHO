@@ -6,7 +6,8 @@ import type { Category, StoredProblem } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
 import { PostVisual } from './PostVisual';
 import { EmbedPlayer, EmbedThumb } from './Embed';
-import { ArticleCover, Carousel, DocCard } from './Post';
+import { ArticleCover, Carousel, DocCard, frameRatio } from './Post';
+import { useState } from 'react';
 import { Icon } from './Icon';
 import { Glyph } from '@/ui/Glyph';
 
@@ -24,8 +25,8 @@ export function Media({ p, big, live }: { p: StoredProblem; big?: boolean; live?
   }
   if (p.media?.kind === 'doc') return <DocCard doc={p.media.doc} title={p.title} still={!live} />;
   if (p.media?.kind === 'article') return <ArticleCover title={p.title} body={p.media.body} />;
-  if (p.media?.kind === 'embed') return live ? <EmbedPlayer e={p.media.embed} title={p.title} /> : <EmbedThumb e={p.media.embed} title={p.title} />;
-  if (photo) return <img className="m-img" src={photo} alt={`Photo: ${p.title}`} />;
+  if (p.media?.kind === 'embed') return live ? <EmbedPlayer e={p.media.embed} title={p.title} auto /> : <EmbedThumb e={p.media.embed} title={p.title} />;
+  if (photo) return live ? <Photo src={photo} alt={`Photo: ${p.title}`} ratio={p.media?.kind === 'photo' ? p.media.ratio : undefined} /> : <img className="m-img" src={photo} alt={`Photo: ${p.title}`} />;
   if (p.media?.kind === 'text') {
     return <div className={'m-card' + (big ? ' big' : '')} style={{ background: cardVar(p.media.bg), color: cardInk(p.media.bg) }}><span>{p.title}</span></div>;
   }
@@ -34,5 +35,19 @@ export function Media({ p, big, live }: { p: StoredProblem; big?: boolean; live?
       <span className="m-bg" aria-hidden="true"><PostVisual id={p.id} category={p.category} /></span>
       <span className="m-emoji" aria-hidden="true"><Glyph e={CAT_EMOJI[(p.category as Category) ?? 'other'] ?? '📌'} size={72} /></span>
     </div>
+  );
+}
+
+/**
+ * One photo in the feed at its own shape, like Instagram: tall up to 4:5, wide down to 1.91:1, square stays square.
+ * The shape is saved with the post, so the card does not jump; older posts measure it once the photo loads.
+ */
+function Photo({ src, alt, ratio }: { src: string; alt: string; ratio?: number }) {
+  const [seen, setSeen] = useState(0);
+  const r = frameRatio(ratio || seen || 1);
+  return (
+    <span className="m-ph" style={{ aspectRatio: r }}>
+      <img className="m-img" src={src} alt={alt} onLoad={(e) => { const i = e.currentTarget; if (!ratio && i.naturalHeight) setSeen(i.naturalWidth / i.naturalHeight); }} />
+    </span>
   );
 }
