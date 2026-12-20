@@ -1,5 +1,5 @@
 import type { Role } from '@/accounts/types';
-import { businessKind } from '@/brain/business';
+import { businessKind } from '@/brain/kind';
 import type { StoredProblem } from './problems';
 
 /**
