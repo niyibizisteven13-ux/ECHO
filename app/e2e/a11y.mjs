@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const axe = require('axe-core');
 
 const BASE = process.env.BASE || 'http://localhost:3111';
-const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/new?step=edit', '/new?step=share', '/join', '/login', '/help/ask/seed-print', '/contributors/desk', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto', '/help/a11y-priced', '/help/a11y-asked', '/help/a11y-done'];
+const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/new?step=edit', '/new?step=share', '/join', '/login', '/help/ask/seed-print', '/contributors/desk', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto', '/help/a11y-priced', '/help/a11y-asked', '/help/a11y-done', '/contributors/desk/post', '/contributors/desk/posts', '/post/l-a11y-yt', '/post/l-a11y-tt'];
 
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -26,6 +26,15 @@ await pg.evaluate(() => {
   // A post draft with a photo: /new asks to continue it, and the edit and share steps open.
   localStorage.setItem('echo:draft:post', JSON.stringify({ v: 1, at: 1, step: 'share', mode: 'photo', text: 'Bus to Huye is full every morning.',
     photo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR4nGP8z8DwnwEJMDGgAQwBAD0PAwH7m2/9AAAAAElFTkSuQmCC' }));
+  // Contributor posts with links from other apps: a YouTube video and a TikTok, plus a draft on the Post tab.
+  const by = { name: 'Kamali B', verified: true, contributor: true };
+  localStorage.setItem('echo:problems', JSON.stringify([
+    { id: 'l-a11y-yt', at: 1, title: 'How a clay pot keeps tomatoes fresh', body: 'Made at Huye market.', area: 'Huye', category: 'food', anon: false, origin: 'social',
+      source: { ...by, url: 'https://www.youtube.com/watch?v=abcDEF12345' }, media: { kind: 'embed', embed: { platform: 'youtube', id: 'abcDEF12345', url: 'https://www.youtube.com/watch?v=abcDEF12345', shape: 'wide' } } },
+    { id: 'l-a11y-tt', at: 1, title: 'Moto riders share fuel prices each morning', area: 'Kigali', category: 'transport', anon: false, origin: 'social',
+      source: { ...by, url: 'https://www.tiktok.com/video/7351234567890123456' }, media: { kind: 'embed', embed: { platform: 'tiktok', id: '7351234567890123456', url: 'https://www.tiktok.com/video/7351234567890123456', shape: 'tall' } } },
+  ]));
+  localStorage.setItem('echo:pro:draft', JSON.stringify({ link: 'https://youtu.be/abcDEF12345', title: 'Clay pot cooler for market sellers', text: '', area: 'Huye', topic: '' }));
   localStorage.setItem('echo:contributor:me', JSON.stringify({ id: 'me', name: 'Kamali B', headline: 'Code', location: 'Huye', roles: ['developer'], skills: [], languages: [], availability: 'now', about: '', verified: true, completed: 0, outcomes: 0 }));
 });
 for (const path of PAGES) {

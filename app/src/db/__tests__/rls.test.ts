@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 // Runs the real migration in an in-memory Postgres and checks the access rules.
 const MIG = join(__dirname, '../../../../supabase/migrations');
-const SQL = ['0001_init.sql', '0002_accounts.sql'].map((f) => readFileSync(join(MIG, f), 'utf8')).join('\n');
+const SQL = ['0001_init.sql', '0002_accounts.sql', '0005_social_links.sql'].map((f) => readFileSync(join(MIG, f), 'utf8')).join('\n');
 const A = '00000000-0000-0000-0000-00000000000a'; // contributor
 const B = '00000000-0000-0000-0000-00000000000b'; // plain member
 const ADMIN = '00000000-0000-0000-0000-0000000000ad';
@@ -150,3 +150,24 @@ describe('accounts', () => {
   });
 });
 
+
+describe('links from other apps (0005)', () => {
+  it('a contributor can post a YouTube link with its id', async () => {
+    await as(A);
+    await db.exec(`insert into posts (author, title, src_kind, src_url, src_id) values ('${A}', 'Clay pot cooler video', 'youtube', 'https://www.youtube.com/watch?v=abcDEF12345', 'abcDEF12345')`);
+    await db.exec(`insert into posts (author, title, src_kind, src_url, src_id) values ('${A}', 'A reel from Huye', 'instagram', 'https://www.instagram.com/reel/C1a2b3/', 'C1a2b3')`);
+  });
+
+  it('a plain member still cannot post a link', async () => {
+    await as(B);
+    await expect(db.exec(`insert into posts (author, title, src_kind, src_url, src_id) values ('${B}', 'Member link post', 'youtube', 'https://youtu.be/abcDEF12345', 'abcDEF12345')`)).rejects.toThrow();
+  });
+
+  it('the link must be on that platform, and the id must be plain', async () => {
+    await as(A);
+    await expect(db.exec(`insert into posts (author, title, src_kind, src_url, src_id) values ('${A}', 'Wrong host link', 'youtube', 'https://evil.com/watch?v=abc', 'abc')`)).rejects.toThrow();
+    await expect(db.exec(`insert into posts (author, title, src_kind, src_url, src_id) values ('${A}', 'Bad id in link', 'tiktok', 'https://www.tiktok.com/@a/video/1', '../x')`)).rejects.toThrow();
+    await expect(db.exec(`insert into posts (author, title, src_kind, src_url) values ('${A}', 'Embed with no id', 'x', 'https://x.com/a/status/1')`)).rejects.toThrow();
+    await expect(db.exec(`insert into posts (author, title, src_kind, src_url, src_id) values ('${A}', 'Unknown platform', 'myspace', 'https://myspace.com/a', 'a')`)).rejects.toThrow();
+  });
+});

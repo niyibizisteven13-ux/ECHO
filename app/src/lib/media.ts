@@ -3,7 +3,10 @@
  * A photo is redrawn on a canvas before it is saved: that shrinks it and drops the hidden data
  * cameras add (EXIF, including GPS location).
  */
-export type Media = { kind: 'photo' } | { kind: 'text'; bg: number };
+import type { Embed } from './embed';
+
+/** A photo, a text card, or a link from another app shown in that app's own player. */
+export type Media = { kind: 'photo' } | { kind: 'text'; bg: number } | { kind: 'embed'; embed: Embed };
 
 export const CARD_BG = [1, 2, 3, 4] as const;
 const ci = (bg: number) => ((Math.abs(bg) % 4) + 4) % 4;

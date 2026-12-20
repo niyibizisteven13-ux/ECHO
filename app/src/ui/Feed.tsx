@@ -12,6 +12,8 @@ import { useAccount, useActive, useProblems } from './hooks';
 import { Verified } from './Verified';
 import { Icon } from './Icon';
 import { Media } from './Media';
+import { EmbedSource } from './Embed';
+import { PLATFORM_NAME } from '@/lib/embed';
 import { BackSheet, EvidenceSheet, ProofSheet, SolveSheet } from './sheets';
 import { StorySheet } from './StorySheet';
 import { ago, usePost } from './usePost';
@@ -46,19 +48,20 @@ export function Card({ p }: { p: StoredProblem }) {
   };
   const unconfirmed = origin === 'community' && effectiveOrigin(origin, ev) === 'community';
   const time = ago(p.at);
+  const embed = p.media?.kind === 'embed' ? p.media.embed : null;
   return (
     <article className="f-card" aria-label={p.title}>
       <header className="f-head">
         <span className="f-av" aria-hidden="true"><Glyph e={emojiOf(p)} size={22} /></span>
         <span className="f-who">
-          <b>{p.source ? <span className="f-by">{p.source.name}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
-          <small>{[p.source ? p.area : '', time, p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
+          <b>{p.source ? <span className="f-by">{p.source.name}{p.source.verified && <Verified size={14} />}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
+          <small>{[p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
         <button type="button" className="f-solve" onClick={() => setSheet('solve')}><Icon name="bolt" size={18} />Solve</button>
       </header>
 
-      <div className="f-media" onClick={tap}>
-        <Media p={p} />
+      <div className={'f-media' + (embed ? ' em' : '')} onClick={embed ? undefined : tap}>
+        <Media p={p} live />
         {burst > 0 && <span key={burst} className="f-burst" aria-hidden="true"><Glyph e="🙋" /></span>}
       </div>
 
@@ -88,6 +91,7 @@ export function Card({ p }: { p: StoredProblem }) {
       <div className="f-text">
         <h2 className="f-title">{p.title}</h2>
         {(p.quote || p.body) && <p className="f-quote">{p.quote ? `“${p.quote}”` : p.body}</p>}
+        {embed && <EmbedSource e={embed} />}
       </div>
 
       {p.pitch && (
