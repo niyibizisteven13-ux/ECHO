@@ -5,6 +5,7 @@ import { follows } from '@/accounts/account';
 import { evidenceFor, loadMe } from '@/lib/problems';
 import { EchoMark } from '@/ui/EchoMark';
 import { Feed, Stories } from '@/ui/Feed';
+import { HomeSide } from '@/ui/HomeSide';
 import { useAccount, useProblems } from '@/ui/hooks';
 
 /** Home, like Instagram: my projects as stories, then a feed of problem posts. "Following" shows my topics and area; "Proven" puts the strongest evidence first; "Pitches" shows ideas that need backing. */
@@ -19,6 +20,7 @@ export default function Home() {
     return s(b) - s(a);
   });
   return (
+    <div className="hm-wrap">
     <div className="f-page">
       <header className="f-top">
         <h1 className="f-brand"><EchoMark size={28} />Echo</h1>
@@ -31,6 +33,8 @@ export default function Home() {
       </header>
       <Stories />
       <Feed posts={shown} />
+    </div>
+    <HomeSide />
     </div>
   );
 }

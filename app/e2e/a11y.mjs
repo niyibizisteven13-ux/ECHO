@@ -11,7 +11,7 @@ const BASE = process.env.BASE || 'http://localhost:3111';
 const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/new?step=edit', '/new?step=share', '/join', '/login', '/help/ask/seed-print', '/contributors/desk', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto', '/help/a11y-priced', '/help/a11y-asked', '/help/a11y-done', '/contributors/desk/post', '/contributors/desk/posts', '/post/l-a11y-yt', '/post/l-a11y-tt'];
 
 const b = await chromium.launch();
-const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
+const pg = await b.newPage({ viewport: { width: Number(process.env.A11Y_W || 390), height: Number(process.env.A11Y_H || 844) } });
 let total = 0;
 // Paid help screens need requests on the phone: one waiting for the solver to pay, one waiting for my price (I am the helper), one done.
 await pg.goto(BASE + '/');
