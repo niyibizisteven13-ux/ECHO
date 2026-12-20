@@ -33,4 +33,5 @@ jobs:
         run: (npx next start -p 3111 &) && npx -y wait-on http://localhost:3111 --timeout 60000
       - run: npm run a11y
       - run: npm run e2e
+      - run: npm run budget
       - run: npm run devices

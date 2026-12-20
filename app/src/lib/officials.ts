@@ -3,6 +3,9 @@ import { hasPhone } from './privacy';
 import type { StoredProblem } from './problems';
 import type { Evidence } from '@/evidence/types';
 import { districtSite, placeOf, type Place } from './places';
+import { followUpAt, loadReports, reportsKey, type SentReport } from './sent';
+
+export { followUpAt, loadReports, type SentReport };
 
 /**
  * Where to send a report about a public problem in Rwanda, and the letter to send.
@@ -74,7 +77,6 @@ export function nextOffices(all: Office[], current: OfficeId): Office[] {
 }
 
 /** Two weeks after a report, the day to follow up. */
-export const followUpAt = (at: number) => at + 14 * 864e5;
 
 const FREQ: Record<Evidence['frequency'], string> = { daily: 'every day', weekly: 'every week', monthly: 'every month', rare: 'from time to time', unknown: '' };
 
@@ -117,16 +119,8 @@ export function buildLetter(p: StoredProblem, office: Office, ev: Evidence, send
 /** Phone numbers and emails are blocked in a letter too: Echo never carries them. */
 export const letterProblem = (text: string) => (hasPhone(text) || /\S+@\S+\.\S+/.test(text) ? 'Please remove phone numbers and emails. Add them yourself when you send it.' : '');
 
-/** A record, on this phone, that the person sent a report: shown on the post as "Reported to ...". */
-export interface SentReport { office: OfficeId; name?: string; at: number }
-const KEY = (id: string) => `echo:reported:${id}`;
-
-export function loadReports(id: string): SentReport[] {
-  try { const v = JSON.parse(localStorage.getItem(KEY(id)) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
-}
-
 export function markReported(id: string, office: Office, at = Date.now()) {
   const rest = loadReports(id).filter((r) => r.office !== office.id);
-  try { localStorage.setItem(KEY(id), JSON.stringify([...rest, { office: office.id, name: office.name, at }].slice(-10))); } catch { /* ignore */ }
+  try { localStorage.setItem(reportsKey(id), JSON.stringify([...rest, { office: office.id, name: office.name, at }].slice(-10))); } catch { /* ignore */ }
   emit();
 }

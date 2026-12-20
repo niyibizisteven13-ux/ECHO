@@ -12,23 +12,20 @@ import { CAT_EMOJI } from '@/lib/report';
 import { useAccount, useActive, useProblems } from './hooks';
 import { Verified } from './Verified';
 import { Rating } from './Rating';
-import { OasisSheet } from './Oasis';
+import dynamic from 'next/dynamic';
 import { OasisMark } from '@/solve/OasisMark';
 import { Icon } from './Icon';
 import { Media } from './Media';
 import { EmbedSource } from './Embed';
 import { ArticleBody } from './Post';
 import { CommentsSheet, useCommentCount } from './Comments';
-import { ReportSheet } from './Report';
 import { recordLine, reportedIds } from '@/lib/safety';
 import { PLATFORM_NAME } from '@/lib/embed';
 import { loadAnalyses, verdictLabel } from '@/pro/analysis';
-import { EvidenceSheet, ProofSheet } from './sheets';
-import { StorySheet } from './StorySheet';
 import { ago, usePost } from './usePost';
 import { Em, Glyph } from '@/ui/Glyph';
 import { actionsFor, type PostAction } from '@/lib/actions';
-import { followUpAt, loadReports, OFFICES } from '@/lib/officials';
+import { followUpAt, loadReports } from '@/lib/sent';
 import { Sheet } from './Sheet';
 
 /** What Oasis is asked first on a post, by the post's main action. */
@@ -41,6 +38,14 @@ const ASK: Record<PostAction['id'], string> = {
   follow: 'What has this project done so far, and what comes next?',
   respond: 'What should my office do first about this?',
 };
+
+/** Downloaded on the first tap of a post's Oasis button. */
+// Sheets open only on a tap, so they download then and the feed starts lighter.
+const ProofSheet = dynamic(() => import('./sheets').then((m) => m.ProofSheet), { ssr: false });
+const EvidenceSheet = dynamic(() => import('./sheets').then((m) => m.EvidenceSheet), { ssr: false });
+const StorySheet = dynamic(() => import('./StorySheet').then((m) => m.StorySheet), { ssr: false });
+const ReportSheet = dynamic(() => import('./Report').then((m) => m.ReportSheet), { ssr: false });
+const OasisSheet = dynamic(() => import('./Oasis').then((m) => m.OasisSheet), { ssr: false });
 
 const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
 const emojiOf = (p: StoredProblem) => CAT_EMOJI[(p.category as Category) ?? 'other'] ?? '📌';
@@ -138,7 +143,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
           {adopted.some((a) => !a.verified) && <small> · not verified</small>}</p>
       )}
       {reports.length > 0 && (
-        <p className="f-on f-an"><Icon name="building" size={16} /><span>Reported to {reports.map((r) => r.name ?? OFFICES[r.office]?.name).filter(Boolean).join(', ')}<small> · by you · follow up {new Date(followUpAt(Math.max(...reports.map((r) => r.at)))).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small></span></p>
+        <p className="f-on f-an"><Icon name="building" size={16} /><span>Reported to {reports.map((r) => r.name).filter(Boolean).join(', ')}<small> · by you · follow up {new Date(followUpAt(Math.max(...reports.map((r) => r.at)))).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small></span></p>
       )}
       {analyses.length > 0 && (
         <p className="f-on f-an"><Icon name="evidence" size={16} /><span>{analyses[0].by}{analyses[0].verified && <Verified size={14} />}: <b>{verdictLabel(analyses[0].verdict)}</b>

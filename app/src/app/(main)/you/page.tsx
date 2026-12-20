@@ -15,6 +15,7 @@ import { useAccount, useActive, useProblems } from '@/ui/hooks';
 import { ProfileSheet } from '@/ui/ProfileSheet';
 import { Tile } from '@/ui/Tile';
 import { Glyph } from '@/ui/Glyph';
+import { Impact } from '@/ui/Impact';
 import { Verified } from '@/ui/Verified';
 import { loadHelp } from '@/help/store';
 import { loadContact, maskContact, saveContact } from '@/lib/contact';
@@ -116,6 +117,7 @@ export default function You() {
           </div>
         )}
       </section>
+      <Impact />
       <div className="y-tabs" role="group" aria-label="Show">
         <button type="button" aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}><Icon name="grid" size={20} />Posts</button>
         <button type="button" aria-pressed={tab === 'saved'} onClick={() => setTab('saved')}><Icon name="bookmark" size={20} />Saved</button>
