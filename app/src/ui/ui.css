@@ -924,6 +924,27 @@ textarea.pp-in{resize:vertical;min-height:112px}
 /* Seven actions (with Comments) fit the smallest phones. */
 @media(max-width:359px){.f-acts{gap:0;padding-inline:var(--space-1)}.f-act{padding:0;gap:var(--space-1)}}
 
+/* Full-screen states: not found, error, offline (StateScreen.tsx). Quiet, centred, one action. */
+.st{min-height:calc(100dvh - var(--nav-h) - var(--top-h));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:var(--space-8) var(--space-6);gap:var(--space-3);animation:e-fade var(--dur) var(--ease)}
+.st-mark{display:grid;place-items:center;width:72px;height:72px;border-radius:var(--radius-full);border:1.5px solid var(--color-text);margin-bottom:var(--space-2)}
+.st h1{font-size:var(--text-xl);font-weight:var(--weight-bold);line-height:var(--leading-tight);margin:0}
+.st p{max-width:30ch;text-wrap:balance;color:var(--color-text-muted);margin:0 0 var(--space-3);line-height:var(--leading)}
+.st-act{display:flex;flex-direction:column;gap:var(--space-2);width:min(100%,280px)}
+/* Loading: the outline of a post (loading.tsx). */
+.sk{padding:var(--space-4) 0}
+.sk-post{display:flex;flex-direction:column;gap:var(--space-3);margin-bottom:var(--space-8)}
+.sk-head{display:flex;align-items:center;gap:var(--space-3);padding:0 var(--space-4)}
+.sk-av{width:36px;height:36px;border-radius:var(--radius-full)}
+.sk-line{display:block;height:12px;width:60%;margin:0 var(--space-4)}
+.sk-head .sk-line{margin:0;width:40%}
+.sk-line.short{width:35%}
+.sk-media{aspect-ratio:1;border-radius:0}
+@media(min-width:700px){.sk-media{border-radius:var(--radius-lg)}}
+/* Offline pill (Offline.tsx): like Instagram's "No internet" note, just above the tabs; never blocks taps. */
+.e-offline{position:fixed;bottom:calc(var(--nav-h) + var(--space-3) + env(safe-area-inset-bottom));left:50%;z-index:var(--z-top);transform:translate(-50%,calc(100% + var(--nav-h) + var(--space-6)));margin:0;padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);background:var(--color-text);color:var(--color-bg);font-size:var(--text-sm);font-weight:var(--weight-bold);white-space:nowrap;transition:transform var(--dur) var(--ease);pointer-events:none}
+.e-offline.on{transform:translate(-50%,0)}
+.e-offline:empty{visibility:hidden}
+@media(min-width:900px){.e-offline{bottom:var(--space-6)}}
 /* ---------- Professional (/pro): earned Pro, typographic, hairlines, one action ---------- */
 .px{width:100%;max-width:640px;margin:0 auto;padding:0 var(--space-4) calc(var(--nav-h) + var(--space-8))}
 .px-top{position:sticky;top:0;z-index:var(--z-top);display:grid;grid-template-columns:var(--tap) 1fr var(--tap);align-items:center;min-height:var(--top-h);padding-top:env(safe-area-inset-top);background:var(--color-bg)}

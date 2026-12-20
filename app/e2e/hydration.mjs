@@ -35,6 +35,13 @@ for (const viewport of SIZES) {
   }
   await pg.close();
 }
+// An unknown address answers 404 with Echo's own screen, inside the app.
+{
+  const pg = await b.newPage();
+  const res = await pg.goto(BASE + '/no-such-page');
+  const ok = res.status() === 404 && await pg.getByRole('heading', { name: 'Page not found' }).isVisible() && await pg.getByRole('link', { name: 'Go home' }).isVisible();
+  if (!ok) { problems++; console.log('FAIL /no-such-page: expected 404 with "Page not found" and "Go home"'); }
+}
 await b.close();
 console.log(problems ? `Hydration problems: ${problems}` : 'Hydration: PASS');
 process.exit(problems ? 1 : 0);
