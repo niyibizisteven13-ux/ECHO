@@ -810,3 +810,14 @@ textarea.pp-in{resize:vertical;min-height:112px}
   .hm-wrap>.f-page{flex:0 1 1040px}
   .hm-wrap .f-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-8);align-items:start}
 }
+/* Oasis agent: ticks for what it did, buttons for changes (one tap each), sources */
+.oc-did{list-style:none;margin:var(--space-2) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);font-size:var(--text-xs);color:var(--color-text-muted)}
+.oc-did li{display:inline-flex;align-items:center;gap:var(--space-1)}
+.oc-acts{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+.oc-acts .e-btn:disabled{opacity:.6;cursor:default}
+.oc-acts .oc-solve{background:var(--color-solve);border-color:var(--color-solve);color:var(--color-on-solve)}
+.oc-turn .oc-src{margin:var(--space-2) 0 0;font-size:var(--text-xs);line-height:1.4;color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc-src a{color:var(--color-link)}
+.oa-sh .oc-acts .e-btn:not(.oc-solve){background:var(--oasis-paper);border-color:var(--oasis-line)}
+.oa-sh .oc-src a{color:var(--color-text);text-decoration:underline;text-underline-offset:2px}
+.oc-turn.oasis>div{min-width:0;flex:1}

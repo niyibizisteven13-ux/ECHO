@@ -23,3 +23,6 @@ export function oasis(model: JsonModel | null) {
 export { triage, PATH_LABEL, type Path, type Triage } from './triage';
 export { coachRules, buildCoach, STAGE, type Coach, type CoachContext } from './coach';
 export { buildKit, type JsonModel } from './oasis';
+export { runAgent, agentRules, type AgentModel } from './agent/agent';
+export { TOOLS } from './agent/tools';
+export { PLATFORM, SCREENS } from './agent/platform';
