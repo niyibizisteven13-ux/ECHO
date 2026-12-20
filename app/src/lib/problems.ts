@@ -28,7 +28,7 @@ export interface StoredProblem extends Problem {
   anon?: boolean;
   evidence?: Evidence;
   /** Credit for the original source, for social, journalism, research and organization posts. */
-  source?: { name: string; url?: string; verified?: boolean; contributor?: boolean };
+  source?: { name: string; url?: string; verified?: boolean; contributor?: boolean; /** Posted by an earned Pro account, under their name. */ pro?: boolean };
   /** A photo (kept on this phone) or a text card colour. None: Echo draws a picture. */
   media?: Media;
   /** Star ratings from other people (1-5): how much the problem matters. Becomes real data with accounts. */
