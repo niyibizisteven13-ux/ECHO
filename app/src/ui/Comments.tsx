@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useLocal } from '@/lib/bus';
 import { addComment, COMMENT_MAX, loadComments } from '@/lib/comments';
 import type { StoredProblem } from '@/lib/problems';
-import type { OutsideComment } from '@/lib/ytcomments';
+import { sameWords, type OutsideComment } from '@/lib/ytcomments';
 import { ago } from './usePost';
 import { useAccount } from './hooks';
 import { Sheet } from './Sheet';
@@ -37,6 +37,10 @@ export function CommentsSheet({ p, onClose }: { p: StoredProblem; onClose: () =>
     return () => { on = false; };
   }, [yt]);
 
+  // A YouTube comment that someone already posted here word for word shows once, as the Echo comment.
+  const mine = new Set(list.map((c) => sameWords(c.text)));
+  const fromYt = (outside ?? []).filter((c) => !mine.has(sameWords(c.text)));
+
   const send = (e: React.FormEvent) => {
     e.preventDefault();
     const r = addComment(p.id, text, { name: account ? (account.org || account.name) : 'Someone', verified: account?.verified });
@@ -52,7 +56,7 @@ export function CommentsSheet({ p, onClose }: { p: StoredProblem; onClose: () =>
         <button type="submit" className="cm-send" aria-label="Post comment" disabled={!text.trim()}><Icon name="send" size={20} /></button>
       </form>
       {err && <p id="cm-err" className="c-err" role="alert">{err}</p>}
-      {list.length === 0 && !outside?.length && <p className="cm-empty">No comments yet. Start the talk.</p>}
+      {list.length === 0 && !fromYt.length && <p className="cm-empty">No comments yet. Start the talk.</p>}
       {list.length > 0 && (
         <ul className="cm-list" aria-label="Comments on Echo">
           {list.map((c) => (
@@ -60,12 +64,12 @@ export function CommentsSheet({ p, onClose }: { p: StoredProblem; onClose: () =>
           ))}
         </ul>
       )}
-      {outside && outside.length > 0 && (
+      {fromYt.length > 0 && (
         <>
           <h3 className="cm-h">From YouTube</h3>
           <ul className="cm-list" aria-label="Comments on YouTube">
-            {outside.map((c, i) => (
-              <li key={i}><span className="cm-by">{c.by}<small>{c.likes > 0 ? `${c.likes} likes` : 'YouTube'}</small></span><p>{c.text}</p></li>
+            {fromYt.map((c, i) => (
+              <li key={i}><span className="cm-by">{c.by}<small>{[ago(Date.parse(c.at) || 0), c.likes > 0 ? `${c.likes} likes` : ''].filter(Boolean).join(' · ')}</small></span><p>{c.text}</p></li>
             ))}
           </ul>
         </>

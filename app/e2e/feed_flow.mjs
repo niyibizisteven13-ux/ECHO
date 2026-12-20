@@ -96,6 +96,26 @@ await cs.getByText('Same fare problem in Huye.').waitFor();
 if (pg.url() !== here || pg.context().pages().length !== 1) fail('commenting on a TikTok left Echo');
 await pg.keyboard.press('Escape');
 
+// YouTube comments show inside Echo, each once: one already posted on Echo word for word is not shown again.
+await pg.route(/\/api\/comments\?v=/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ comments: [
+  { by: 'kalisa', text: 'We had the same pump problem in Nyagatare.', likes: 3, at: '2026-12-01T00:00:00Z' },
+  { by: 'uwase', text: 'Ask the sector office, they fixed ours in a week.', likes: 0, at: '' },
+] }) }));
+await pg.evaluate(() => {
+  const ev = { affected: 1, interviews: 0, wouldTest: 0, wouldPay: 0, frequency: '', alternative: '', lossVerified: false, sources: 0 };
+  localStorage.setItem('echo:problems', JSON.stringify([{ id: 'yt1', at: Date.now(), title: 'Water pump video', category: 'water', anon: true, origin: 'direct', evidence: ev,
+    media: { kind: 'embed', embed: { platform: 'youtube', id: 'aaaaaaaaaa1', url: 'https://www.youtube.com/watch?v=aaaaaaaaaa1', shape: 'wide', ratio: 16 / 9 } } }]));
+  localStorage.setItem('echo:comments:yt1', JSON.stringify([{ id: 'c1', at: Date.now(), by: 'Aline', text: 'We had the same pump problem in Nyagatare!' }]));
+});
+await pg.reload(); await pg.waitForTimeout(1000);
+await pg.locator('article').first().getByRole('button', { name: /^Comments/ }).click();
+const ys = pg.getByRole('dialog', { name: 'Comments' });
+await ys.getByText('From YouTube').waitFor();
+if ((await ys.getByText(/same pump problem in Nyagatare/).count()) !== 1) fail('a YouTube comment already on Echo showed twice');
+if (!(await ys.getByLabel('Comments on YouTube').getByText('Ask the sector office').count())) fail('YouTube comment missing');
+if (await ys.locator('a[href^="http"]').count()) fail('comments sheet links out');
+await pg.keyboard.press('Escape');
+
 if (errs.length) fail('page errors: ' + errs.join(' | '));
 await b.close();
-console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected, TikTok posts and their comments stay inside Echo');
+console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected, TikTok posts and their comments stay inside Echo, YouTube comments shown once');
