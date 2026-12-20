@@ -42,7 +42,7 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 - Postgres for data. Same collections as the prototype: posts, metoo, fixed, pledge, squad, react, price, sales, ventures, msgs, reports, journey (jr), mentors, plus runs and outcomes.
 - One "brain" module (triage, research, plan builder, coach) used by three doors: web app, WhatsApp webhook, Claude Code plugin commands (/echo-plan, /echo-test, /echo-next).
 - Event table + rules engine for automation (see docs/AUTOMATION.md).
-- Languages: English first; Kinyarwanda and French next. Keep all copy in translation files from day one.
+- Languages: English first; Kinyarwanda and French next. Keep all copy in translation files from day one: `app/src/i18n` (`en.ts` is the source; `useT()` in client components, `t()` on the server). New screens use keys, not raw words. A language is turned on in `ENABLED` only when the whole app uses keys and a native speaker checked it.
 
 ## How to work
 - Start with a short plan, then build in small milestones, each runnable and tested. Commit often.
