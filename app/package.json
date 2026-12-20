@@ -10,7 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "a11y": "node e2e/a11y.mjs",
-    "e2e": "node e2e/hydration.mjs && node e2e/one_flow.mjs && node e2e/help_flow.mjs && node e2e/pro_flow.mjs && node e2e/posts_flow.mjs && node e2e/pro_earn.mjs && node e2e/safety_flow.mjs && node e2e/feed_flow.mjs && node e2e/oasis_agent.mjs",
+    "e2e": "node e2e/hydration.mjs && node e2e/offline.mjs && node e2e/one_flow.mjs && node e2e/help_flow.mjs && node e2e/pro_flow.mjs && node e2e/posts_flow.mjs && node e2e/oasis_agent.mjs && node e2e/pro_earn.mjs && node e2e/safety_flow.mjs && node e2e/feed_flow.mjs",
     "e2e:auth": "node e2e/auth_local.mjs"
   },
   "dependencies": {
