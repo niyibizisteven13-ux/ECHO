@@ -19,6 +19,8 @@ import { Media } from './Media';
 import { EmbedSource } from './Embed';
 import { ArticleBody } from './Post';
 import { CommentsSheet, useCommentCount } from './Comments';
+import { ReportSheet } from './Report';
+import { recordLine, reportedIds } from '@/lib/safety';
 import { PLATFORM_NAME } from '@/lib/embed';
 import { loadAnalyses, verdictLabel } from '@/pro/analysis';
 import { BackSheet, EvidenceSheet, ProofSheet } from './sheets';
@@ -40,7 +42,7 @@ function share(p: StoredProblem) {
 export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const { mine, ev, origin } = usePost(p);
   const router = useRouter();
-  const [sheet, setSheet] = useState<'back' | 'proof' | 'add' | 'story' | 'comments' | null>(null);
+  const [sheet, setSheet] = useState<'back' | 'proof' | 'add' | 'story' | 'comments' | 'report' | null>(null);
   const comments = useCommentCount(p.id);
   const [oasis, setOasis] = useState(false);
   const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
@@ -62,16 +64,17 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const embed = p.media?.kind === 'embed' ? p.media.embed : null;
   const kind = p.media?.kind;
   // These keep their own shape (a collection, a document, an article), never squeezed into a square.
-  const free = kind === 'photos' || kind === 'doc' || kind === 'article';
+  const free = kind === 'photo' || kind === 'photos' || kind === 'doc' || kind === 'article';
   return (
     <article className="f-card" aria-label={p.title}>
       <header className="f-head">
         <span className="f-av" aria-hidden="true"><Glyph e={emojiOf(p)} size={22} /></span>
         <span className="f-who">
           <b>{p.source ? <span className="f-by">{p.source.name}{p.source.verified && <Verified size={14} />}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
-          <small>{[p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
+          <small>{[p.source?.pro ? 'Pro' : '', p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
         <button type="button" className="f-solve" onClick={() => router.push('/solve/' + p.id)}><Icon name="bolt" size={18} />Solve</button>
+        <button type="button" className="f-more" aria-label="More: report" onClick={() => setSheet('report')}><Icon name="more" size={22} /></button>
       </header>
 
       <div className={'f-media' + (embed ? ' em' : '') + (free ? ' free ' + kind : '')} onClick={embed || kind === 'doc' ? undefined : tap}>
@@ -125,6 +128,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
           {p.pitch.uses.length > 0 && <ul>{p.pitch.uses.map((u) => <li key={u}>{u}</li>)}</ul>}
           <p className="nd">Needs: {p.pitch.needs.map((n) => OFFER_LABEL[n]).join(', ')}{p.pitch.proof ? ` · Proof: ${p.pitch.proof}` : ''}</p>
           <small>{PITCH_WARNING}</small>
+          {!p.sample && <small className="f-record"><Icon name="clock" size={14} />{recordLine(p.at)}</small>}
           <button type="button" className="e-btn pri wide" onClick={() => setSheet('back')}><Icon name="handshake" size={18} />Back this idea</button>
         </section>
       )}
@@ -134,6 +138,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
       {sheet === 'proof' && <ProofSheet p={p} onAdd={() => setSheet('add')} onClose={() => setSheet(null)} />}
       {sheet === 'add' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'story' && <StorySheet p={p} onClose={() => setSheet(null)} />}
+      {sheet === 'report' && <ReportSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'comments' && <CommentsSheet p={p} onClose={() => setSheet(null)} />}
     </article>
   );
@@ -163,7 +168,10 @@ export function Stories() {
 }
 
 /** The feed: cards one under the other. */
-export function Feed({ posts }: { posts: StoredProblem[] }) {
+export function Feed({ posts: all }: { posts: StoredProblem[] }) {
+  // Posts I reported are hidden from my feed at once.
+  const gone = useLocal(() => reportedIds(), new Set<string>());
+  const posts = all.filter((p) => !gone.has(p.id));
   if (!posts.length) return <div className="e-empty"><b>No problems yet</b><Link href="/new" className="e-btn sm">Post</Link></div>;
   return <div className="f-list">{posts.map((p) => <Card key={p.id} p={p} />)}</div>;
 }
