@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { clientIp, MAX_BODY, ruleFor, take } from '@/server/limit';
 
 /**
  * Two front doors on the same app:
@@ -10,6 +11,13 @@ import { NextResponse, type NextRequest } from 'next/server';
 export function proxy(req: NextRequest) {
   const host = (req.headers.get('host') ?? '').toLowerCase();
   const { pathname } = req.nextUrl;
+  // Abuse limits on the public API: a fair share per address, and no huge bodies.
+  const rule = ruleFor(pathname);
+  if (rule) {
+    if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) return NextResponse.json({ error: 'Too large' }, { status: 413 });
+    const wait = take(rule.prefix + '|' + clientIp(req.headers), rule.perMinute);
+    if (wait) return NextResponse.json({ error: 'Too many requests. Try again in a minute.' }, { status: 429, headers: { 'retry-after': String(wait) } });
+  }
   if (host.startsWith('contributors.')) {
     const to = pathname === '/' ? '/contributors/desk' : pathname === '/join' ? '/contributors' : null;
     if (!to) return NextResponse.next();
