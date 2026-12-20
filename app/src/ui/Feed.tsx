@@ -19,6 +19,8 @@ import { Media } from './Media';
 import { EmbedSource } from './Embed';
 import { ArticleBody } from './Post';
 import { CommentsSheet, useCommentCount } from './Comments';
+import { ReportSheet } from './Report';
+import { recordLine, reportedIds } from '@/lib/safety';
 import { PLATFORM_NAME } from '@/lib/embed';
 import { loadAnalyses, verdictLabel } from '@/pro/analysis';
 import { EvidenceSheet, ProofSheet } from './sheets';
@@ -54,7 +56,7 @@ function share(p: StoredProblem) {
 export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const { mine, ev, origin } = usePost(p);
   const router = useRouter();
-  const [sheet, setSheet] = useState<'proof' | 'add' | 'story' | 'comments' | 'ways' | null>(null);
+  const [sheet, setSheet] = useState<'proof' | 'add' | 'story' | 'comments' | 'ways' | 'report' | null>(null);
   const comments = useCommentCount(p.id);
   const [oasis, setOasis] = useState(false);
   const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
@@ -89,17 +91,17 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const embed = p.media?.kind === 'embed' ? p.media.embed : null;
   const kind = p.media?.kind;
   // These keep their own shape (a collection, a document, an article), never squeezed into a square.
-  const free = kind === 'photos' || kind === 'doc' || kind === 'article';
+  const free = kind === 'photo' || kind === 'photos' || kind === 'doc' || kind === 'article';
   return (
     <article className="f-card" aria-label={p.title}>
       <header className="f-head">
         <span className="f-av" aria-hidden="true"><Glyph e={emojiOf(p)} size={22} /></span>
         <span className="f-who">
           <b>{p.source ? <span className="f-by">{p.source.name}{p.source.verified && <Verified size={14} />}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
-          <small>{[p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
+          <small>{[p.source?.pro ? 'Pro' : '', p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
         <button type="button" className="f-solve" aria-pressed={main.id === 'respond' ? mineOn : main.id === 'follow' ? mine.saved : undefined} onClick={() => run(main)}><Icon name={mainLabel === main.label ? main.icon : 'check'} size={18} />{mainLabel}</button>
-        {ways.length > 1 && <button type="button" className="f-more-btn" aria-label="More ways to act" onClick={() => setSheet('ways')}><Icon name="more" size={22} /></button>}
+        <button type="button" className="f-more-btn" aria-label="More" onClick={() => setSheet('ways')}><Icon name="more" size={22} /></button>
       </header>
 
       <div className={'f-media' + (embed ? ' em' : '') + (free ? ' free ' + kind : '')} onClick={embed || kind === 'doc' ? undefined : tap}>
@@ -156,6 +158,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
           {p.pitch.uses.length > 0 && <ul>{p.pitch.uses.map((u) => <li key={u}>{u}</li>)}</ul>}
           <p className="nd">Needs: {p.pitch.needs.map((n) => OFFER_LABEL[n]).join(', ')}{p.pitch.proof ? ` · Proof: ${p.pitch.proof}` : ''}</p>
           <small>{PITCH_WARNING}</small>
+          {!p.sample && <small className="f-record"><Icon name="clock" size={14} />{recordLine(p.at)}</small>}
           <Link href={'/invest/' + p.id} className="e-btn pri wide"><Icon name="handshake" size={18} />See Oasis brief</Link>
         </section>
       )}
@@ -164,6 +167,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
       {sheet === 'proof' && <ProofSheet p={p} onAdd={() => setSheet('add')} onClose={() => setSheet(null)} />}
       {sheet === 'add' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'story' && <StorySheet p={p} onClose={() => setSheet(null)} />}
+      {sheet === 'report' && <ReportSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'comments' && <CommentsSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'ways' && (
         <Sheet title="Ways to act" sub={p.title} onClose={() => setSheet(null)}>
@@ -173,6 +177,9 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
                 <span className="wy-ic"><Icon name={a.icon} size={20} /></span><span><b>{a.label}</b><small>{a.hint}</small></span>
               </button></li>
             ))}
+            <li><button type="button" className="wy-opt" onClick={() => setSheet('report')}>
+              <span className="wy-ic"><Icon name="flag" size={20} /></span><span><b>Report post</b><small>Spam, abuse, false, or a copied idea.</small></span>
+            </button></li>
           </ul>
         </Sheet>
       )}
@@ -204,7 +211,10 @@ export function Stories() {
 }
 
 /** The feed: cards one under the other. */
-export function Feed({ posts }: { posts: StoredProblem[] }) {
+export function Feed({ posts: all }: { posts: StoredProblem[] }) {
+  // Posts I reported are hidden from my feed at once.
+  const gone = useLocal(() => reportedIds(), new Set<string>());
+  const posts = all.filter((p) => !gone.has(p.id));
   if (!posts.length) return <div className="e-empty"><b>No problems yet</b><Link href="/new" className="e-btn sm">Post</Link></div>;
   return <div className="f-list">{posts.map((p) => <Card key={p.id} p={p} />)}</div>;
 }

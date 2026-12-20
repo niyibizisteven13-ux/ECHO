@@ -7,6 +7,9 @@ import { cardInk, cardVar, savePhoto, savePhotos, type Media } from '@/lib/media
 import { ARTICLE_MIN } from '@/lib/article';
 import { RATIOS } from '@/lib/embed';
 import { readLink } from './LinkArticle';
+import { loadPro } from '@/pro/earn';
+import { useLocal } from '@/lib/bus';
+import { autoCheck } from '@/lib/safety';
 import { bakePhoto, loadImage } from '@/lib/photoEdit';
 import { CATEGORIES, loadMine, saveMine, type Category } from '@/lib/problems';
 import { CAT_EMOJI, guessCategory, makeReport } from '@/lib/report';
@@ -24,6 +27,8 @@ export function ShareStep({ d, set, onBack, onDone }: {
 }) {
   const account = useAccount();
   const canCredit = !!account?.org;
+  const isPro = !!useLocal(loadPro, null) && !!account;
+  const asPro = isPro && d.asPro !== false;
   const [err, setErr] = useState('');
   const [final, setFinal] = useState<string | null>(null);
   const [topics, setTopics] = useState(false);
@@ -38,6 +43,14 @@ export function ShareStep({ d, set, onBack, onDone }: {
     if (photo && d.photo) loadImage(d.photo).then((i) => { if (on) setFinal(bakePhoto(i, d.edits)); }).catch(() => { if (on) setFinal(d.photo); });
     return () => { on = false; };
   }, [photo, d.photo, d.edits]);
+
+  // The finished photo's shape, so the feed shows it at its own size without a jump.
+  const [photoRatio, setPhotoRatio] = useState(0);
+  useEffect(() => {
+    let on = true;
+    if (final) loadImage(final).then((i) => { if (on && i.naturalHeight) setPhotoRatio(Math.round((i.naturalWidth / i.naturalHeight) * 1000) / 1000); }).catch(() => {});
+    return () => { on = false; };
+  }, [final]);
 
   // A collection takes the first photo's shape (never cropped).
   useEffect(() => {
@@ -54,6 +67,8 @@ export function ShareStep({ d, set, onBack, onDone }: {
 
   const post = (ev: React.FormEvent) => {
     ev.preventDefault();
+    const auto = autoCheck(`${d.text} ${d.body ?? ''} ${d.uses} ${d.proof}`);
+    if (!auto.ok) { setErr(auto.message); return; }
     const res = makeReport({ text: d.text, area: d.area, saw: d.saw });
     if (!res.ok) { setErr(res.message); return; }
     const url = d.link.trim();
@@ -71,7 +86,7 @@ export function ShareStep({ d, set, onBack, onDone }: {
       proof: d.proof.trim().slice(0, 120) || undefined,
     } : undefined;
     let media: Media | undefined = d.mode === 'text' ? { kind: 'text', bg: d.bg } : undefined;
-    if (photo && final) media = savePhoto(res.post.id, final) ? { kind: 'photo' } : undefined;
+    if (photo && final) media = savePhoto(res.post.id, final) ? { kind: 'photo', ratio: photoRatio || undefined } : undefined;
     if (many) {
       if (!savePhotos(res.post.id, d.photos)) { setErr('This phone is full. Pick fewer photos.'); return; }
       media = { kind: 'photos', n: Math.min(d.photos.length, 10), ratio: shape };
@@ -81,7 +96,8 @@ export function ShareStep({ d, set, onBack, onDone }: {
     if (d.mode === 'article') media = { kind: 'article', body: d.body.trim() };
     const base = { ...res.post, category: cat, media, pitch: pitched };
     const p = credit && account
-      ? { ...base, anon: false, origin: creditOrigin(account), source: { name: creditName(account), url: url || undefined } }
+      ? { ...base, anon: false, origin: creditOrigin(account), source: { name: creditName(account), url: url || undefined, pro: asPro || undefined } }
+      : asPro && account ? { ...base, anon: false, source: { name: creditName(account), pro: true } }
       : base;
     saveMine([p, ...loadMine()]);
     record(postEvents(p.id, p, p.at), p.title, p.at);
@@ -123,6 +139,10 @@ export function ShareStep({ d, set, onBack, onDone }: {
           )}
         </li>
         <li><button type="button" className={'c-opt' + (d.saw ? ' on' : '')} aria-pressed={d.saw} onClick={() => set({ saw: !d.saw })}><span aria-hidden="true"><Icon name="eye" size={22} /></span>I saw it, not mine</button></li>
+        {isPro && account && !d.credit && (
+          <li><button type="button" className={'c-opt' + (asPro ? ' on' : '')} aria-pressed={asPro} onClick={() => set({ asPro: !asPro })}>
+            <span aria-hidden="true" className="c-pro">PRO</span>As {creditName(account)}</button></li>
+        )}
         {canCredit && account && (
           <li><button type="button" className={'c-opt' + (d.credit ? ' on' : '')} aria-pressed={d.credit} onClick={() => set({ credit: !d.credit })}>
             <span aria-hidden="true"><Icon name="building" size={22} /></span>As {creditName(account)}</button></li>
@@ -143,7 +163,7 @@ export function ShareStep({ d, set, onBack, onDone }: {
         </>}
       </ul>
       {err && <p className="c-err" role="alert">{err}</p>}
-      <p className="c-note"><Icon name="shield" size={16} />{d.credit && canCredit ? 'Your organization is shown.' : 'Name hidden.'} No faces or phone numbers. Photo location removed.{many ? ` ${d.photos.length} photos.` : ''}</p>
+      <p className="c-note"><Icon name="shield" size={16} />{d.credit && canCredit ? 'Your organization is shown.' : asPro ? 'Your name is shown, as a Pro.' : 'Name hidden.'} No faces or phone numbers. Photo location removed.{many ? ` ${d.photos.length} photos.` : ''}</p>
       <p className="c-note"><Icon name="bookmark" size={16} />Draft saved on this phone.</p>
       {d.pitch && <p className="c-note" role="note">{PITCH_WARNING}</p>}
       <button className="c-post" type="submit" disabled={d.text.trim().length < 8 || (d.pitch && needs.length === 0)}><Icon name="send" size={20} />{d.pitch ? 'Share pitch' : 'Share'}</button>

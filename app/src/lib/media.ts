@@ -8,7 +8,8 @@ import type { DocLink } from './doc';
 
 /** A photo, a text card, or a link from another app shown in that app's own player. */
 export type Media =
-  | { kind: 'photo' }
+  /** One photo. `ratio` is its width over height, so the feed keeps its shape (4:5 to 1.91:1) without a jump. */
+  | { kind: 'photo'; ratio?: number }
   /** A collection of photos (2 to 10), swiped like an Instagram carousel. `ratio` is the first photo's shape. */
   | { kind: 'photos'; n: number; ratio: number }
   | { kind: 'text'; bg: number }

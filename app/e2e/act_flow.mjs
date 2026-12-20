@@ -64,7 +64,7 @@ console.log('PASS: pitch -> Invest -> Oasis brief from the post (stage, facts, r
 await pg.goto(BASE + '/post/seed-print'); await pg.waitForTimeout(600);
 const print = pg.locator('.f-card').first();
 await print.getByRole('button', { name: 'Start' }).waitFor();
-await print.getByRole('button', { name: 'More ways to act' }).click();
+await print.getByRole('button', { name: 'More', exact: true }).click();
 const ways = pg.getByRole('dialog', { name: 'Ways to act' });
 await ways.getByRole('button', { name: /^Act/ }).click();
 await pg.waitForURL(/\/solve\/seed-print/);
