@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- the YouTube still comes from YouTube; next/image would proxy it */
 import { useEffect, useRef, useState } from 'react';
-import { aspectOf, isVideo, playerSrc, PLATFORM_NAME, type Embed } from '@/lib/embed';
+import { aspectOf, isVideo, playerSrc, PLATFORM_NAME, ratioNum, type Embed } from '@/lib/embed';
 import { Icon } from './Icon';
 
 /** YouTube's own still for a video, so the grid and the feed show the real picture before the player loads. */
@@ -35,7 +35,7 @@ export function EmbedPlayer({ e, title }: { e: Embed; title: string }) {
     return () => io.disconnect();
   }, [near]);
   return (
-    <div ref={box} className={'em-box ' + e.shape} style={{ aspectRatio: aspectOf(e) }} data-platform={e.platform}>
+    <div ref={box} className={'em-box ' + e.shape} style={{ aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform}>
       {near && src ? (
         <iframe
           src={src}

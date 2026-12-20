@@ -23,29 +23,37 @@ await pg.reload(); await pg.waitForTimeout(600);
 await pg.getByRole('heading', { name: 'Pro dashboard' }).waitFor();
 if ((await pg.getByRole('link', { name: 'Post' }).first().getAttribute('aria-current')) !== 'page') fail('Post tab not marked current');
 
-const share = pg.getByRole('button', { name: 'Share to Echo' });
+// Step 1 is only the link. A bad link is explained and nothing else shows.
 await pg.getByLabel('Link').fill('https://evil.com/watch?v=abc');
 if (!(await pg.getByText(/Use a public YouTube/).count())) fail('bad link not explained');
-if (!(await share.isDisabled())) fail('share enabled with a bad link');
+if (await pg.getByLabel('Caption').count()) fail('caption asked before a good link');
+// The title and the real shape come from the platform (faked here: this computer cannot reach YouTube).
+await pg.route(/\/api\/embed/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ title: 'How a clay pot keeps tomatoes fresh', author: 'Huye Market', ratio: 4 / 3 }) }));
 await pg.getByLabel('Link').fill('https://www.youtube.com/watch?v=abcDEF12345&t=3');
-await pg.getByText('YouTube video').waitFor();
-await pg.getByLabel('Title').fill('How a clay pot keeps tomatoes fresh');
-await pg.waitForTimeout(400);
+await pg.getByLabel('Caption').waitFor();
+await pg.waitForTimeout(500);
+if ((await pg.getByLabel('Caption').inputValue()) !== 'How a clay pot keeps tomatoes fresh') fail('title not filled in from YouTube');
+if (!(await pg.getByText('Title from YouTube').count())) fail('no note that the title came from YouTube');
+if (!(await pg.locator('.pp-got').innerText()).includes('4:3')) fail('real 4:3 shape not used');
+const box = await pg.locator('.pp-prev .em-box').boundingBox();
+if (Math.abs(box.width / box.height - 4 / 3) > 0.02) fail('preview box is not 4:3: ' + box.width / box.height);
 const prev = await pg.locator('.pp-prev iframe').getAttribute('src');
 if (prev !== 'https://www.youtube-nocookie.com/embed/abcDEF12345?rel=0&playsinline=1') fail('preview is not YouTube\'s player: ' + prev);
-if (!(await pg.locator('.pp-prev').getByText('by Oasis').count()) && !(await pg.getByText('by Oasis').count())) fail('Oasis topic missing');
-if ((await pg.locator('#pp-topic-v').innerText()) !== 'Food') fail('Oasis did not pick Food');
-await pg.getByLabel('Words').fill('Ask me on 0788 123 456');
+// Oasis picks the topic, the place is the contributor's own: no questions asked.
+if (!(await pg.locator('.pp-chips').innerText()).includes('Food')) fail('Oasis did not pick Food');
+if (!(await pg.locator('.pp-chips').innerText()).includes('Huye')) fail('place not taken from the profile');
+const share = pg.getByRole('button', { name: 'Share', exact: true });
+await pg.getByLabel('Caption').fill('Call 0788 123 456 for clay pots');
 await share.click();
 if (!(await pg.locator('#pp-err').innerText()).includes('phone numbers')) fail('phone number not refused');
-await pg.getByLabel('Words').fill('Made at Huye market. No power needed.');
+await pg.getByLabel('Caption').fill('How a clay pot keeps tomatoes fresh');
 // The draft survives leaving the page.
-await pg.reload(); await pg.waitForTimeout(600);
-if ((await pg.getByLabel('Title').inputValue()) !== 'How a clay pot keeps tomatoes fresh') fail('draft not kept');
+await pg.reload(); await pg.waitForTimeout(800);
+if ((await pg.getByLabel('Caption').inputValue()) !== 'How a clay pot keeps tomatoes fresh') fail('draft not kept');
 await share.click();
 await pg.getByRole('heading', { name: 'In the feed' }).waitFor();
 await pg.getByRole('button', { name: 'Share everywhere' }).waitFor();
-console.log('PASS: only contributors post; YouTube link -> YouTube player preview -> Oasis topic -> phone refused -> draft kept -> shared');
+console.log('PASS: only contributors post; link only -> instant preview in YouTube player, real 4:3 shape, title from YouTube -> Oasis topic, own place -> phone refused -> draft kept -> shared');
 
 await pg.getByRole('link', { name: 'See post' }).click();
 await pg.waitForURL(/\/post\/l/); await pg.waitForTimeout(800);
@@ -64,6 +72,35 @@ if (!(await pg.locator('.f-card iframe[src*="youtube-nocookie.com/embed/abcDEF12
 await pg.goto(BASE + '/contributors/desk/posts'); await pg.waitForTimeout(600);
 const row = pg.locator('.pr-row', { hasText: 'How a clay pot keeps tomatoes fresh' });
 if (!(await row.innerText()).includes('1 me too')) fail('Posts tab count wrong: ' + await row.innerText());
+// Feed keeps the 4:3 shape from YouTube.
+await pg.goto(BASE + '/'); await pg.waitForTimeout(800);
+const fb = await pg.locator('.f-card .em-box').first().boundingBox();
+if (Math.abs(fb.width / fb.height - 4 / 3) > 0.02) fail('feed box is not 4:3');
+
+// Analyse: a question someone posted gets a verdict and a line, shown on the post.
+await pg.goto(BASE + '/contributors/desk/analyse'); await pg.waitForTimeout(600);
+await pg.getByRole('button', { name: 'Analyse: Moto riders overpay because fuel prices change daily' }).click();
+await pg.getByRole('button', { name: 'Needs proof' }).click();
+await pg.getByLabel('Why? (optional)').fill('Only one rider asked. Ask five at the station.');
+await pg.getByRole('button', { name: 'Save' }).click();
+await pg.getByRole('button', { name: 'Edit: Moto riders overpay because fuel prices change daily' }).waitFor();
+await pg.goto(BASE + '/post/seed-moto'); await pg.waitForTimeout(600);
+const an = (await pg.locator('.f-card').first().locator('.f-an').innerText()).replace(/\s+/g, ' ');
+if (!an.includes('Kamali B : Needs proof · Only one rider asked') && !an.includes('Kamali B: Needs proof · Only one rider asked')) fail('analysis not shown on the post: ' + an);
+console.log('PASS: Analyse tab -> verdict + one line -> shown on the post');
+
+// Notifications: a help request waiting on me and a new question, with an unread count that clears.
+await pg.evaluate(() => {
+  localStorage.setItem('echo:help', JSON.stringify([{ id: 'n1', postId: 'seed-print', title: 'Printing costs too much', helperId: 'me', helperName: 'Kamali B', status: 'asked', practice: true, at: Date.now(), updated: Date.now(), ask: 'x', msgs: [] }]));
+});
+await pg.goto(BASE + '/contributors/desk'); await pg.waitForTimeout(600);
+const tab = pg.getByRole('link', { name: /Alerts/ });
+if (!/Alerts\s*\d/.test(await tab.innerText())) fail('no unread count on Alerts');
+await tab.click(); await pg.waitForTimeout(600);
+if (!(await pg.getByText('Set a price: Printing costs too much').count())) fail('help request not in notifications');
+await pg.goto(BASE + '/contributors/desk'); await pg.waitForTimeout(600);
+if (/\d/.test(await pg.getByRole('link', { name: /Alerts/ }).innerText())) fail('unread count did not clear');
+console.log('PASS: Notifications show the help request, unread count clears after opening');
 console.log('PASS: home feed shows it; Posts tab lists it with real counts');
 
 // Other platforms build their own players.
@@ -74,6 +111,7 @@ const players = {
 };
 await pg.goto(BASE + '/contributors/desk/post'); await pg.waitForTimeout(500);
 for (const [link, want] of Object.entries(players)) {
+  if (await pg.getByRole('button', { name: 'Change link' }).count()) await pg.getByRole('button', { name: 'Change link' }).click();
   await pg.getByLabel('Link').fill(link); await pg.waitForTimeout(300);
   const s = await pg.locator('.pp-prev iframe').getAttribute('src');
   if (!s?.startsWith(want)) fail(`${link} -> ${s}`);
@@ -83,7 +121,7 @@ console.log('PASS: TikTok, Instagram and X links preview in their own players');
 // Laptop: form and preview side by side, no sideways scroll.
 await pg.setViewportSize({ width: 1280, height: 800 }); await pg.waitForTimeout(400);
 const f = await pg.locator('.pp-form').boundingBox(), p = await pg.locator('.pp-prev').boundingBox();
-if (!(p.x > f.x + f.width - 1)) fail('preview not beside the form on laptop');
+if (!(f.x > p.x + p.width - 1)) fail('form not beside the preview on laptop');
 for (const w of [320, 360, 412, 600, 820, 1024, 1920]) {
   await pg.setViewportSize({ width: w, height: 800 }); await pg.waitForTimeout(200);
   const sx = await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
