@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const axe = require('axe-core');
 
 const BASE = process.env.BASE || 'http://localhost:3111';
-const PAGES = ['/', '/discover', '/solve', '/contributors', '/you', '/new', '/new?step=edit', '/new?step=share', '/join', '/login', '/connect', '/help/ask/seed-print', '/contributors/desk', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto', '/help/a11y-priced', '/help/a11y-asked', '/help/a11y-done', '/contributors/desk/post', '/contributors/desk/posts', '/contributors/desk/analyse', '/contributors/desk/notifications', '/post/l-a11y-yt', '/post/l-a11y-tt', '/post/a11y-photos', '/post/a11y-doc', '/post/a11y-art'];
+const PAGES = ['/', '/this-page-does-not-exist', '/discover', '/solve', '/contributors', '/you', '/new', '/new?step=edit', '/new?step=share', '/join', '/login', '/connect', '/help/ask/seed-print', '/contributors/desk', '/post/seed-print', '/solve/seed-print', '/solve/seed-tomato', '/team/seed-moto', '/help/a11y-priced', '/help/a11y-asked', '/help/a11y-done', '/contributors/desk/post', '/contributors/desk/posts', '/contributors/desk/analyse', '/contributors/desk/notifications', '/post/l-a11y-yt', '/post/l-a11y-tt', '/post/a11y-photos', '/post/a11y-doc', '/post/a11y-art'];
 
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: Number(process.env.A11Y_W || 390), height: Number(process.env.A11Y_H || 844) } });
