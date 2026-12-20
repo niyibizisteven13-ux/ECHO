@@ -4,6 +4,7 @@
  */
 import { emit } from './bus';
 import { hasPhone } from './privacy';
+import { autoCheck } from './safety';
 
 export interface Comment { id: string; by: string; text: string; at: number; verified?: boolean; /** Written on this phone. */ mine?: boolean }
 export const COMMENT_MAX = 300;
@@ -23,6 +24,8 @@ export function checkComment(raw: string): CommentCheck {
   if (!text) return { ok: false, message: 'Write something first.' };
   if (text.length > COMMENT_MAX) return { ok: false, message: `Keep it under ${COMMENT_MAX} letters.` };
   if (hasPhone(text) || EMAIL.test(text)) return { ok: false, message: 'Remove phone numbers and emails. Echo never shows them.' };
+  const a = autoCheck(text);
+  if (!a.ok) return a;
   return { ok: true, text };
 }
 

@@ -9,6 +9,7 @@ import { RATIOS } from '@/lib/embed';
 import { readLink } from './LinkArticle';
 import { loadPro } from '@/pro/earn';
 import { useLocal } from '@/lib/bus';
+import { autoCheck } from '@/lib/safety';
 import { bakePhoto, loadImage } from '@/lib/photoEdit';
 import { CATEGORIES, loadMine, saveMine, type Category } from '@/lib/problems';
 import { CAT_EMOJI, guessCategory, makeReport } from '@/lib/report';
@@ -58,6 +59,8 @@ export function ShareStep({ d, set, onBack, onDone }: {
 
   const post = (ev: React.FormEvent) => {
     ev.preventDefault();
+    const auto = autoCheck(`${d.text} ${d.body ?? ''} ${d.uses} ${d.proof}`);
+    if (!auto.ok) { setErr(auto.message); return; }
     const res = makeReport({ text: d.text, area: d.area, saw: d.saw });
     if (!res.ok) { setErr(res.message); return; }
     const url = d.link.trim();

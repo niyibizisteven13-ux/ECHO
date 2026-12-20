@@ -133,6 +133,7 @@ export default function You() {
             <li><span aria-hidden="true"><Glyph e="📱" /></span><small>Data</small><b>{session.userId ? 'Profile saved to your account' : 'On this phone only'}</b></li>
             {session.email && <li><span aria-hidden="true"><Icon name="mail" size={20} /></span><small>Signed in</small><b>{maskEmail(session.email)}</b></li>}
           </ul>
+          <Link href="/rules" className="rp-rules">Community rules</Link>
           {(account || session.userId) && <button className="e-btn wide" style={{ marginTop: 14 }} onClick={() => { void signOut(); setSettings(false); }}><Icon name="logout" size={18} />Sign out</button>}
           <button className="e-btn wide" style={{ marginTop: 14 }} onClick={clear}><Icon name="trash" size={18} />Delete my data</button>
         </Sheet>
