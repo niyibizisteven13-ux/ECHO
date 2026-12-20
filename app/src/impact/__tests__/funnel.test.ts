@@ -15,4 +15,8 @@ describe('impact funnel', () => {
     const f = funnel([], [null, st({ talks: ['no', 'yes'] }), st({ talks: ['maybe'], sales: [500] }), st({ done: true }), st({ talks: ['no'] })]);
     expect(f).toEqual({ posted: 0, confirmed: 0, started: 5, tested: 1, solved: 2 });
   });
+  it('does not break on older saved states missing fields', () => {
+    const old = { done: true, pi: 0, plan: [] } as unknown as SolveState;
+    expect(funnel([], [old])).toEqual({ posted: 0, confirmed: 0, started: 1, tested: 0, solved: 1 });
+  });
 });

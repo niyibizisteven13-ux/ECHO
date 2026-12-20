@@ -25,7 +25,7 @@ export function funnel(posts: { affected: number }[], solving: (SolveState | nul
     posted: posts.length,
     confirmed: posts.filter((p) => p.affected >= CONFIRMED_AT).length,
     started: solving.length,
-    tested: s.filter((x) => x.talks.some((t) => t === 'yes') || x.yes10 > 0).length,
-    solved: s.filter((x) => x.sales.length > 0 || x.done).length,
+    tested: s.filter((x) => (x.talks ?? []).some((t) => t === 'yes') || (x.yes10 ?? 0) > 0).length,
+    solved: s.filter((x) => (x.sales ?? []).length > 0 || !!x.done).length,
   };
 }
