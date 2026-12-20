@@ -23,6 +23,8 @@ const RULES: Record<EchoEvent['type'], Array<{ template: Template; delayH: numbe
   'help.delivered': [{ template: 'help_delivered', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
   'help.done': [{ template: 'help_payout', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
   'help.message': [{ template: 'help_relay', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
+  // Oasis answering a message the person just sent, on the channel they used. Never a nudge.
+  'oasis.reply': [{ template: 'oasis_reply', delayH: 0, nudge: false, channels: ['whatsapp', 'email'] }],
 };
 
 const str = (x: unknown) => (x === undefined || x === null ? '' : String(x));

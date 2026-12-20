@@ -6,6 +6,8 @@ import { routeWhatsApp } from '@/help/relay';
 import { getStore, sender } from '@/automation/runtime';
 import { handleEvent, processDue } from '@/automation/store';
 import { claudeModel } from '@/lib/claude';
+import { botAnswer } from '@/brain/agent/bot';
+import { claudeAgent } from '@/brain/agent/claude';
 
 /** Meta calls this once to verify the webhook. */
 export async function GET(req: Request) {
@@ -43,6 +45,10 @@ export async function POST(req: Request) {
       const title = m.text.body.slice(0, 160);
       const kit = await buildKit({ title }, claudeModel());
       await handleEvent(store, { type: 'problem.sent', postId: id, at: now, payload: { fix: kit.idea.title, say: kit.say } }, id, now);
+    } else {
+      // After that, Oasis answers like in the app: questions, "3 said yes", "sold 2", what to do next.
+      const text = await botAnswer(m.text.body.slice(0, 1000), claudeAgent(), claudeModel(), process.env.NEXT_PUBLIC_MAIN_URL);
+      await handleEvent(store, { type: 'oasis.reply', postId: id, at: now, payload: { text } }, id, now);
     }
   }
   await processDue(store, sender(), now);

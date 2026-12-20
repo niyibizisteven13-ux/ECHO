@@ -30,29 +30,37 @@ describe('one thing per screen', () => {
     s = answer(s, 'yes'); s = answer(s, 'yes');
     expect(kind(s)).toBe('test');
     s = answer(s, 'yes');
-    expect(kind(s)).toBe('build');
+    expect(kind(s)).toBe('sell');
   });
   it('3 no taps lead to a pause, and "Keep going" goes on', () => {
     let s = start();
     for (let i = 0; i < 3; i++) s = answer(s, 'no');
     expect(kind(s)).toBe('pivot');
     s = answer(s, 'keep');
-    expect(kind(s)).toBe('build');
+    expect(kind(s)).toBe('sell');
   });
   it('no replies adds one more group to post in', () => {
     expect(kind(quiet(start()))).toBe('share2');
   });
-  it('the build step hands the person a ready Claude prompt', () => {
+  it('Sell carries a ready Claude prompt for the order page, so Build is not a step of its own', () => {
     let s = start();
     for (let i = 0; i < 3; i++) s = answer(s, 'yes');
     const st = oneStep(s, p);
-    expect(st.action?.kind).toBe('claude');
-    expect(st.action?.text).toContain(p.title);
+    expect(st.action?.kind).toBe('whatsapp');
+    const page = st.oasis.find((d) => d.label === 'Order page');
+    expect(page?.href).toMatch(/^https:\/\/claude\.ai\/new\?q=/);
+    expect(decodeURIComponent(page!.href!)).toContain(p.title);
+  });
+  it('a community fix keeps one Do it step with the prompt', () => {
+    const w = { title: 'No clean water near our street in Gikondo' };
+    let s = autoPlan(initState(w), kitFallback(w, problemModel(w)));
+    for (let i = 0; i < 3; i++) s = answer(s, 'yes');
+    expect(kind(s)).toBe('build');
+    expect(oneStep(s, w).action?.kind).toBe('claude');
   });
   it('a sale is counted and the path finishes', () => {
     let s = start();
     for (let i = 0; i < 3; i++) s = answer(s, 'yes');
-    s = answer(s, 'ok');
     expect(kind(s)).toBe('sell');
     s = answer(s, 'sale');
     expect(s.sales).toHaveLength(1);
@@ -60,5 +68,17 @@ describe('one thing per screen', () => {
     s = answer(s, 'ok');
     expect(s.done).toBe(true);
     expect(oneStep(s, p).title).toBe('All done');
+  });
+});
+
+describe('telling Oasis what happened', () => {
+  it('"3 yes 1 no" in Test moves straight to Sell; "sold 2 at 500" moves to Grow', async () => {
+    const { applyResult } = await import('../one');
+    let s = start();
+    s = applyResult(s, { yes: 3, maybe: 0, no: 1, sold: 0, price: 0 });
+    expect(kind(s)).toBe('sell');
+    s = applyResult(s, { yes: 0, maybe: 0, no: 0, sold: 2, price: 500 });
+    expect(s.sales).toEqual([500, 500]);
+    expect(kind(s)).toBe('grow');
   });
 });

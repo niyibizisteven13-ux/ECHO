@@ -11,7 +11,7 @@ describe('solve engine', () => {
   });
 
   it('plan is short: Plan, Test, Build, Sell, Grow', () => {
-    expect(fresh().plan).toEqual(['auto', 'test', 'build', 'sell', 'grow']);
+    expect(fresh().plan).toEqual(['auto', 'test', 'sell', 'grow']);
   });
 
   it('accepting the plan fills in price, name and needs and moves to Test', () => {
@@ -27,7 +27,7 @@ describe('solve engine', () => {
     expect(testResult(s)).toBe('wait');
     s.talks = ['yes', 'yes', 'yes'];
     expect(testResult(s)).toBe('go');
-    expect(kind(decideTest(s))).toBe('build');
+    expect(kind(decideTest(s))).toBe('sell');
     s.talks = ['yes', 'no', 'no', 'maybe', 'no'];
     expect(testResult(s)).toBe('more');
     const m = decideTest(s);
@@ -53,7 +53,7 @@ describe('solve engine', () => {
     expect(phase(s)).toBe('res');
     s = back(s);
     expect(phase(s)).toBe('do');
-    expect(kind(choose(did(s), 'ok'))).toBe('build');
+    expect(kind(choose(did(s), 'ok'))).toBe('sell');
   });
 
   it('finishing the last mission marks the journey done', () => {

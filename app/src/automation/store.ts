@@ -11,6 +11,8 @@ export interface Store {
   enqueue(a: Action, contactId?: string): Promise<void>;
   due(now: number): Promise<QueuedAction[]>;
   markDone(id: number, r: SendResult): Promise<void>;
+  /** Move a queued message to a later time (quiet hours). */
+  reschedule(id: number, at: number): Promise<void>;
   log(postId?: string): Promise<QueuedAction[]>;
   /** Paid-help chats the bot relays: who is on each side (contact ids) and the messages. */
   thread(requestId: string): Promise<Thread | null>;
@@ -39,6 +41,7 @@ export class MemoryStore implements Store {
   async enqueue(a: Action, contactId?: string) { this.q.push({ ...a, id: ++this.n, contactId }); }
   async due(now: number) { return this.q.filter((x) => !x.done && x.sendAt <= now); }
   async markDone(id: number, r: SendResult) { const x = this.q.find((y) => y.id === id); if (x) { x.done = true; x.result = r; } }
+  async reschedule(id: number, at: number) { const x = this.q.find((y) => y.id === id); if (x) x.sendAt = at; }
   async log(postId?: string) { return this.q.filter((x) => !postId || x.postId === postId); }
   private threads = new Map<string, Thread>();
   async thread(id: string) { return this.threads.get(id) ?? null; }
@@ -73,7 +76,7 @@ export async function processDue(store: Store, sender: Sender, now = Date.now())
     const c = a.contactId ? await store.contact(a.contactId) : null;
     if (a.channel !== 'inapp' && a.template !== 'mentor_handoff') {
       if (!c || c.optedOut) { await store.markDone(a.id, { ok: false, dryRun: false, error: 'opted out' }); skipped++; continue; }
-      if (nextAllowed(now) !== now) { a.sendAt = nextAllowed(now); held++; continue; }
+      if (nextAllowed(now) !== now) { await store.reschedule(a.id, nextAllowed(now)); held++; continue; }
     }
     const to = c?.channels[a.channel]?.to ?? (a.template === 'mentor_handoff' ? String(a.vars.mentorEmail ?? '') : '');
     if (a.channel !== 'inapp' && !to) { await store.markDone(a.id, { ok: false, dryRun: false, error: 'no address' }); skipped++; continue; }

@@ -20,7 +20,7 @@ describe('problemModel', () => {
 describe('makePlan', () => {
   const m = problemModel(moto);
   it('is short: Plan, Test, Build, Sell, Grow', () => {
-    expect(makePlan({ talks: 0, metoo: 1 }, m, { canSet: true, hasKit: false })).toEqual(['auto', 'test', 'build', 'sell', 'grow']);
+    expect(makePlan({ talks: 0, metoo: 1 }, m, { canSet: true, hasKit: false })).toEqual(['auto', 'test', 'sell', 'grow']);
   });
   it('skips the plan for people who cannot edit, or once a kit exists', () => {
     expect(makePlan({ talks: 0, metoo: 1 }, m, { canSet: false, hasKit: false })).not.toContain('auto');

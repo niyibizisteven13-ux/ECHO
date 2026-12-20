@@ -13,7 +13,8 @@ export interface ChannelEnv {
 const T = 20_000;
 
 /** Send one action. If the channel has no credentials this is a dry run: nothing leaves the server. */
-export async function send(a: Action, to: string, env: ChannelEnv, fetcher: typeof fetch = fetch): Promise<SendResult> {
+/** unsub: a signed https link that ends email for this person in one click (required for email). */
+export async function send(a: Action, to: string, env: ChannelEnv, fetcher: typeof fetch = fetch, unsub?: string): Promise<SendResult> {
   const text = render(a.template, a.vars);
   try {
     if (a.channel === 'whatsapp') {
@@ -32,7 +33,11 @@ export async function send(a: Action, to: string, env: ChannelEnv, fetcher: type
       if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return { ok: true, dryRun: true };
       const r = await fetcher('https://api.resend.com/emails', {
         method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ from: env.EMAIL_FROM, to, subject: 'Echo: ' + text.split('\n')[0].slice(0, 60), text: `${text}\n\nTo stop these emails, reply STOP.` }),
+        body: JSON.stringify({
+          from: env.EMAIL_FROM, to, subject: 'Echo: ' + text.split('\n')[0].slice(0, 60),
+          text: `${text}\n\nTo stop these emails, reply STOP${unsub ? ` or unsubscribe: ${unsub}` : '.'}`,
+          ...(unsub ? { headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}),
+        }),
         signal: AbortSignal.timeout(T),
       });
       return r.ok ? { ok: true, dryRun: false } : { ok: false, dryRun: false, error: 'email ' + r.status };

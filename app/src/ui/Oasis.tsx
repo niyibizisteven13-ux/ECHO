@@ -117,9 +117,10 @@ function ReplyParts({ reply, onAct, done }: { reply: AgentReply; onAct: (a: Acti
  * Ask Oasis anything, or ask it to do something: one box and a send arrow, like Claude. No sample prompts.
  * Oasis reads Echo and offers changes as buttons; a change happens only when the person taps it.
  */
-export function Composer({ onClose }: { onClose?: () => void }) {
+export function Composer({ onClose, screen, auto }: { onClose?: () => void; screen?: string; auto?: string }) {
   const router = useRouter();
-  const path = usePathname() ?? '/';
+  const here = usePathname() ?? '/';
+  const path = screen ?? here;
   const [text, setText] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [done, setDone] = useState<Set<string>>(() => new Set());
@@ -134,16 +135,20 @@ export function Composer({ onClose }: { onClose?: () => void }) {
     setDone((d) => new Set(d).add(a.id));
     if (a.kind !== 'metoo' && a.kind !== 'save' && a.kind !== 'record') { onClose?.(); router.push(to); }
   };
-  const send = async () => {
+  const send = () => {
     const q = text.trim();
     if (!q || busy) return;
     if (hasPhone(q)) { setErr('Remove the phone number. Oasis never needs it.'); return; }
-    setErr(''); setText(''); setBusy(true);
+    setText('');
     requestAnimationFrame(grow);
+    void ask(q, turns);
+  };
+  const ask = async (q: string, before: Turn[]) => {
+    setErr(''); setBusy(true);
     const mine: Turn = { id: Date.now(), who: 'me', text: q };
     setTurns((x) => [...x, mine]);
     try {
-      const history = [...turns, mine].slice(-10).map((t) => ({ role: t.who === 'me' ? 'user' : 'assistant', text: t.text }));
+      const history = [...before, mine].slice(-10).map((t) => ({ role: t.who === 'me' ? 'user' : 'assistant', text: t.text }));
       const r = await fetch('/api/oasis/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ turns: history, snapshot: snapshot(path) }) });
       const j = await r.json();
       if (!r.ok) setErr(j.error ?? 'Oasis could not answer.');
@@ -151,6 +156,15 @@ export function Composer({ onClose }: { onClose?: () => void }) {
     } catch { setErr('Oasis is offline. Try again.'); }
     setBusy(false);
   };
+  // Opened from a post: Oasis reads it and answers at once, so the person does not have to type.
+  const started = useRef(false);
+  useEffect(() => {
+    if (!auto || started.current) return;
+    started.current = true;
+    void ask(auto, []);
+    // Only once, on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto]);
   return (
     <div className="oc">
       {turns.length > 0 && (
@@ -170,10 +184,10 @@ export function Composer({ onClose }: { onClose?: () => void }) {
       {busy && <OasisLoader size={32} />}
       <div ref={end} />
       {err && <p className="n-err" role="alert">{err}</p>}
-      <form className="oc-box" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+      <form className="oc-box" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <textarea ref={box} value={text} rows={1} maxLength={500} placeholder="Ask Oasis" aria-label="Ask Oasis"
           onChange={(e) => { setText(e.target.value); setErr(''); grow(); }}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} />
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
         <button type="submit" className="oc-send" aria-label="Send" disabled={!text.trim() || busy}><Icon name="arrowUp" size={20} /></button>
       </form>
     </div>
@@ -212,7 +226,7 @@ export function Outbox() {
 }
 
 /** The Oasis panel: optional help for this screen on top, then what Oasis will send. */
-export function OasisSheet({ onClose, children }: { onClose: () => void; children?: React.ReactNode }) {
+export function OasisSheet({ onClose, children, screen, auto }: { onClose: () => void; children?: React.ReactNode; screen?: string; auto?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; }, [onClose]);
@@ -231,8 +245,8 @@ export function OasisSheet({ onClose, children }: { onClose: () => void; childre
         <div className="e-grab" />
         <div className="oa-head"><h2><OasisMark size={24} />Oasis</h2><button type="button" className="e-ibtn" onClick={onClose} aria-label="Close"><Icon name="close" size={18} /></button></div>
         {children}
-        <Outbox />
-        <Composer onClose={onClose} />
+        {!screen && <Outbox />}
+        <Composer onClose={onClose} screen={screen} auto={auto} />
         <p className="oa-note">Oasis is AI and can be wrong.</p>
       </div>
     </div>

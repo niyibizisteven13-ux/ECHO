@@ -72,7 +72,7 @@ describe('Oasis agent without a key (rules)', () => {
     const r = await agentRules('make a plan for this', { ...SNAP, screen: '/post/seed-water' });
     expect(r.did).toContain('Built a plan');
     expect(r.actions[0]).toMatchObject({ kind: 'start_solve', route: '/solve/seed-water' });
-    expect(r.text).toMatch(/5 people/);
+    expect(r.text).toMatch(/Cheapest first fix/);
   });
   it('shows my projects', async () => {
     const r = await agentRules('what is my next step?', SNAP);
@@ -131,5 +131,24 @@ describe('Oasis automates the Solve path', () => {
   });
   it('records nothing without numbers', async () => {
     expect((await runTool('record_result', { post_id: 'seed-print', yes: 0, maybe: 0, no: 0, sold: 0, price: 0 }, SNAP, null)).error).toBe(true);
+  });
+});
+
+describe('reading what happened from plain words', () => {
+  it('counts yes, maybe, no, sales and price', async () => {
+    const { parseResult } = await import('../agent/parse');
+    expect(parseResult('3 said yes, two maybe and 1 no')).toEqual({ yes: 3, maybe: 2, no: 1, sold: 0, price: 0 });
+    expect(parseResult('Sold 4 at 500')).toMatchObject({ sold: 4, price: 500 });
+    expect(parseResult('2 orders today')).toMatchObject({ sold: 2 });
+    expect(parseResult('how do I sell?')).toBeNull();
+  });
+});
+
+describe('Oasis opened from a post', () => {
+  it('reads and plans the post, then offers Start Solve and Me too', async () => {
+    const r = await agentRules('What can I do about this?', { ...SNAP, screen: '/post/seed-water' });
+    expect(r.did).toEqual(expect.arrayContaining(['Built a plan']));
+    expect(r.actions.map((a) => a.kind)).toEqual(['start_solve', 'metoo']);
+    expect(r.text).toMatch(/3 people have this in Gikondo \(sample\)/);
   });
 });
