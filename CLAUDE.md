@@ -34,7 +34,7 @@ Internal stages: Need, Problem, Idea, Ask, Build, Test, Price, Sell, Earn, Impro
 - Tokens only: colours, type, space, radius, motion and layers come from `app/src/ui/tokens.css`. No raw hex or px values for these in components.
 - WCAG 2.1/2.2 AA: text contrast 4.5:1 (tested in `app/src/ui/__tests__/tokens.test.ts`), every tap target at least 44px, keyboard reachable, screen-reader names match visible text.
 - One thing per screen: Oasis does the work (plans, writes messages, prices, counts, decides); the person taps one button, then taps what happened. Big icon, title of 4 words or fewer (tested in `app/src/solve/__tests__/one.test.ts`), no "I did it" or "What happened?" screens. What Oasis did shows as small ticks; details open only on tap.
-- Before shipping UI: `npm run build && OASIS_MOCK=1 npx next start -p 3111`, then `npm run a11y` must print `Total problems: 0` and `npm run e2e` must PASS (it starts with `e2e/hydration.mjs`).
+- Before shipping UI: `npm run build && OASIS_MOCK=1 npx next start -p 3111`, then `npm run a11y` must print `Total problems: 0` and `npm run e2e` must PASS (it starts with `e2e/hydration.mjs`), and `npm run devices` must PASS (every screen at 9 sizes from 320px to 1920px and landscape: no sideways scroll, nothing past the edge, no words spilling out of buttons, no errors; `SHOTS=dir` saves full-page screenshots to look at).
 - No hydration errors: never read localStorage, `Date.now()` or `Math.random()` while rendering. Read phone data with `useLocal()` (`app/src/lib/bus.ts`); per-post data with `useMineAll()` (`app/src/ui/hooks.ts`).
 
 ## Target architecture (propose, then confirm with the owner before big choices)
