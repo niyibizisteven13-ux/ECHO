@@ -936,3 +936,8 @@ textarea.pp-in{resize:vertical;min-height:112px}
 .sk-line.short{width:35%}
 .sk-media{aspect-ratio:1;border-radius:0}
 @media(min-width:700px){.sk-media{border-radius:var(--radius-lg)}}
+/* Offline pill (Offline.tsx): like Instagram's "No internet" note, just above the tabs; never blocks taps. */
+.e-offline{position:fixed;bottom:calc(var(--nav-h) + var(--space-3) + env(safe-area-inset-bottom));left:50%;z-index:var(--z-top);transform:translate(-50%,calc(100% + var(--nav-h) + var(--space-6)));margin:0;padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);background:var(--color-text);color:var(--color-bg);font-size:var(--text-sm);font-weight:var(--weight-bold);white-space:nowrap;transition:transform var(--dur) var(--ease);pointer-events:none}
+.e-offline.on{transform:translate(-50%,0)}
+.e-offline:empty{visibility:hidden}
+@media(min-width:900px){.e-offline{bottom:var(--space-6)}}

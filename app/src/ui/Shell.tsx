@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { EchoMark } from './EchoMark';
 import { Icon, type IconName } from './Icon';
 import { OasisFab, OasisSheet } from './Oasis';
+import { OfflineNote } from './Offline';
 
 type Tab = { href: string; label: string; icon: IconName; plus?: boolean };
 const TABS: Tab[] = [
@@ -48,9 +49,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const r = useRouter();
   const [oasis, setOasis] = useState(false);
   const hideFab = useScrollingDown();
-  if (/^\/solve\/[^/]+/.test(path) || path === '/new') return <>{children}</>;
+  if (/^\/solve\/[^/]+/.test(path) || path === '/new') return <><OfflineNote />{children}</>;
   if (isFocused(path)) return (
     <div className="e-focus">
+      <OfflineNote />
       <header className="e-ftop">
         <button type="button" className="pe-ib e-fclose" aria-label="Close" onClick={() => (window.history.length > 1 ? r.back() : r.push('/'))}><Icon name="close" size={24} /></button>
       </header>
@@ -59,6 +61,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
   return (
     <div className="e-app">
+      <OfflineNote />
       <aside className="e-rail" aria-label="Main">
         <Link href="/" className="e-brand"><EchoMark size={30} /><span className="e-rlt">Echo</span></Link>
         {TABS.map((t) => (
