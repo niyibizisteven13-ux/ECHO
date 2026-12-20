@@ -5,7 +5,7 @@
 import { emit } from './bus';
 import { hasPhone } from './privacy';
 
-export interface Comment { id: string; by: string; text: string; at: number; verified?: boolean }
+export interface Comment { id: string; by: string; text: string; at: number; verified?: boolean; /** Written on this phone. */ mine?: boolean }
 export const COMMENT_MAX = 300;
 const KEY = (post: string) => `echo:comments:${post}`;
 const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
@@ -29,7 +29,7 @@ export function checkComment(raw: string): CommentCheck {
 export function addComment(post: string, raw: string, by: { name: string; verified?: boolean }, now = Date.now()): CommentCheck {
   const c = checkComment(raw);
   if (!c.ok) return c;
-  const list = [{ id: 'c' + now.toString(36), by: by.name.slice(0, 40) || 'Someone', text: c.text, at: now, verified: by.verified }, ...loadComments(post)].slice(0, 500);
+  const list = [{ id: 'c' + now.toString(36), by: by.name.slice(0, 40) || 'Someone', text: c.text, at: now, verified: by.verified, mine: true }, ...loadComments(post)].slice(0, 500);
   try { localStorage.setItem(KEY(post), JSON.stringify(list)); } catch { return { ok: false, message: 'This phone is full.' }; }
   emit();
   return c;

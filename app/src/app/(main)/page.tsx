@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { follows } from '@/accounts/account';
 import { strength } from '@/lib/problems';
 import { EchoMark } from '@/ui/EchoMark';
@@ -8,14 +9,20 @@ import { HomeSide } from '@/ui/HomeSide';
 import { useAccount, useMineAll, useProblems } from '@/ui/hooks';
 
 /** Home, like Instagram: my projects as stories, then a feed of problem posts. "Following" shows my topics and area; "Proven" puts the strongest evidence first; "Pitches" shows ideas that need backing. */
+/** Posts by Pros: earned Pro accounts and invited contributors, under their own name. */
+const isPro = (p: { source?: { pro?: boolean; contributor?: boolean } }) => !!(p.source?.pro || p.source?.contributor);
+
 export default function Home() {
   const posts = useProblems();
   const account = useAccount();
   const mine = useMineAll(posts);
-  const [tab, setTab] = useState<'new' | 'following' | 'proven' | 'pitch'>('new');
+  const [tab, setTab] = useState<'new' | 'following' | 'proven' | 'pitch' | 'pros'>('new');
+  // /?feed=pros opens the Pros section (linked from the Professional dashboard).
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- read the address once after load
+  useEffect(() => { if (new URLSearchParams(location.search).get('feed') === 'pros') setTab('pros'); }, []);
   const canFollow = !!account && (account.topics.length > 0 || !!account.area);
   const hasPitch = posts.some((p) => p.pitch);
-  const shown = tab === 'new' ? posts : tab === 'pitch' ? posts.filter((p) => p.pitch) : tab === 'following' ? posts.filter((p) => follows(account, p)) : [...posts].sort((a, b) => strength(b, mine(b.id)) - strength(a, mine(a.id)));
+  const shown = tab === 'pros' ? posts.filter(isPro) : tab === 'new' ? posts : tab === 'pitch' ? posts.filter((p) => p.pitch) : tab === 'following' ? posts.filter((p) => follows(account, p)) : [...posts].sort((a, b) => strength(b, mine(b.id)) - strength(a, mine(a.id)));
   return (
     <div className="hm-wrap">
     <div className="f-page">
@@ -25,10 +32,12 @@ export default function Home() {
           <button type="button" aria-pressed={tab === 'new'} onClick={() => setTab('new')}>For you</button>
           {canFollow && <button type="button" aria-pressed={tab === 'following'} onClick={() => setTab('following')}>Following</button>}
           <button type="button" aria-pressed={tab === 'proven'} onClick={() => setTab('proven')}>Proven</button>
+          <button type="button" aria-pressed={tab === 'pros'} onClick={() => setTab('pros')}>Pros</button>
           {hasPitch && <button type="button" aria-pressed={tab === 'pitch'} onClick={() => setTab('pitch')}>Pitches</button>}
         </div>
       </header>
       <Stories />
+      {tab === 'pros' && <p className="f-pros"><b>Pros</b> earned it: posts, proof, answers and problems solved, checked by Echo. <Link href="/pro">How to become Pro</Link></p>}
       <Feed posts={shown} />
     </div>
     <HomeSide />

@@ -69,7 +69,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
         <span className="f-av" aria-hidden="true"><Glyph e={emojiOf(p)} size={22} /></span>
         <span className="f-who">
           <b>{p.source ? <span className="f-by">{p.source.name}{p.source.verified && <Verified size={14} />}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
-          <small>{[p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
+          <small>{[p.source?.pro ? 'Pro' : '', p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
         <button type="button" className="f-solve" onClick={() => router.push('/solve/' + p.id)}><Icon name="bolt" size={18} />Solve</button>
       </header>
