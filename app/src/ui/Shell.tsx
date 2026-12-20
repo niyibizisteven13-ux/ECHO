@@ -6,17 +6,20 @@ import { EchoMark } from './EchoMark';
 import { Icon, type IconName } from './Icon';
 import dynamic from 'next/dynamic';
 import { OasisFab } from './OasisFab';
+import { OfflineNote } from './Offline';
+import { useT } from '@/i18n';
+import type { Key } from '@/i18n/en';
 
 /** Oasis's panel downloads only when someone opens it, so every screen starts lighter. */
 const OasisSheet = dynamic(() => import('./Oasis').then((m) => m.OasisSheet), { ssr: false });
 
-type Tab = { href: string; label: string; icon: IconName; plus?: boolean };
+type Tab = { href: string; label: Key; icon: IconName; plus?: boolean };
 const TABS: Tab[] = [
-  { href: '/', label: 'Home', icon: 'home' },
-  { href: '/discover', label: 'Discover', icon: 'compass' },
-  { href: '/new', label: 'Post', icon: 'plus', plus: true },
-  { href: '/solve', label: 'Solve', icon: 'bolt' },
-  { href: '/you', label: 'You', icon: 'user' },
+  { href: '/', label: 'tab.home', icon: 'home' },
+  { href: '/discover', label: 'tab.discover', icon: 'compass' },
+  { href: '/new', label: 'tab.post', icon: 'plus', plus: true },
+  { href: '/solve', label: 'tab.solve', icon: 'bolt' },
+  { href: '/you', label: 'tab.you', icon: 'user' },
 ];
 
 const isOn = (path: string, href: string) =>
@@ -52,30 +55,33 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const r = useRouter();
   const [oasis, setOasis] = useState(false);
   const hideFab = useScrollingDown();
-  if (/^\/solve\/[^/]+/.test(path) || path === '/new') return <>{children}</>;
+  const t = useT();
+  if (/^\/solve\/[^/]+/.test(path) || path === '/new') return <><OfflineNote />{children}</>;
   if (isFocused(path)) return (
     <div className="e-focus">
+      <OfflineNote />
       <header className="e-ftop">
-        <button type="button" className="pe-ib e-fclose" aria-label="Close" onClick={() => (window.history.length > 1 ? r.back() : r.push('/'))}><Icon name="close" size={24} /></button>
+        <button type="button" className="pe-ib e-fclose" aria-label={t('action.close')} onClick={() => (window.history.length > 1 ? r.back() : r.push('/'))}><Icon name="close" size={24} /></button>
       </header>
       <main>{children}</main>
     </div>
   );
   return (
     <div className="e-app">
-      <aside className="e-rail" aria-label="Main">
+      <OfflineNote />
+      <aside className="e-rail" aria-label={t('nav.main')}>
         <Link href="/" className="e-brand"><EchoMark size={30} /><span className="e-rlt">Echo</span></Link>
-        {TABS.map((t) => (
-          <Link key={t.href} href={t.href} className={'e-rl' + (t.plus ? ' plus' : '')} title={t.label} aria-current={isOn(path, t.href) ? 'page' : undefined}><Icon name={t.icon} size={24} /><span className="e-rlt">{t.label}</span></Link>
+        {TABS.map((tab) => (
+          <Link key={tab.href} href={tab.href} className={'e-rl' + (tab.plus ? ' plus' : '')} title={t(tab.label)} aria-current={isOn(path, tab.href) ? 'page' : undefined}><Icon name={tab.icon} size={24} /><span className="e-rlt">{t(tab.label)}</span></Link>
         ))}
       </aside>
       <main className="e-main">{children}</main>
       <OasisFab away={hideFab} onOpen={() => setOasis(true)} />
       {oasis && <OasisSheet onClose={() => setOasis(false)} />}
-      <nav className="e-nav" aria-label="Main">
-        {TABS.map((t) => t.plus
-          ? <Link key={t.href} href={t.href} className="e-plus" aria-label="Post a problem" aria-current={isOn(path, t.href) ? 'page' : undefined}><span><Icon name="plus" size={26} /></span></Link>
-          : <Link key={t.href} href={t.href} aria-current={isOn(path, t.href) ? 'page' : undefined}><span className="e-ni"><Icon name={t.icon} size={24} /></span>{t.label}</Link>)}
+      <nav className="e-nav" aria-label={t('nav.main')}>
+        {TABS.map((tab) => tab.plus
+          ? <Link key={tab.href} href={tab.href} className="e-plus" aria-label={t('tab.post_label')} aria-current={isOn(path, tab.href) ? 'page' : undefined}><span><Icon name="plus" size={26} /></span></Link>
+          : <Link key={tab.href} href={tab.href} aria-current={isOn(path, tab.href) ? 'page' : undefined}><span className="e-ni"><Icon name={tab.icon} size={24} /></span>{t(tab.label)}</Link>)}
       </nav>
     </div>
   );
