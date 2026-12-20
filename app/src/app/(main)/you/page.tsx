@@ -19,6 +19,8 @@ import { Verified } from '@/ui/Verified';
 import { loadHelp } from '@/help/store';
 import { loadContact, maskContact, saveContact } from '@/lib/contact';
 import type { HelpRequest } from '@/help/flow';
+import { loadPro, localStats } from '@/pro/earn';
+import { progress } from '@/pro/standard';
 
 const CONTRIBUTOR_URL = process.env.NEXT_PUBLIC_CONTRIBUTOR_URL ?? '/c';
 
@@ -35,6 +37,8 @@ export default function You() {
   const session = useSession();
   const canLogin = loginReady() && session.ready && !session.userId;
   const [edit, setEdit] = useState(false);
+  const pro = useLocal(loadPro, null);
+  const proPct = useLocal(() => Math.round(progress(localStats(account)) * 100), 0, [account]);
   const exportCsv = () => {
     const csv = toCsv(posts.filter((p) => !p.sample).map((p) => ({ p, e: evidenceFor(p, loadMe(p.id)) })));
     const a = document.createElement('a');
@@ -93,6 +97,14 @@ export default function You() {
             {tools.has('story') && <button type="button" className="y-btn" onClick={exportCsv}><Icon name="download" size={18} />Data</button>}
             {account.roles.includes('helper') && !profile && <Link href="/contributors" className="y-btn"><Icon name="hand" size={18} />Skills</Link>}
           </div>
+        )}
+        {account && (
+          <Link href="/pro" className="y-pro">
+            <b>Professional dashboard</b>
+            {pro ? <span className="px-mark">PRO</span> : <Icon name="chev" size={18} />}
+            <small>{pro ? 'Your tools and paid help' : `Pro is earned · ${proPct}% there`}</small>
+            {!pro && <span className="px-line" aria-hidden="true"><i style={{ width: `${proPct}%` }} /></span>}
+          </Link>
         )}
         {(profile || asked.length > 0) && (
           <div className="y-btns">
