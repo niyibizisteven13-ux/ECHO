@@ -64,7 +64,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const embed = p.media?.kind === 'embed' ? p.media.embed : null;
   const kind = p.media?.kind;
   // These keep their own shape (a collection, a document, an article), never squeezed into a square.
-  const free = kind === 'photos' || kind === 'doc' || kind === 'article';
+  const free = kind === 'photo' || kind === 'photos' || kind === 'doc' || kind === 'article';
   return (
     <article className="f-card" aria-label={p.title}>
       <header className="f-head">

@@ -44,6 +44,14 @@ export function ShareStep({ d, set, onBack, onDone }: {
     return () => { on = false; };
   }, [photo, d.photo, d.edits]);
 
+  // The finished photo's shape, so the feed shows it at its own size without a jump.
+  const [photoRatio, setPhotoRatio] = useState(0);
+  useEffect(() => {
+    let on = true;
+    if (final) loadImage(final).then((i) => { if (on && i.naturalHeight) setPhotoRatio(Math.round((i.naturalWidth / i.naturalHeight) * 1000) / 1000); }).catch(() => {});
+    return () => { on = false; };
+  }, [final]);
+
   // A collection takes the first photo's shape (never cropped).
   useEffect(() => {
     let on = true;
@@ -78,7 +86,7 @@ export function ShareStep({ d, set, onBack, onDone }: {
       proof: d.proof.trim().slice(0, 120) || undefined,
     } : undefined;
     let media: Media | undefined = d.mode === 'text' ? { kind: 'text', bg: d.bg } : undefined;
-    if (photo && final) media = savePhoto(res.post.id, final) ? { kind: 'photo' } : undefined;
+    if (photo && final) media = savePhoto(res.post.id, final) ? { kind: 'photo', ratio: photoRatio || undefined } : undefined;
     if (many) {
       if (!savePhotos(res.post.id, d.photos)) { setErr('This phone is full. Pick fewer photos.'); return; }
       media = { kind: 'photos', n: Math.min(d.photos.length, 10), ratio: shape };
