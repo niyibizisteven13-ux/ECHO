@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { Icon } from '@/ui/Icon';
 import { Verified } from '@/ui/Verified';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { businessPotential, problemConfidence } from '@/evidence/score';
 import { roleLabel } from '@/contributors/types';
 import { CATEGORIES, evidenceFor, loadMe } from '@/lib/problems';
@@ -13,10 +14,15 @@ import { Em, Glyph } from '@/ui/Glyph';
 
 const initials = (n: string) => n.split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
 
-export default function Discover() {
+export default function DiscoverPage() {
+  return <Suspense><Discover /></Suspense>;
+}
+
+function Discover() {
+  const params = useSearchParams();
   const posts = useProblems();
   const people = useContributors();
-  const [seg, setSeg] = useState<'problems' | 'people'>('problems');
+  const [seg, setSeg] = useState<'problems' | 'people'>(params.get('show') === 'people' ? 'people' : 'problems');
   const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
   const score = (p: (typeof posts)[number]) => { const e = evidenceFor(p, loadMe(p.id)); return problemConfidence(e, p.origin ?? 'community') + businessPotential(e); };

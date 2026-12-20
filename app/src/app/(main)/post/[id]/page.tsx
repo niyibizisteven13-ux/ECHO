@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Card, Feed } from '@/ui/Feed';
+import { Tile } from '@/ui/Tile';
 import { Empty, TopBar } from '@/ui/TopBar';
 import { useProblems } from '@/ui/hooks';
 
@@ -11,12 +12,14 @@ export default function PostPage() {
   const posts = useProblems();
   const p = posts.find((x) => x.id === id);
   if (!p) return <><TopBar title="Post" /><Empty icon="search" title="Post not found" text="It may have been removed."><Link href="/" className="y-link">Go to Home</Link></Empty></>;
+  const others = posts.filter((x) => x.id !== id);
   return (
-    <div className="f-page">
+    <div className="f-page pd">
       <TopBar title="Post" />
-      <Card p={p} />
+      <div className="pd-one"><Card p={p} /></div>
       <h2 className="f-more">More</h2>
-      <Feed posts={posts.filter((x) => x.id !== id)} />
+      <div className="pd-feed"><Feed posts={others} /></div>
+      <div className="g-grid pd-grid">{others.map((x) => <Tile key={x.id} p={x} />)}</div>
     </div>
   );
 }
