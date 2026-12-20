@@ -1,6 +1,7 @@
 import { emptyEvidence } from '@/evidence/types';
 import { parseLink, PLATFORM_NAME, RATIOS, type Embed } from '@/lib/embed';
 import { hasPhone } from '@/lib/privacy';
+import { autoCheck } from '@/lib/safety';
 import type { Category, StoredProblem } from '@/lib/problems';
 import { guessCategory } from '@/lib/report';
 
@@ -41,6 +42,8 @@ export function makeLinkPost(d: LinkDraft, by: Poster, now = Date.now()): LinkPo
   for (const [field, v] of [['title', title], ['text', text], ['area', area]] as const) {
     if (hasPhone(v) || EMAIL.test(v)) return { ok: false, message: 'Remove phone numbers and emails. Echo never shows them.', field };
   }
+  const auto = autoCheck(`${title} ${text}`);
+  if (!auto.ok) return { ok: false, message: auto.message, field: 'text' };
   return {
     ok: true,
     post: {
