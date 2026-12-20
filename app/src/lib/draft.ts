@@ -7,15 +7,24 @@ import type { OfferKind } from './offers';
 import { NO_EDITS, type Edits } from './photoEdit';
 
 export type Step = 'select' | 'edit' | 'share';
-export type Mode = 'photo' | 'text';
+/** Photo (one or a collection), text card, a link from another app or a document, or a long article. */
+export type Mode = 'photo' | 'text' | 'link' | 'article';
 
 export interface Draft {
   v: 1;
   at: number;
   step: Step;
   mode: Mode;
-  /** The picked photo, already shrunk and without EXIF (see media.ts). */
+  /** The picked photo, already shrunk and without EXIF (see media.ts). The first of `photos` when there are several. */
   photo: string | null;
+  /** A photo collection in order (up to 10), like an Instagram carousel. */
+  photos: string[];
+  /** Link mode: the pasted link (video, post or document). */
+  url: string;
+  /** The link's real shape from the platform, when it says. */
+  ratio?: number;
+  /** Article mode: the full text (## heading, - list). `text` is the title. */
+  body: string;
   edits: Edits;
   bg: number;
   text: string;
@@ -35,12 +44,12 @@ export interface Draft {
 export const KEY = 'echo:draft:post';
 
 export const emptyDraft = (now = Date.now()): Draft => ({
-  v: 1, at: now, step: 'select', mode: 'photo', photo: null, edits: NO_EDITS, bg: 0,
+  v: 1, at: now, step: 'select', mode: 'photo', photo: null, photos: [], url: '', body: '', edits: NO_EDITS, bg: 0,
   text: '', area: '', saw: false, topic: '', credit: false, link: '', pitch: false, ask: '', uses: '', needs: ['money'], proof: '',
 });
 
 /** Worth keeping: a photo or some words. */
-export const hasContent = (d: Draft) => !!d.photo || d.text.trim().length > 0;
+export const hasContent = (d: Draft) => !!d.photo || (d.photos?.length ?? 0) > 0 || d.text.trim().length > 0 || !!d.url?.trim() || !!d.body?.trim();
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const ls = (): Store | null => (typeof localStorage === 'undefined' ? null : localStorage);
@@ -59,7 +68,7 @@ export function saveDraft(d: Draft, store = ls()): boolean {
   if (!store) return false;
   if (!hasContent(d)) { store.removeItem(KEY); return true; }
   try { store.setItem(KEY, JSON.stringify(d)); return true; } catch {
-    try { store.setItem(KEY, JSON.stringify({ ...d, photo: null, mode: d.text.trim() ? 'text' : d.mode })); } catch { /* full */ }
+    try { store.setItem(KEY, JSON.stringify({ ...d, photo: null, photos: [], mode: d.mode === 'photo' && d.text.trim() ? 'text' : d.mode })); } catch { /* full */ }
     return false;
   }
 }

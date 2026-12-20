@@ -4,9 +4,29 @@
  * cameras add (EXIF, including GPS location).
  */
 import type { Embed } from './embed';
+import type { DocLink } from './doc';
 
 /** A photo, a text card, or a link from another app shown in that app's own player. */
-export type Media = { kind: 'photo' } | { kind: 'text'; bg: number } | { kind: 'embed'; embed: Embed };
+export type Media =
+  | { kind: 'photo' }
+  /** A collection of photos (2 to 10), swiped like an Instagram carousel. `ratio` is the first photo's shape. */
+  | { kind: 'photos'; n: number; ratio: number }
+  | { kind: 'text'; bg: number }
+  | { kind: 'embed'; embed: Embed }
+  | { kind: 'doc'; doc: DocLink }
+  /** A long article: the post's title plus this body, shown in full. */
+  | { kind: 'article'; body: string };
+
+export const MAX_PHOTOS = 10;
+const PKEY = (id: string, i: number) => `echo:img:${id}#${i}`;
+export function savePhotos(id: string, list: string[]): boolean {
+  try { list.slice(0, MAX_PHOTOS).forEach((p, i) => localStorage.setItem(PKEY(id, i), p)); return true; } catch { return false; }
+}
+export function loadPhotos(id: string, n: number): string[] {
+  const out: string[] = [];
+  try { for (let i = 0; i < n; i++) { const p = localStorage.getItem(PKEY(id, i)); if (p) out.push(p); } } catch { /* ignore */ }
+  return out;
+}
 
 export const CARD_BG = [1, 2, 3, 4] as const;
 const ci = (bg: number) => ((Math.abs(bg) % 4) + 4) % 4;

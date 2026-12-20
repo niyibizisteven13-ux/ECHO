@@ -8,6 +8,8 @@ import { Icon } from '@/ui/Icon';
 import { SelectStep } from '@/compose/SelectStep';
 import { EditStep } from '@/compose/EditStep';
 import { ShareStep } from '@/compose/ShareStep';
+import { readLink } from '@/compose/LinkArticle';
+import { ARTICLE_MIN } from '@/lib/article';
 
 const STEPS: Step[] = ['select', 'edit', 'share'];
 
@@ -36,8 +38,13 @@ function NewPost() {
   const set = useCallback((p: Partial<Draft>) => setD((x) => ({ ...x, ...p, at: Date.now() })), []);
 
   const wanted = (q.get('step') as Step) || 'select';
-  const canEdit = d.mode === 'photo' && !!d.photo;
-  const canShare = d.mode === 'photo' ? !!d.photo : d.text.trim().length >= 8;
+  // Edit (filter, crop) is for one photo; a collection keeps every photo as it is.
+  const canEdit = d.mode === 'photo' && !!d.photo && (d.photos?.length ?? 0) <= 1;
+  const link = d.mode === 'link' ? readLink(d.url ?? '') : null;
+  const canShare = d.mode === 'photo' ? !!d.photo || (d.photos?.length ?? 0) > 0
+    : d.mode === 'link' ? !!(link?.embed || link?.doc)
+    : d.mode === 'article' ? d.text.trim().length >= 8 && (d.body ?? '').trim().length >= ARTICLE_MIN
+    : d.text.trim().length >= 8;
   const step: Step = !STEPS.includes(wanted) ? 'select'
     : wanted === 'edit' && !canEdit ? 'select'
     : wanted === 'share' && !canShare ? 'select'
@@ -72,7 +79,7 @@ function NewPost() {
   const resume = () => {
     if (!saved) return;
     setD(saved); setSaved(null); setLive(true);
-    const photo = saved.mode === 'photo' && !!saved.photo;
+    const photo = saved.mode === 'photo' && !!saved.photo && (saved.photos?.length ?? 0) <= 1;
     if (saved.step === 'edit' && photo) go('edit');
     if (saved.step === 'share') { if (photo) go('edit'); go('share'); }
   };
@@ -101,7 +108,7 @@ function NewPost() {
             {saved.mode === 'photo' && saved.photo
               // eslint-disable-next-line @next/next/no-img-element -- local data URL
               ? <img src={saved.photo} alt="" />
-              : <span>{saved.text}</span>}
+              : <span>{saved.text || saved.url}</span>}
           </div>
           <button type="button" className="e-btn pri wide" onClick={resume}><Icon name="edit" size={18} />Continue</button>
           <button type="button" className="e-btn ghost wide pe-gap" onClick={startNew}>Start new</button>
