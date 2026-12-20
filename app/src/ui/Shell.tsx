@@ -4,7 +4,11 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { EchoMark } from './EchoMark';
 import { Icon, type IconName } from './Icon';
-import { OasisFab, OasisSheet } from './Oasis';
+import dynamic from 'next/dynamic';
+import { OasisFab } from './OasisFab';
+
+/** Oasis's panel downloads only when someone opens it, so every screen starts lighter. */
+const OasisSheet = dynamic(() => import('./Oasis').then((m) => m.OasisSheet), { ssr: false });
 
 type Tab = { href: string; label: string; icon: IconName; plus?: boolean };
 const TABS: Tab[] = [

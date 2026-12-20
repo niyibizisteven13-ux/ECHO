@@ -12,7 +12,7 @@ import { CAT_EMOJI } from '@/lib/report';
 import { useAccount, useActive, useProblems } from './hooks';
 import { Verified } from './Verified';
 import { Rating } from './Rating';
-import { OasisSheet } from './Oasis';
+import dynamic from 'next/dynamic';
 import { OasisMark } from '@/solve/OasisMark';
 import { Icon } from './Icon';
 import { Media } from './Media';
@@ -25,6 +25,9 @@ import { BackSheet, EvidenceSheet, ProofSheet } from './sheets';
 import { StorySheet } from './StorySheet';
 import { ago, usePost } from './usePost';
 import { Em, Glyph } from '@/ui/Glyph';
+
+/** Downloaded on the first tap of a post's Oasis button. */
+const OasisSheet = dynamic(() => import('./Oasis').then((m) => m.OasisSheet), { ssr: false });
 
 const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
 const emojiOf = (p: StoredProblem) => CAT_EMOJI[(p.category as Category) ?? 'other'] ?? '📌';
