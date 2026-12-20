@@ -22,7 +22,7 @@ export const DEVICES = [
   { name: 'wide', width: 1920, height: 1080 },
 ];
 const pages = [...PAGES, '/offline', '/no-such-page'].filter((p) => !process.env.ONLY || p === process.env.ONLY);
-const IGNORE = /net::ERR|Failed to load resource|youtube|ytimg|tiktok|instagram|facebook|twitter|threads|google/i;
+const IGNORE = /net::ERR|Failed to load resource|youtube|ytimg|tiktok|instagram|facebook|twitter|threads|google|Permissions policy violation: unload/i; // Echo never uses unload; embedded players do
 
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const b = await chromium.launch();
@@ -32,7 +32,9 @@ for (const d of DEVICES.filter((x) => !process.env.DEVICE || x.name === process.
   const pg = await ctx.newPage();
   const errs = [];
   pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 160)));
-  pg.on('console', (m) => { if (m.type() === 'error' && !IGNORE.test(m.text())) errs.push('console: ' + m.text().slice(0, 160)); });
+  // Only Echo's own errors count: players from YouTube, TikTok and others log their own inside their frames.
+  const ours = (m) => { const u = m.location()?.url || ''; return !u || u.startsWith(BASE); };
+  pg.on('console', (m) => { if (m.type() === 'error' && ours(m) && !IGNORE.test(m.text())) errs.push('console: ' + m.text().slice(0, 160)); });
   await seed(pg, BASE);
   for (const path of pages) {
     errs.length = 0;
