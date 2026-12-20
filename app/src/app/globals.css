@@ -123,3 +123,16 @@ a.o1tick{text-decoration:none}
 .o1help{display:flex;gap:var(--space-1);margin-top:var(--space-2)}
 .o1help button{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap);padding:0 var(--space-3);border:0;border-radius:var(--radius-full);background:none;color:var(--scene-text-muted);font:inherit;font-size:var(--text-sm);font-weight:var(--weight-bold);cursor:pointer}
 .o1help button:hover{color:var(--scene-text);background:var(--scene-fill)}
+/* Connect Echo (/connect): one narrow column, black and white, links blue. */
+.cn{max-width:560px;margin:0 auto;padding:var(--space-6) var(--space-4) var(--space-12);display:flex;flex-direction:column;gap:var(--space-4)}
+.cn-h{display:flex;align-items:center;gap:var(--space-3);font-size:var(--text-2xl);font-weight:var(--weight-heavy);margin:0}
+.cn-p{margin:0;color:var(--color-text);line-height:1.5}
+.cn-small{color:var(--color-text-muted);font-size:var(--text-sm)}
+.cn-url{display:flex;align-items:center;gap:var(--space-3);border:1px solid var(--color-line);border-radius:var(--radius-lg);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4)}
+.cn-url code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:var(--text-sm)}
+.cn-copy{min-height:var(--tap);min-width:var(--tap);padding:0 var(--space-4);border-radius:var(--radius-full);border:0;background:var(--color-text);color:var(--color-bg);font:inherit;font-weight:var(--weight-bold);cursor:pointer}
+.cn-card{border:1px solid var(--color-line);border-radius:var(--radius-lg);padding:var(--space-4)}
+.cn-card h2{margin:0 0 var(--space-2);font-size:var(--text-lg)}
+.cn-card ol{margin:0;padding-left:var(--space-6);display:flex;flex-direction:column;line-height:1.5}
+.cn-card li{min-height:var(--tap);display:list-item}
+.cn-card a{color:var(--color-link);display:inline-block;min-height:var(--tap);line-height:var(--tap)}

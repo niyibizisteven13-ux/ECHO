@@ -15,6 +15,7 @@ export const SCREENS: Screen[] = [
   { route: '/you', name: 'You', what: 'Your profile, your posts and saved posts. Edit profile adds roles such as Journalist, Researcher, Organization, Leader, Business or Helper.', words: ['you', 'profile', 'me', 'saved', 'role', 'bio'] },
   { route: '/join', name: 'Join', what: 'Make one general account: your name, then the topics and area you follow.', words: ['join', 'sign up', 'account', 'register'] },
   { route: '/login', name: 'Log in', what: 'Log in with a 6-digit code sent to your email.', words: ['login', 'log in', 'sign in', 'code'] },
+  { route: '/connect', name: 'Connect Echo', what: 'Connect the Echo connector in Claude or ChatGPT. Used only to build: at the Build step, Build in Claude or ChatGPT sends the plan code and the connector turns it into a build brief. It cannot post, pay or send.', words: ['connect', 'connector', 'chatgpt', 'claude', 'build', 'plugin', 'mcp'] },
   { route: '/contributors', name: 'Contributors', what: 'Invited contributors and helpers. Only invited contributors can write; helpers answer paid help requests.', words: ['contributor', 'helper', 'invite', 'desk'] },
 ];
 
