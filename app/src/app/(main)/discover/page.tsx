@@ -4,11 +4,10 @@ import { Icon } from '@/ui/Icon';
 import { Verified } from '@/ui/Verified';
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { businessPotential, problemConfidence } from '@/evidence/score';
 import { roleLabel } from '@/contributors/types';
-import { CATEGORIES, evidenceFor, loadMe } from '@/lib/problems';
+import { CATEGORIES, strength } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
-import { useContributors, useProblems } from '@/ui/hooks';
+import { useContributors, useMineAll, useProblems } from '@/ui/hooks';
 import { Tile } from '@/ui/Tile';
 import { Em, Glyph } from '@/ui/Glyph';
 
@@ -25,7 +24,8 @@ function Discover() {
   const [seg, setSeg] = useState<'problems' | 'people'>(params.get('show') === 'people' ? 'people' : 'problems');
   const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
-  const score = (p: (typeof posts)[number]) => { const e = evidenceFor(p, loadMe(p.id)); return problemConfidence(e, p.origin ?? 'community') + businessPotential(e); };
+  const mine = useMineAll(posts);
+  const score = (p: (typeof posts)[number]) => strength(p, mine(p.id));
   const shown = posts
     .filter((p) => (cat === 'all' || p.category === cat) && (!q || `${p.title} ${p.area ?? ''}`.toLowerCase().includes(q.toLowerCase())))
     .sort((a, b) => score(b) - score(a));

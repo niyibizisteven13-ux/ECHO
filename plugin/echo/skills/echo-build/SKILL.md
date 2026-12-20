@@ -5,7 +5,9 @@ description: Build the first version of a solution for an Echo problem once enou
 
 # Echo build
 
-Input: the Echo build prompt (problem, who, the fix, price, test result).
+Input: an Echo code (starts with `E1.`, from Build in Claude in the Echo app) or the Echo build prompt.
+
+If the input has an Echo code and the `echo` connector is connected, call its `echo_build` tool with the code first and follow that brief: it is fitted to the kind of business (food, farm, transport, learning, shop, service, information, health, community). `echo_playbook` gives one kind's playbook.
 
 Build, in this order, the smallest thing that can take a first order:
 1. **One-page site** (single HTML file): the fix in one line, the price, one big "Order on WhatsApp" button (click-to-chat link with a prefilled message). Works on a cheap phone, no external scripts.

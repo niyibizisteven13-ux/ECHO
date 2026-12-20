@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "echo": {
+      "type": "http",
+      "url": "${ECHO_MCP_URL:-http://localhost:3000/api/mcp}"
+    }
+  }
+}

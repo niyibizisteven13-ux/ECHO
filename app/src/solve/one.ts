@@ -2,6 +2,7 @@
  * "One thing" screens. For every step Oasis prepares everything (message, price, prompt, counting, decisions)
  * and the person does ONE thing: tap one button, or tap what happened. Words are capped at 4 per title.
  */
+import { buildAsk, buildLinks, encodeBrief, normBrief } from '@/brain/connector';
 import type { Problem } from '@/brain/types';
 import {
   acceptKit, choose, decideTest, kind, money, noReplies, realityScore, sum, testResult, yesTalks,
@@ -32,10 +33,22 @@ export interface Step {
 const words = (t: string) => t.trim().split(/\s+/).length;
 
 /** The ready prompt Oasis writes so Claude builds the first version (order page, share message, order sheet). */
-export function buildPrompt(s: SolveState, p: Problem): string {
+/** The Echo code for the Build step: only the public plan (title, fix, name, price, place). */
+export function buildCode(s: SolveState, p: Problem): string {
   const kit = s.kit, v = s.venture;
-  return `Build the first version of this for me. Problem: ${p.title}. The fix: ${kit ? kit.idea.title + '. ' + kit.idea.how : 'start small by hand'}. Name: ${v.name || 'pick one'}. Price: ${v.price ? money(v.price) : 'none'}. Make a one-page order form, a WhatsApp message to share it, and a simple sheet to track orders. Keep it free to run and simple for a first-time founder in Rwanda.`;
+  const b = normBrief({ title: p.title, fix: kit?.idea.title, how: kit?.idea.how, name: v.name || kit?.name, price: v.price, place: p.area, community: !v.price && kit?.price === 0 });
+  return b ? encodeBrief(b) : '';
 }
+
+/** What Build puts in Claude or ChatGPT: "Use the Echo connector to build this: E1.…". Building happens only through the connector. */
+export function buildPrompt(s: SolveState, p: Problem): string {
+  return buildAsk(buildCode(s, p));
+}
+
+const buildTicks = (s: SolveState, p: Problem): Done[] => {
+  const l = buildLinks(buildCode(s, p));
+  return [{ icon: '🛠️', label: 'Build in Claude', href: l.claude }, { icon: '🛠️', label: 'Build in ChatGPT', href: l.chatgpt }];
+};
 
 export function oneStep(s: SolveState, p: Problem): Step {
   const k = kind(s);
@@ -81,7 +94,7 @@ export function oneStep(s: SolveState, p: Problem): Step {
     case 'need':
       return { icon: '🛠️', title: 'Get ' + (s.needs.slice(0, 2).map((n) => n.label).join(', ') || 'your tools'), answers: [{ id: 'ok', icon: '✅', label: 'Got them' }], oasis: [...plan, { icon: '📝', label: 'List' }] };
     case 'build':
-      return { icon: '🛠️', title: v.price ? 'Build it' : 'Do the fix', action: { kind: 'claude', label: 'Build', text: buildPrompt(s, p) }, answers: [{ id: 'ok', icon: '✅', label: 'Ready' }], oasis: [...plan, { icon: '🧾', label: 'Prompt' }] };
+      return { icon: '🛠️', title: v.price ? 'Build it' : 'Do the fix', action: { kind: 'claude', label: 'Build with Claude', text: buildPrompt(s, p) }, answers: [{ id: 'ok', icon: '✅', label: 'Ready' }], oasis: [...plan, buildTicks(s, p)[1], { icon: '🔗', label: 'Connect Echo', href: '/connect' }] };
     case 'try':
       return { icon: '🧪', title: '3 people try it', answers: [{ id: 'works', icon: '😍', label: 'Works', count: s.tried }, { id: 'confused', icon: '😕', label: 'Confused' }], oasis: [] };
     case 'fixfirst':
@@ -90,9 +103,9 @@ export function oneStep(s: SolveState, p: Problem): Step {
       return { icon: '🏷️', title: money(v.price || 1000), answers: [{ id: 'ok', icon: '✅', label: 'OK' }], oasis: [{ icon: '🧮', label: 'Priced' }] };
     case 'sell': case 'sell2': {
       const t = `Now open: ${v.name || p.title}${v.price ? ' · ' + money(v.price) : ''}. Reply to order.`;
-      // Oasis already prepared the build: an order page prompt sits in the ticks, so Build is no longer a step of its own.
+      // Oasis already prepared the build: Build in Claude / ChatGPT sit in the ticks (through the Echo connector), so Build is no longer a step of its own.
       return { icon: '💰', title: k === 'sell2' ? 'Try again' : 'Make 1 sale', action: wa(t), answers: [{ id: 'sale', icon: '💰', label: 'Sold', count: s.sales.length }, { id: 'nosale', icon: '😐', label: 'Not yet' }],
-        oasis: [...plan, msg, ...(v.price ? [{ icon: '🏷️', label: money(v.price) }] : []), { icon: '🧾', label: 'Order page', href: 'https://claude.ai/new?q=' + encodeURIComponent(buildPrompt(s, p)) }] };
+        oasis: [...plan, msg, ...(v.price ? [{ icon: '🏷️', label: money(v.price) }] : []), ...buildTicks(s, p)] };
     }
     case 'earn': {
       const left = sum(s.sales) - sum(s.expenses);

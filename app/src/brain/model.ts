@@ -1,3 +1,4 @@
+import { playbookFor } from './business';
 import type { Kit, MissionKind, Problem, ProblemModel, Way } from './types';
 
 const has = (text: string, words: string[]) =>
@@ -64,23 +65,25 @@ const WAY_TITLE: Record<Way, string> = {
   'Make it easy': 'Make it easy for them',
 };
 
-/** Starter plan when Oasis (AI) is not available. */
+/** Starter plan when Oasis (AI) is not available. Shaped by the business playbook: a food stall and a moto service start differently. */
 export function kitFallback(p: Problem, m: ProblemModel): Kit {
   const biz = m.mode === 'business';
+  const b = playbookFor(p);
+  const price = biz ? (b.price || 1000) : 0;
   return {
     who: m.who,
     cope: '',
-    idea: { title: WAY_TITLE[m.way], how: `Do it by hand for one group of ${m.who.toLowerCase()} near you before you build anything.` },
+    idea: { title: WAY_TITLE[m.way], how: b.kind === 'community' || !biz ? `Do it by hand for one group of ${m.who.toLowerCase()} near you before you build anything.` : b.start },
     name: nameIdeas(p)[0],
-    price: biz ? 1000 : 0,
-    cost: biz ? 300 : 0,
-    say: `I want to fix this: ${p.title}. Do you have this problem too? Reply YES or NO.`,
-    needs: ['Phone', 'Data bundle'],
-    week: ['Day 1: send the message to 5 people who have it', 'Day 2-3: talk to the ones who said YES', 'Day 4-7: try the fix by hand with 3 people'],
+    price,
+    cost: biz ? (b.cost || 300) : 0,
+    say: `I want to fix this: ${p.title}. ${biz ? b.ask : 'Do you have this problem too?'} Reply YES or NO.`,
+    needs: b.needs.slice(0, 2),
+    week: [`Day 1: send the message to 5 people in ${b.where}`, 'Day 2-3: talk to the ones who said YES', `Day 4-7: try it by hand with 3 people and count ${b.count}`],
     earn: biz
-      ? 'Charge a small fee each time you solve it for someone. Check the price with real people first.'
+      ? `Charge per ${b.unit}. Start near ${price} RWF and check the price with real people first.`
       : 'This looks like a community fix. It may not earn money, but pledges and helpers can solve it.',
-    risk: '',
+    risk: b.risk,
     fallback: true,
   };
 }
