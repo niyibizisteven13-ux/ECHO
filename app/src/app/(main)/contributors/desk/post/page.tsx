@@ -1,4 +1,5 @@
 'use client';
+import { primaryAction } from '@/lib/actions';
 import { loadPro } from '@/pro/earn';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -108,7 +109,7 @@ export default function ProPost() {
                 <b><span className="f-by">{me?.name ?? 'You'}{me?.verified && <Verified size={14} />}</span></b>
                 <small>{[area, 'now', PLATFORM_NAME[embed.platform]].filter(Boolean).join(' · ')}</small>
               </span>
-              <span className="f-solve" aria-hidden="true"><Icon name="bolt" size={18} />Solve</span>
+              {(() => { const a = primaryAction({ id: 'preview', at: 0, title: title || '', body: '', category: cat, origin: 'social' }); return <span className="f-solve" aria-hidden="true"><Icon name={a.icon} size={18} />{a.label}</span>; })()}
             </header>
             <div className="f-media em"><EmbedPlayer key={embed.url} e={embed} title={title || PLATFORM_NAME[embed.platform]} /></div>
           </div>

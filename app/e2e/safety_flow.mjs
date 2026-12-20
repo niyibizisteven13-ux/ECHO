@@ -26,7 +26,8 @@ const card = pg.locator('.pd-one article');
 if (!(await card.locator('.f-record').innerText()).includes('Echo keeps this date')) fail('pitch has no dated record');
 
 // Copied my idea -> pick my older post.
-await card.getByRole('button', { name: 'More: report' }).click();
+await card.getByRole('button', { name: 'More', exact: true }).click();
+await pg.getByRole('dialog', { name: 'Ways to act' }).getByRole('button', { name: /^Report post/ }).click();
 const sh = pg.getByRole('dialog', { name: 'Report' });
 await sh.getByRole('button', { name: /Copied my idea/ }).click();
 const pick = pg.getByRole('dialog', { name: 'Which post was yours?' });
@@ -38,7 +39,8 @@ if (await pg.getByRole('heading', { name: 'Solar dryer for mangoes at the market
 
 // Undo from a fresh report on the other post.
 const mine = pg.locator('article', { hasText: 'My solar dryer idea' }).first();
-await mine.getByRole('button', { name: 'More: report' }).click();
+await mine.getByRole('button', { name: 'More', exact: true }).click();
+await pg.getByRole('dialog', { name: 'Ways to act' }).getByRole('button', { name: /^Report post/ }).click();
 await pg.getByRole('dialog', { name: 'Report' }).getByRole('button', { name: /^Spam/ }).click();
 await pg.getByRole('dialog', { name: 'Thanks for telling us' }).getByRole('button', { name: 'Undo' }).click();
 await pg.waitForTimeout(300);

@@ -6,7 +6,7 @@ import type { Evidence, Frequency, Origin } from '@/evidence/types';
 import { loadMe, saveMe, type StoredProblem } from '@/lib/problems';
 import { hasPhone } from '@/lib/privacy';
 import { Ladder, Meters } from './Meters';
-import { addOffer, OFFER_LABEL, PITCH_WARNING, type OfferKind } from '@/lib/offers';
+import { addOffer, OFFER_LABEL, type OfferKind } from '@/lib/offers';
 import { Sheet } from './Sheet';
 import { usePost } from './usePost';
 import { Em, Glyph } from '@/ui/Glyph';
@@ -123,33 +123,25 @@ export function TickSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function BackSheet({ p, onClose }: { p: StoredProblem; onClose: () => void }) {
+/** The offer to back an idea: what kind of help, roughly how much, a note. Saved on this phone. */
+export function OfferForm({ p, onDone }: { p: StoredProblem; onDone: () => void }) {
   const [kind, setKind] = useState<OfferKind>('skills');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
-  const [done, setDone] = useState(false);
   const [err, setErr] = useState('');
   const submit = () => {
-    if (hasPhone(note)) { setErr('Please remove phone numbers. Echo never stores them.'); return; }
+    if (hasPhone(note) || /\S+@\S+\.\S+/.test(note)) { setErr('Please remove phone numbers and emails. Echo never stores them.'); return; }
     addOffer(p.id, { kind, amount: kind === 'money' ? Math.min(50000000, +amount || 0) || undefined : undefined, note: note.trim().slice(0, 200) || undefined, at: Date.now() });
-    setDone(true);
+    onDone();
   };
-  if (done) return (
-    <Sheet title="Offer saved" onClose={onClose}>
-      <p className="e-p">Your offer is saved on this device. It reaches the idea owner when accounts launch. Echo does not hold or move money, so agree terms in writing before any money changes hands.</p>
-      <button className="e-btn pri wide" style={{ marginTop: 16 }} onClick={onClose}>Done</button>
-    </Sheet>
-  );
   return (
-    <Sheet title="Back this idea" sub={p.title} onClose={onClose}>
-      <div className="e-f" style={{ padding: 0 }}>
-        <div className="e-fl">How can you help?<div className="e-seg">{(Object.keys(OFFER_LABEL) as OfferKind[]).map((k) => <button key={k} type="button" className={'e-btn sm' + (kind === k ? ' on' : '')} aria-pressed={kind === k} onClick={() => setKind(k)}>{OFFER_LABEL[k]}</button>)}</div></div>
-        {kind === 'money' && <label className="e-fl">About how much? (RWF, optional)<input className="e-in" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, '').slice(0, 9))} /></label>}
-        <label className="e-fl">A short note (optional)<input className="e-in" value={note} maxLength={200} onChange={(e) => { setNote(e.target.value); setErr(''); }} placeholder="What you can offer and when" /></label>
-        <div className="e-banner" role="note">{PITCH_WARNING}</div>
-        {err && <p className="e-err">{err}</p>}
-        <button className="e-btn pri wide" onClick={submit}>Save my offer</button>
-      </div>
-    </Sheet>
+    <div className="e-f" style={{ padding: 0 }}>
+      <div className="e-fl" role="group" aria-label="How can you help?">How can you help?<div className="e-seg">{(Object.keys(OFFER_LABEL) as OfferKind[]).map((k) => <button key={k} type="button" className={'e-btn sm' + (kind === k ? ' on' : '')} aria-pressed={kind === k} onClick={() => setKind(k)}>{OFFER_LABEL[k]}</button>)}</div></div>
+      {kind === 'money' && <label className="e-fl">About how much? (RWF, optional)<input className="e-in" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, '').slice(0, 9))} /></label>}
+      <label className="e-fl">A short note (optional)<input className="e-in" value={note} maxLength={200} onChange={(e) => { setNote(e.target.value); setErr(''); }} placeholder="What you can offer and when" /></label>
+      {err && <p className="e-err" role="alert">{err}</p>}
+      <button type="button" className="e-btn pri wide" onClick={submit}>Save my offer</button>
+    </div>
   );
 }
+
