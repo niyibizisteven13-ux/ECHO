@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useT } from '@/i18n';
 
 /** Registers Echo's service worker (production only) and tells screens when the phone is offline. */
 export function useOffline(): boolean {
@@ -17,5 +18,6 @@ export function useOffline(): boolean {
 /** A small quiet pill at the top while offline. Announced once to screen readers. */
 export function OfflineNote() {
   const off = useOffline();
-  return <p className={'e-offline' + (off ? ' on' : '')} role="status" aria-live="polite">{off ? 'Offline · saved on this phone' : ''}</p>;
+  const t = useT();
+  return <p className={'e-offline' + (off ? ' on' : '')} role="status" aria-live="polite">{off ? t('offline.pill') : ''}</p>;
 }
