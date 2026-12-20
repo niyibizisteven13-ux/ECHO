@@ -2,9 +2,8 @@
 import Link from 'next/link';
 import { Verified } from './Verified';
 import { Glyph } from './Glyph';
-import { useAccount, useContributors, useProblems } from './hooks';
-import { businessPotential, problemConfidence } from '@/evidence/score';
-import { evidenceFor, loadMe } from '@/lib/problems';
+import { useAccount, useContributors, useMineAll, useProblems } from './hooks';
+import { evidenceFor, strength } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
 
 const initials = (n: string) => n.split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
@@ -13,8 +12,8 @@ const initials = (n: string) => n.split(/\s+/).map((x) => x[0]).slice(0, 2).join
 export function HomeSide() {
   const account = useAccount();
   const posts = useProblems();
-  const score = (p: (typeof posts)[number]) => { const e = evidenceFor(p, loadMe(p.id)); return problemConfidence(e, p.origin ?? 'community') + businessPotential(e); };
-  const top = [...posts].sort((a, b) => score(b) - score(a)).slice(0, 4);
+  const mine = useMineAll(posts);
+  const top = [...posts].sort((a, b) => strength(b, mine(b.id)) - strength(a, mine(a.id))).slice(0, 4);
   const people = [...useContributors()].sort((a, b) => Number(b.verified) - Number(a.verified)).slice(0, 5);
   return (
     <aside className="hs" aria-label="For you">
@@ -30,7 +29,7 @@ export function HomeSide() {
             <li key={p.id}>
               <Link href={'/post/' + p.id} className="hs-me hs-post">
                 <span className="e-av hs-av sm" aria-hidden="true"><Glyph e={CAT_EMOJI[p.category as keyof typeof CAT_EMOJI] ?? '📌'} size={20} /></span>
-                <div className="hs-who"><b>{p.title}</b><small>{evidenceFor(p, loadMe(p.id)).affected} said me too{p.area ? ' · ' + p.area : ''}</small></div>
+                <div className="hs-who"><b>{p.title}</b><small>{evidenceFor(p, mine(p.id)).affected} said me too{p.area ? ' · ' + p.area : ''}</small></div>
               </Link>
             </li>
           ))}

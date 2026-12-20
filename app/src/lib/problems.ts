@@ -1,6 +1,6 @@
 import type { Problem } from '@/brain/types';
 import { emit } from '@/lib/bus';
-import { addAnswers, type MyAnswers } from '@/evidence/score';
+import { addAnswers, businessPotential, problemConfidence, type MyAnswers } from '@/evidence/score';
 import { emptyEvidence, type Evidence, type Origin, type SolutionEvidence } from '@/evidence/types';
 import type { Media } from '@/lib/media';
 
@@ -95,6 +95,8 @@ export function findProblem(id: string): StoredProblem | undefined {
 /** What this person added to a post on this device. Becomes real data once accounts exist. */
 export interface Mine { experienced: boolean; answers: MyAnswers | null; saved: boolean; correction?: string; /** 1 to 5 stars: how much this problem matters to me. */ rating?: number }
 const MKEY = (id: string) => `echo:me:${id}`;
+/** What a post shows before this phone's own data is read (and on the server). */
+export const NO_MINE: Mine = Object.freeze({ experienced: false, answers: null, saved: false }) as Mine;
 export function loadMe(id: string): Mine {
   try { return { experienced: false, answers: null, saved: false, ...JSON.parse(localStorage.getItem(MKEY(id)) || '{}') }; } catch { return { experienced: false, answers: null, saved: false }; }
 }
@@ -111,6 +113,9 @@ export function evidenceFor(p: StoredProblem, m: Mine): Evidence {
   if (m.correction) e = { ...e, corrections: e.corrections + 1 };
   return e;
 }
+
+/** How strong a post is: problem confidence plus business potential. Used to rank Top problems, Proven and Discover. */
+export const strength = (p: StoredProblem, m: Mine): number => { const e = evidenceFor(p, m); return problemConfidence(e, p.origin ?? 'community') + businessPotential(e); };
 
 /** The star rating shown on a post: everyone's stars plus mine, out of 5, one decimal. */
 export function ratingFor(p: StoredProblem, m: Pick<Mine, 'rating'>): { avg: number; n: number } {
