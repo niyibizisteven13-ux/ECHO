@@ -77,14 +77,15 @@ export function OasisFab({ onOpen, away }: { onOpen: () => void; away?: boolean 
   );
 }
 
-/** Oasis is thinking: its two arches draw themselves, again and again. */
+/** Oasis is thinking: its frame, circle and arches draw themselves, again and again. */
 export function OasisSpinner({ label = 'Oasis is thinking' }: { label?: string }) {
   return (
     <span className="oa-spin" role="status" aria-live="polite">
-      <svg viewBox="0 0 240 240" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round">
-        <path className="oa-spin-f" pathLength={100} d="M 26 128 L 26 212 L 214 212 L 214 128" />
-        <path className="oa-spin-a" pathLength={100} d="M 54 196 L 54 104 A 40 40 0 0 1 134 104 L 134 196" />
-        <path className="oa-spin-b" pathLength={100} d="M 106 196 L 106 104 A 40 40 0 0 1 186 104 L 186 196" />
+      <svg viewBox="0 0 240 240" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="16" strokeLinecap="square" strokeLinejoin="miter">
+        <path className="oa-spin-f" pathLength={100} d="M28 120L28 212L212 212L212 120" />
+        <circle className="oa-spin-c" pathLength={100} cx="120" cy="120" r="92" />
+        <path className="oa-spin-a" pathLength={100} d="M51 200L51 92A55 55 0 0 1 161 92" />
+        <path className="oa-spin-b" pathLength={100} d="M79 92A55 55 0 0 1 189 92L189 200" />
       </svg>
       <span>{label}</span>
     </span>

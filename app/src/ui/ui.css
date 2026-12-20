@@ -634,10 +634,11 @@ a.e-link,.e-link{color:var(--color-link);text-decoration:underline;text-underlin
 .oa-head h2{display:flex;align-items:center;gap:var(--space-2)}
 .oa-spin{display:inline-flex;align-items:center;gap:var(--space-2);margin:var(--space-3) 0;color:var(--color-text-muted);font-size:var(--text-sm);font-weight:var(--weight-bold)}
 .oa-spin svg{color:var(--color-text)}
-.oa-spin path{stroke-dasharray:100;stroke-dashoffset:100;animation:oa-draw 1.6s var(--ease) infinite}
-.oa-spin .oa-spin-a{animation-delay:.2s}.oa-spin .oa-spin-b{animation-delay:.4s}
+.oa-spin path,.oa-spin circle{stroke-dasharray:100;stroke-dashoffset:100;animation:oa-draw 1.8s var(--ease) infinite}
+.oa-spin .oa-spin-c{animation-delay:.1s}
+.oa-spin .oa-spin-a{animation-delay:.25s}.oa-spin .oa-spin-b{animation-delay:.4s}
 @keyframes oa-draw{0%{stroke-dashoffset:100}45%,60%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
-@media(prefers-reduced-motion:reduce){.oa-spin path{animation:none;stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.oa-spin path,.oa-spin circle{animation:none;stroke-dashoffset:0}}
 .oc{margin-top:var(--space-4)}
 .oc-log{list-style:none;margin:0 0 var(--space-3);padding:0;display:flex;flex-direction:column;gap:var(--space-3)}
 .oc-turn{display:flex;gap:var(--space-2);align-items:flex-start}

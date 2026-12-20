@@ -1,15 +1,28 @@
+'use client';
+import { useId } from 'react';
+
 /**
- * The Oasis logo: two interlocking arches (two people working on one problem) standing in an open frame.
- * No circle: it stands on its own at any size. One colour (the current text colour).
+ * The Oasis logo, Steven's design (Dec 2026): an open square frame, a circle, and two interlocking arches
+ * kept inside the circle. Square line ends, sharp corners. Drawn in the current text colour, so it is
+ * white on Echo's black screens (the design file uses #18181B on light backgrounds).
  */
+const ARCH = 'M65 212L65 92A55 55 0 0 1 175 92L175 212';
+
 export function OasisMark({ size = 24 }: { size?: number }) {
-  const sw = size >= 28 ? 15 : 18;
-  const arch = 'M 0 196 L 0 104 A 40 40 0 0 1 80 104 L 80 196';
+  const id = 'oc' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  // 11 is the design's line; small marks get a little more so the lines stay visible on a phone.
+  const sw = size >= 64 ? 11 : size >= 28 ? 14 : 17;
   return (
-    <svg viewBox="0 0 240 240" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
-      <path d="M 26 128 L 26 212 L 214 212 L 214 128" />
-      <path d={arch} transform="translate(54 0)" />
-      <path d={arch} transform="translate(106 0)" />
+    <svg viewBox="0 0 240 240" width={size} height={size} aria-hidden="true" fill="none" style={{ flex: 'none' }}>
+      <defs><clipPath id={id}><circle cx="120" cy="120" r="92" /></clipPath></defs>
+      <g stroke="currentColor" strokeWidth={sw} strokeLinecap="square" strokeLinejoin="miter">
+        <path d="M28 120L28 212L212 212L212 120" />
+        <circle cx="120" cy="120" r="92" />
+        <g clipPath={`url(#${id})`}>
+          <path d={ARCH} transform="translate(-14 0)" />
+          <path d={ARCH} transform="translate(14 0)" />
+        </g>
+      </g>
     </svg>
   );
 }
