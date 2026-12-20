@@ -1,4 +1,6 @@
+'use client';
 import Link from 'next/link';
+import { useLocal } from '@/lib/bus';
 import { businessPotential, problemConfidence } from '@/evidence/score';
 import { evidenceFor, loadMe, type StoredProblem } from '@/lib/problems';
 import { Media } from './Media';
@@ -6,7 +8,9 @@ import { Em, Glyph } from '@/ui/Glyph';
 
 /** A post as a small square in a grid. Tap opens it. */
 export function Tile({ p }: { p: StoredProblem }) {
-  const e = evidenceFor(p, loadMe(p.id));
+  // Read this phone's Me too after load, so the server and the browser draw the same count first.
+  const mine = useLocal(() => loadMe(p.id), { experienced: false, answers: null, saved: false }, [p.id]);
+  const e = evidenceFor(p, mine);
   // A text card already shows the words; no second title on top of it.
   const text = p.media?.kind === 'text';
   const proven = problemConfidence(e, p.origin ?? 'community') >= 50 && businessPotential(e) >= 30;

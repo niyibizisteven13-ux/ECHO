@@ -3,7 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { loadOutbox, loadSeen, markSeen, whenText, type OutMsg } from '@/automation/outbox';
 import { emit, useLocal } from '@/lib/bus';
 import { hasPhone } from '@/lib/privacy';
-import { Icon } from '@/ui/Icon';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import type { Action, AgentReply } from '@/brain/agent/types';
+import { Icon, type IconName } from '@/ui/Icon';
+import { runAction, snapshot } from './oasisAgent';
 import { OasisMark } from '@/solve/OasisMark';
 import { OasisLoader } from './OasisLoader';
 import { Glyph } from '@/ui/Glyph';
@@ -78,30 +82,72 @@ export function OasisFab({ onOpen, away }: { onOpen: () => void; away?: boolean 
   );
 }
 
-type Turn = { id: number; who: 'me' | 'oasis'; text: string; note?: string };
+type Turn = { id: number; who: 'me' | 'oasis'; text: string; note?: string; reply?: AgentReply };
 
-/** Ask Oasis anything: one box and a send arrow, like Claude. No sample prompts. Practice: answers stay on this phone. */
-export function Composer() {
+const ACT_ICON: Record<Action['kind'], IconName> = {
+  open: 'chev', metoo: 'metoo', save: 'bookmark', draft_post: 'edit', start_solve: 'bolt', ask_helper: 'users', record: 'check',
+};
+
+/** Under an Oasis answer: small ticks for what it did, one button per change (nothing changes until a tap), then sources. */
+function ReplyParts({ reply, onAct, done }: { reply: AgentReply; onAct: (a: Action) => void; done: Set<string> }) {
+  return (
+    <>
+      {reply.did.length > 0 && (
+        <ul className="oc-did" aria-label="What Oasis did">
+          {reply.did.map((d) => <li key={d}><Icon name="check" size={14} />{d}</li>)}
+        </ul>
+      )}
+      {reply.actions.length > 0 && (
+        <div className="oc-acts">
+          {reply.actions.map((a) => (
+            <button key={a.id} type="button" className={'e-btn sm' + (a.kind === 'start_solve' ? ' oc-solve' : '')} disabled={done.has(a.id)} onClick={() => onAct(a)}>
+              <Icon name={done.has(a.id) ? 'check' : ACT_ICON[a.kind]} size={16} />{a.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {reply.sources.length > 0 && (
+        <p className="oc-src">Sources: {reply.sources.map((s, i) => <span key={s.route}>{i > 0 && ' · '}<Link href={s.route}>{s.title}</Link></span>)}</p>
+      )}
+    </>
+  );
+}
+
+/**
+ * Ask Oasis anything, or ask it to do something: one box and a send arrow, like Claude. No sample prompts.
+ * Oasis reads Echo and offers changes as buttons; a change happens only when the person taps it.
+ */
+export function Composer({ onClose }: { onClose?: () => void }) {
+  const router = useRouter();
+  const path = usePathname() ?? '/';
   const [text, setText] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [done, setDone] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [turns, busy]);
   const grow = () => { const t = box.current; if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 160) + 'px'; } };
+  const act = (a: Action) => {
+    const to = runAction(a);
+    setDone((d) => new Set(d).add(a.id));
+    if (a.kind !== 'metoo' && a.kind !== 'save' && a.kind !== 'record') { onClose?.(); router.push(to); }
+  };
   const send = async () => {
     const q = text.trim();
     if (!q || busy) return;
     if (hasPhone(q)) { setErr('Remove the phone number. Oasis never needs it.'); return; }
     setErr(''); setText(''); setBusy(true);
     requestAnimationFrame(grow);
-    setTurns((x) => [...x, { id: Date.now(), who: 'me', text: q }]);
+    const mine: Turn = { id: Date.now(), who: 'me', text: q };
+    setTurns((x) => [...x, mine]);
     try {
-      const r = await fetch('/api/oasis/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: q }) });
+      const history = [...turns, mine].slice(-10).map((t) => ({ role: t.who === 'me' ? 'user' : 'assistant', text: t.text }));
+      const r = await fetch('/api/oasis/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ turns: history, snapshot: snapshot(path) }) });
       const j = await r.json();
       if (!r.ok) setErr(j.error ?? 'Oasis could not answer.');
-      else setTurns((x) => [...x, { id: Date.now() + 1, who: 'oasis', text: j.answer.text, note: j.answer.note }]);
+      else setTurns((x) => [...x, { id: Date.now() + 1, who: 'oasis', text: j.reply.text, note: j.reply.note, reply: j.reply }]);
     } catch { setErr('Oasis is offline. Try again.'); }
     setBusy(false);
   };
@@ -112,7 +158,11 @@ export function Composer() {
           {turns.map((t) => (
             <li key={t.id} className={'oc-turn ' + t.who}>
               {t.who === 'oasis' && <span className="oc-av" aria-hidden="true"><OasisMark size={18} /></span>}
-              <div><p>{t.text}</p>{t.note && <small>{t.note}</small>}</div>
+              <div>
+                <p>{t.text}</p>
+                {t.reply && <ReplyParts reply={t.reply} onAct={act} done={done} />}
+                {t.note && <small>{t.note}</small>}
+              </div>
             </li>
           ))}
         </ol>
@@ -182,7 +232,7 @@ export function OasisSheet({ onClose, children }: { onClose: () => void; childre
         <div className="oa-head"><h2><OasisMark size={24} />Oasis</h2><button type="button" className="e-ibtn" onClick={onClose} aria-label="Close"><Icon name="close" size={18} /></button></div>
         {children}
         <Outbox />
-        <Composer />
+        <Composer onClose={onClose} />
         <p className="oa-note">Oasis is AI and can be wrong.</p>
       </div>
     </div>

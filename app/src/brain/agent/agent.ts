@@ -1,0 +1,166 @@
+/**
+ * Oasis as an agent: it reads Echo (posts, projects, how every screen works), plans,
+ * and offers the next change as a button. It never changes anything by itself, never moves money
+ * and never sends a message. With no model (no key, or OASIS_MOCK=1) a rule-based planner calls the same tools.
+ */
+import { askRules } from '../ask';
+import type { JsonModel } from '../oasis';
+import { AI_NOTE, hasPhone, plain } from '../safe';
+import { PLATFORM, RULES, SCREENS } from './platform';
+import { runTool, search, TOOLS, type ToolDef, type ToolOut } from './tools';
+import type { Action, AgentReply, AgentResult, AgentTurn, SnapPost, Snapshot, Source } from './types';
+
+export interface ToolCall { id: string; name: string; input: Record<string, unknown> }
+export type Msg =
+  | { role: 'user'; text: string }
+  | { role: 'assistant'; text: string; raw?: unknown }
+  | { role: 'tool'; results: Array<{ id: string; text: string; error?: boolean }> };
+export interface ModelStep { text: string; calls: ToolCall[]; raw?: unknown }
+
+/** Anything that can take one agent step. The real one calls Claude; tests use a script. */
+export interface AgentModel { step(system: string, history: Msg[], tools: ToolDef[]): Promise<ModelStep> }
+
+export const MAX_STEPS = 6;
+const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+const EMERGENCY = /\b(suicide|kill myself|end my life|rape|raped|being abused|beaten|kidnapped|bleeding|unconscious|house on fire)\b/i;
+
+export const AGENT_SYSTEM = (snap: Snapshot) => [
+  'You are Oasis, the agent inside Echo. You know every part of Echo and can use its tools to help the person do anything in it: find and read posts, explain screens and rules, build plans, write posts, start Solve, open paid help.',
+  'How to work:',
+  '- Use read tools freely. Change tools (open_screen, me_too, save_post, draft_post, start_solve, ask_helper, record_result) only offer a button; say so plainly ("Tap Start Solve"). Never say you did a change yourself.',
+  '- Offer at most 3 buttons, the most useful first. Use ids only from tool results.',
+  '- Answer in plain text, no markdown, at most 90 words, simple English for a first-time founder in Rwanda. Concrete, cheap, kind.',
+  '- You cannot pay, move money, send WhatsApp, SMS or email, or contact anyone. If asked, say Echo is in practice mode and offer the closest button.',
+  '- Automate the Solve path: for a project, read it, say the one next step, write what they need (test message, price, poster words, sale message), and when they tell you what happened, use record_result so they do not have to tap through screens.',
+  '- Never write phone numbers or emails. Never invent numbers or facts; say what is not verified. Sample posts are examples.',
+  '',
+  PLATFORM,
+  '',
+  `The person has ${snap.screen || '/'} open. ${snap.signedIn ? 'Signed in.' : 'Not signed in.'} They have ${snap.projects.length} Solve project(s).`,
+].join('\n');
+
+const postOnScreen = (snap: Snapshot): SnapPost | undefined => {
+  const m = /^\/(?:post|solve|help\/ask)\/([A-Za-z0-9_-]+)/.exec(snap.screen);
+  return m ? snap.posts.find((p) => p.id === m[1]) : undefined;
+};
+
+function collect(outs: ToolOut[]) {
+  const did: string[] = [], actions: Action[] = [], sources: Source[] = [];
+  for (const o of outs) {
+    if (o.did && !did.includes(o.did)) did.push(o.did);
+    if (o.action && actions.length < 3 && !actions.some((a) => a.kind === o.action!.kind && a.route === o.action!.route)) actions.push(o.action);
+    for (const s of o.sources ?? []) if (!sources.some((x) => x.route === s.route)) sources.push(s);
+  }
+  return { did, actions, sources: sources.slice(0, 2) };
+}
+
+/** Rule-based agent: picks tools from the words, runs them, and writes a short answer. */
+export async function agentRules(q: string, snap: Snapshot, kit: JsonModel | null = null): Promise<AgentReply> {
+  const t = q.toLowerCase();
+  const here = postOnScreen(snap);
+  const hits = search(snap.posts, q);
+  const target = (/\b(this|it|here)\b/.test(t) && here) || hits[0] || here;
+  const calls: Array<[string, Record<string, unknown>]> = [];
+  let text = '';
+
+  if (/\b(pay|money|mobile money|momo|send (a )?message|whatsapp|sms|text them|email them|contact)\b/.test(t) && !/\bhelper\b/.test(t)) {
+    text = `${RULES[1]} ${RULES[4]}`;
+    if (target) calls.push(['ask_helper', { post_id: target.id }]);
+  } else if (/\b(said yes|said no|said maybe|yes|sold|sales?)\b/.test(t) && /\d|\b(one|two|three|four|five)\b/.test(t) && (here?.mine.solving || snap.projects.length)) {
+    const n = (re: RegExp) => { const m = re.exec(t); if (!m) return 0; const w = m[1]; return Number(w) || Math.max(0, ['zero', 'one', 'two', 'three', 'four', 'five'].indexOf(w)); };
+    const num = '(\\d+|one|two|three|four|five)';
+    const res = { yes: n(new RegExp(`${num}\\s+(?:people\\s+)?(?:said\\s+)?yes`)), maybe: n(new RegExp(`${num}\\s+(?:people\\s+)?(?:said\\s+)?maybe`)), no: n(new RegExp(`${num}\\s+(?:people\\s+)?(?:said\\s+)?no\\b`)),
+      sold: n(new RegExp(`sold\\s+${num}`)) || n(new RegExp(`${num}\\s+(?:sales|sold)`)), price: n(/(?:at|for|rwf)\s*(\d{2,7})/) };
+    const pid = here?.mine.solving ? here.id : snap.projects[0].id;
+    calls.push(['record_result', { post_id: pid, ...res }]);
+    text = 'Got it. Tap Add to project and Oasis adds it to your counts, so you skip the tapping.';
+  } else if (/\bme too\b/.test(t) && target) {
+    calls.push(['read_post', { post_id: target.id }], ['me_too', { post_id: target.id }]);
+    text = `Tap Me too to add your voice to “${target.title}”. More voices help it get solved.`;
+  } else if (/\bsave\b/.test(t) && target) {
+    calls.push(['save_post', { post_id: target.id }]);
+    text = `Tap Save post to keep “${target.title}” on your profile.`;
+  } else if (/\b(helper|expert|hire|pay someone)\b/.test(t) && target) {
+    calls.push(['ask_helper', { post_id: target.id }]);
+    text = `Tap Pay a helper to ask an expert about “${target.title}”. ${RULES[1]}`;
+  } else if (/\b(my projects?|progress|next step|where am i)\b/.test(t)) {
+    calls.push(['my_projects', {}]);
+    const p = snap.projects;
+    text = p.length ? `You have ${p.length} project${p.length > 1 ? 's' : ''}. ${p.slice(0, 3).map((x) => `${x.title}: ${x.next} (${x.pct}%)`).join('. ')}.` : 'You have no Solve project yet. Find a problem and tap Solve.';
+    for (const x of p.slice(0, 2)) calls.push(['open_screen', { route: `/solve/${x.id}`, label: 'Open project' }]);
+    if (!p.length) calls.push(['open_screen', { route: '/discover', label: 'Find a problem' }]);
+  } else if (/\b(write|draft|help me post|post this|post about|new post|make a post)\b/.test(t)) {
+    const body = q.replace(/^.*?\b(write|draft|help me post|post this|post about|new post|make a post)\b(\s+(a\s+)?(post\s+)?(about|that|:)?)?\s*/i, '').trim();
+    const draft = body.length >= 8 ? body[0].toUpperCase() + body.slice(1) : '';
+    if (draft) { calls.push(['draft_post', { text: draft, area: '', topic: '' }]); text = 'I wrote it as a post. Tap Open draft, add a photo if you have one, check the words and tap Share.'; }
+    else { calls.push(['open_screen', { route: '/new', label: 'Post a problem' }]); text = 'Tell me the problem in one or two sentences and I will write the post. Or tap Post a problem.'; }
+  } else if (/\b(plan|idea|how (do|can) i (fix|solve|start))\b/.test(t) && target) {
+    calls.push(['plan_problem', { post_id: target.id }], ['start_solve', { post_id: target.id }]);
+  } else if (/\b(solve|start|fix it|work on)\b/.test(t) && target) {
+    calls.push(['start_solve', { post_id: target.id }]);
+    text = `Tap ${target.mine.solving ? 'Continue' : 'Start'} Solve. Oasis plans each step for “${target.title}”; you tap what happened.`;
+  } else if (/\b(find|show|search|look for|posts?|problems?|who else)\b/.test(t)) {
+    calls.push(['find_posts', { query: q, topic: '', area: '' }]);
+    text = hits.length ? `I found ${hits.length}. Closest: “${hits[0].title}”${hits[0].area ? ` in ${hits[0].area}` : ''}, ${hits[0].metoo} said me too.` : 'I found no post like that. You can post it yourself.';
+    for (const p of hits.slice(0, 2)) calls.push(['open_screen', { route: `/post/${p.id}`, label: p.title.split(/\s+/).slice(0, 3).join(' ') }]);
+    if (!hits.length) calls.push(['open_screen', { route: '/new', label: 'Post a problem' }]);
+  } else if (/\b(how|what|where|why|explain|can i|does)\b/.test(t) && SCREENS.some((s) => s.words.some((w) => t.includes(w)))) {
+    const sc = SCREENS.find((s) => s.words.some((w) => t.includes(w)))!;
+    calls.push(['explain_echo', { topic: q }], ['open_screen', { route: sc.route, label: `Open ${sc.name}` }]);
+    text = `${sc.name}: ${sc.what}`;
+  }
+
+  const outs: ToolOut[] = [];
+  for (const [name, input] of calls) outs.push(await runTool(name, input, snap, kit));
+  const plan = calls.findIndex(([n]) => n === 'plan_problem');
+  if (plan >= 0 && !outs[plan].error) {
+    const k = JSON.parse(outs[plan].text) as { idea?: { title?: string; how?: string }; say?: string; week?: string[] };
+    text = `Cheapest first fix: ${k.idea?.title}. ${k.idea?.how ?? ''} First, send this to 5 people: “${k.say}” Tap Start Solve and Oasis takes you step by step.`;
+  }
+  if (!text) return { ...askReply(q), sources: here ? [{ title: here.title, route: `/post/${here.id}` }] : [] };
+  return { text, ...collect(outs), note: AI_NOTE, fallback: true };
+}
+
+const askReply = (q: string): AgentReply => {
+  const a = askRules(q);
+  return { text: a.text, did: [], actions: [], sources: [], note: AI_NOTE, fallback: true };
+};
+
+/** Run the agent: up to MAX_STEPS model steps, read tools run, change tools become buttons. */
+export async function runAgent(turns: AgentTurn[], snap: Snapshot, model: AgentModel | null, kit: JsonModel | null = null): Promise<AgentResult> {
+  const clean = turns.slice(-10).map((x) => ({ role: x.role, text: plain(x.text, 1200).trim() })).filter((x) => x.text);
+  const last = clean[clean.length - 1];
+  if (!last || last.role !== 'user') return { ok: false, message: 'Ask Oasis something.' };
+  const raw = String(turns[turns.length - 1]?.text ?? '');
+  if (last.text.length < 2) return { ok: false, message: 'Ask a bit more.' };
+  if (hasPhone(raw) || EMAIL.test(raw)) return { ok: false, message: 'Remove the phone number or email. Oasis never needs them.' };
+  if (EMERGENCY.test(raw)) return { ok: true, reply: { text: 'This sounds urgent. If someone is in danger, call 112 (Rwanda emergency) now. Echo is not an emergency service.', did: [], actions: [], sources: [], note: AI_NOTE } };
+  if (!model) return { ok: true, reply: await agentRules(last.text, snap, kit) };
+
+  // The API wants the conversation to start with the person.
+  const first = clean.findIndex((x) => x.role === 'user');
+  const history: Msg[] = clean.slice(first).map((x) => (x.role === 'user' ? { role: 'user', text: x.text } : { role: 'assistant', text: x.text }));
+  const system = AGENT_SYSTEM(snap);
+  const outs: ToolOut[] = [];
+  try {
+    for (let i = 0; i < MAX_STEPS; i++) {
+      const step = await model.step(system, history, TOOLS);
+      history.push({ role: 'assistant', text: step.text, raw: step.raw });
+      if (!step.calls.length) {
+        const text = plain(step.text, 1200).trim();
+        if (!text) break;
+        return { ok: true, reply: { text, ...collect(outs), note: AI_NOTE } };
+      }
+      const results = [];
+      for (const c of step.calls) {
+        const o = await runTool(c.name, c.input ?? {}, snap, kit);
+        outs.push(o);
+        results.push({ id: c.id, text: o.text.slice(0, 6000), error: o.error });
+      }
+      history.push({ role: 'tool', results });
+    }
+  } catch { /* fall through to the rules */ }
+  const rules = await agentRules(last.text, snap, kit);
+  const got = collect(outs);
+  return { ok: true, reply: { ...rules, did: got.did.length ? got.did : rules.did, actions: got.actions.length ? got.actions : rules.actions } };
+}
