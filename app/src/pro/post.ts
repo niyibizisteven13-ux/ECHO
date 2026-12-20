@@ -1,11 +1,11 @@
 import { emptyEvidence } from '@/evidence/types';
-import { parseLink, PLATFORM_NAME, type Embed } from '@/lib/embed';
+import { parseLink, PLATFORM_NAME, RATIOS, type Embed } from '@/lib/embed';
 import { hasPhone } from '@/lib/privacy';
 import type { Category, StoredProblem } from '@/lib/problems';
 import { guessCategory } from '@/lib/report';
 
 /** What a contributor fills in on the dashboard's Post screen. */
-export interface LinkDraft { link: string; title: string; text: string; area: string; topic: Category | '' }
+export interface LinkDraft { link: string; title: string; text: string; area: string; topic: Category | ''; ratio?: number }
 export const EMPTY_DRAFT: LinkDraft = { link: '', title: '', text: '', area: '', topic: '' };
 
 export const TITLE_MIN = 8;
@@ -48,7 +48,7 @@ export function makeLinkPost(d: LinkDraft, by: Poster, now = Date.now()): LinkPo
       area: area.slice(0, 40) || undefined, category: d.topic || guessCategory(`${title} ${text}`),
       anon: false, origin: 'social',
       source: { name: by.name, url: link.embed.url, verified: by.verified, contributor: true },
-      media: { kind: 'embed', embed: link.embed },
+      media: { kind: 'embed', embed: RATIOS.some(([x]) => x === d.ratio) ? { ...link.embed, ratio: d.ratio } : link.embed },
       evidence: emptyEvidence(),
     },
   };
