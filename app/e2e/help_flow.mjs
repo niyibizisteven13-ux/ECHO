@@ -18,7 +18,7 @@ const outbox = () => pg.evaluate(() => JSON.parse(localStorage.getItem('echo:out
 await pg.goto(BASE + '/post/seed-print');
 await pg.evaluate(() => localStorage.clear());
 await pg.reload(); await pg.waitForTimeout(800);
-await pg.locator('.f-card').first().getByRole('button', { name: 'Solve' }).click();
+await pg.locator('.f-card').first().getByRole('button', { name: 'Start' }).click();
 await pg.getByRole('button', { name: /Pay a helper/ }).click();
 await pg.waitForURL(/\/help\/ask\//); await pg.waitForTimeout(500);
 const aline = pg.getByRole('button', { name: /^Aline M\./ });

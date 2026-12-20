@@ -78,7 +78,8 @@ if (!/yours 4/.test(await rate.getAttribute('aria-label'))) fail('my rating not 
 await card.getByRole('button', { name: 'Ask Oasis about this' }).click();
 const first = pg.locator('.oc-turn.oasis').first();
 await first.waitFor({ timeout: 15000 });
-if (!/Cheapest first fix/.test(await first.innerText())) fail('Oasis did not read the post');
+if (!/WASAC Group is in charge/.test(await first.innerText())) fail('Oasis did not read the post in context (water -> WASAC)');
+if (!(await first.getByRole('button', { name: 'Write the letter' }).count())) fail('no Write the letter from Oasis');
 if (!(await first.getByRole('button', { name: /Start Solve|Continue Solve/ }).count())) fail('no Solve button from Oasis');
 if (await pg.locator('.oa-sh .oa-list').count()) fail('post Oasis should not show the outbox');
 if (SHOTS) { await pg.waitForTimeout(700); await pg.screenshot({ path: SHOTS + '/5-oasis-on-post.png' }); }
@@ -87,7 +88,7 @@ await pg.waitForURL(/\/solve\/seed-water/); await pg.waitForTimeout(1500);
 if (SHOTS) await pg.screenshot({ path: SHOTS + '/6-solve-one-screen.png' });
 if (!(await pg.getByLabel('Tell Oasis what happened').count())) fail('no Tell Oasis box on Solve');
 if (!(await pg.getByRole('button', { name: 'Pay a helper' }).count())) fail('no Pay a helper on Solve');
-console.log('PASS: post -> 5 stars next to Me too (saved) -> Oasis reads the post -> Start Solve -> one screen with Tell Oasis and help');
+console.log('PASS: post -> 5 stars next to Me too (saved) -> Oasis reads the post (WASAC in charge, Write the letter) -> Start Solve -> one screen with Tell Oasis and help');
 
 if (errs.length) fail('page errors: ' + errs.join('; '));
 await b.close();
