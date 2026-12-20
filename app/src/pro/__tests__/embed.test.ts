@@ -13,6 +13,8 @@ describe('links from other apps', () => {
     expect(s.shape).toBe('tall');
     expect(aspectOf(s)).toBe('9 / 16');
     expect(aspectOf(parseLink('https://youtu.be/abcDEF12345')!)).toBe('16 / 9');
+    expect(aspectOf(parseLink('https://www.tiktok.com/@a/video/7351234567890123456')!)).toBe('9 / 16');
+    expect(aspectOf(parseLink('https://www.instagram.com/reel/C1a2b3/')!)).toBe('9 / 16');
   });
 
   it('reads TikTok, Instagram, Facebook, X and Threads', () => {
@@ -78,5 +80,30 @@ describe('dashboard post', () => {
     expect(checkLink('')).toMatchObject({ ok: false });
     expect(checkLink('www.youtube.com/watch?v=abcDEF12345')).toEqual({ ok: false, message: 'Link must start with https://' });
     expect(makeLinkPost({ ...d, title: 'Hi' }, me)).toMatchObject({ ok: false, field: 'title' });
+  });
+});
+
+describe('every video shape', () => {
+  it('snaps a measured size to the nearest common shape and uses it for video players', async () => {
+    const { snapRatio, aspectOf, ratioLabel, ratioNum } = await import('@/lib/embed');
+    expect(snapRatio(200, 113)).toBeCloseTo(16 / 9);
+    expect(snapRatio(113, 200)).toBeCloseTo(9 / 16);
+    expect(snapRatio(480, 360)).toBeCloseTo(4 / 3);
+    expect(snapRatio(500, 500)).toBe(1);
+    expect(snapRatio(2560, 1080)).toBeCloseTo(21 / 9);
+    expect(snapRatio('x', 1)).toBeUndefined();
+    const old = { ...parseLink('https://youtu.be/abcDEF12345')!, ratio: 4 / 3 };
+    expect(aspectOf(old)).toBe(String(4 / 3));
+    expect(ratioLabel(old)).toBe('4:3');
+    expect(ratioNum(parseLink('https://www.tiktok.com/@a/video/7351234567890123456')!)).toBeCloseTo(9 / 16);
+    // Instagram's player has its own name bar, so it keeps its fixed box.
+    expect(aspectOf({ ...parseLink('https://www.instagram.com/p/C1a2b3/')!, ratio: 1 })).toBe('4 / 6');
+  });
+
+  it('keeps the shape from the platform on the post', () => {
+    const r = makeLinkPost({ link: 'https://youtu.be/abcDEF12345', title: 'An old film about water', text: '', area: '', topic: '', ratio: 4 / 3 }, { name: 'A', verified: false });
+    expect(r.ok && r.post.media?.kind === 'embed' && r.post.media.embed.ratio).toBeCloseTo(4 / 3);
+    const bad = makeLinkPost({ link: 'https://youtu.be/abcDEF12345', title: 'An old film about water', text: '', area: '', topic: '', ratio: 7 }, { name: 'A', verified: false });
+    expect(bad.ok && bad.post.media?.kind === 'embed' && bad.post.media.embed.ratio).toBeFalsy();
   });
 });

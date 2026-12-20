@@ -17,6 +17,8 @@ export interface Embed {
   shape: 'wide' | 'tall' | 'post';
   /** Facebook and Threads need the author's handle or the full link to build the player. */
   extra?: string;
+  /** The video's real width over height, when the platform says (old 4:3 videos, square clips, 21:9 films). */
+  ratio?: number;
 }
 
 export const PLATFORM_NAME: Record<Platform, string> = {
@@ -121,13 +123,44 @@ export function playerSrc(e: Embed): string | null {
   }
 }
 
-/** Width over height of the player box. Each platform's own player fills it. */
+/**
+ * Width over height of the player box, each platform's own shape: YouTube 16:9; TikTok, Shorts, reels and
+ * Facebook reels 9:16; an Instagram post 4:5 plus its name bar and buttons; posts from X, Threads and Facebook
+ * about as tall as wide.
+ */
 export function aspectOf(e: Embed): string {
+  if (e.ratio && hasOwnRatio(e)) return `${e.ratio}`;
   if (e.shape === 'wide') return '16 / 9';
-  if (e.shape === 'tall') return e.platform === 'instagram' ? '9 / 15' : '9 / 16';
+  if (e.shape === 'tall') return '9 / 16';
   if (e.platform === 'instagram') return '4 / 6';
-  return '1 / 1';
+  return '4 / 5';
+}
+
+/** Players that are only the video (no name bar or caption around it) take the video's own shape. */
+export const hasOwnRatio = (e: Embed) => e.platform === 'youtube' || e.platform === 'tiktok' || (e.platform === 'facebook' && e.shape !== 'post');
+
+/** Common shapes, tallest to widest. A measured size snaps to the nearest, so cards line up. */
+export const RATIOS: Array<[number, string]> = [[9 / 16, '9:16'], [2 / 3, '2:3'], [3 / 4, '3:4'], [4 / 5, '4:5'], [1, '1:1'], [4 / 3, '4:3'], [3 / 2, '3:2'], [16 / 9, '16:9'], [21 / 9, '21:9']];
+export function snapRatio(w: unknown, h: unknown): number | undefined {
+  const a = Number(w), b = Number(h);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) return undefined;
+  const r = a / b;
+  return RATIOS.reduce((best, [x]) => (Math.abs(Math.log(x / r)) < Math.abs(Math.log(best / r)) ? x : best), RATIOS[0][0]);
+}
+
+/** The shape's name, for the preview: "16:9", "9:16". */
+export function ratioLabel(e: Embed): string {
+  if (e.ratio && hasOwnRatio(e)) return RATIOS.find(([x]) => x === e.ratio)?.[1] ?? '16:9';
+  if (e.shape === 'wide') return '16:9';
+  if (e.shape === 'tall') return '9:16';
+  return e.platform === 'instagram' ? '4:5' : 'Post';
 }
 
 /** Is it a video (play) or a post (read)? Used for the label and the frame's name. */
 export const isVideo = (e: Embed) => e.shape !== 'post' || e.platform === 'tiktok';
+
+/** The box shape as a number (width over height), for sizing the box on short screens. */
+export function ratioNum(e: Embed): number {
+  const [w, h = '1'] = aspectOf(e).split('/');
+  return Number(w) / Number(h);
+}

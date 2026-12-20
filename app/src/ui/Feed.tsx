@@ -14,6 +14,7 @@ import { Icon } from './Icon';
 import { Media } from './Media';
 import { EmbedSource } from './Embed';
 import { PLATFORM_NAME } from '@/lib/embed';
+import { loadAnalyses, verdictLabel } from '@/pro/analysis';
 import { BackSheet, EvidenceSheet, ProofSheet, SolveSheet } from './sheets';
 import { StorySheet } from './StorySheet';
 import { ago, usePost } from './usePost';
@@ -37,6 +38,7 @@ export function Card({ p }: { p: StoredProblem }) {
   const account = useAccount();
   const tools = toolsOf(account);
   const adopted = useLocal(() => loadAdoptions(p.id), [], [p.id]);
+  const analyses = useLocal(() => loadAnalyses(p.id), [], [p.id]);
   const mineOn = !!account && adopted.some((x) => x.by === (account.org || account.name));
   const [burst, setBurst] = useState(0);
   const last = useRef(0);
@@ -87,6 +89,10 @@ export function Card({ p }: { p: StoredProblem }) {
       {adopted.length > 0 && (
         <p className="f-on"><span aria-hidden="true"><Em>{"🤝 "}</Em></span>{adopted.map((a, i) => <span key={a.by}>{i > 0 && ', '}{a.by}{a.verified && <Verified size={14} />}</span>)} {adopted.length > 1 ? 'are' : 'is'} on it
           {adopted.some((a) => !a.verified) && <small> · not verified</small>}</p>
+      )}
+      {analyses.length > 0 && (
+        <p className="f-on f-an"><Icon name="evidence" size={16} /><span>{analyses[0].by}{analyses[0].verified && <Verified size={14} />}: <b>{verdictLabel(analyses[0].verdict)}</b>
+          {analyses[0].text && <> · {analyses[0].text}</>}{analyses.length > 1 && <small> · {analyses.length - 1} more</small>}</span></p>
       )}
       <div className="f-text">
         <h2 className="f-title">{p.title}</h2>
