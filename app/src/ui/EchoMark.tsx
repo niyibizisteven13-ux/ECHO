@@ -2,41 +2,53 @@
 import { useId } from 'react';
 
 /**
- * The Echo logo, Steven's design (Dec 2026): a thinking face (🤔) on a seven-colour rainbow.
- * The seven colours live only in logos (tokens.css --brand-1..7); the app itself stays black and white.
- * `mono` draws only the face in the current text colour, for places that must stay one colour.
+ * The Echo logo, Steven's design (Dec 20, 2026): a white thinking speech bubble with a hand, on a three-colour
+ * gradient (indigo, magenta violet, amber coral). The face is cut out of the bubble, so the gradient shows through.
+ * The three colours live only in logos (tokens.css --brand-1..3); the app itself stays black and white.
+ * `mono` draws only the bubble in the current text colour, for places that must stay one colour.
  */
-const STOPS = [0, 18, 36, 54, 72, 88, 100];
-const HAND = 'M176 286C188 286 195 296 193 314L190 336L276 314C291 310 300 328 285 336L234 354C246 355 250 370 238 377L228 381C240 383 243 397 231 404L220 409C228 413 227 424 215 429L182 439C146 446 124 422 128 386C131 364 144 348 158 334L160 304C161 292 168 286 176 286Z';
+const BUBBLE = 'M256 100C346 100 416 168 416 254C416 306 390 352 350 380L360 426C362 434 354 440 346 436L298 408C284 411 270 412 256 412C166 412 96 344 96 254C96 168 166 100 256 100Z';
+const HAND = 'M176 294C188 294 194 304 192 322L188 344L276 322C292 318 300 338 284 346L236 362C248 364 250 380 238 386L228 390C240 392 242 406 230 412L218 418C226 422 224 434 212 438L180 446C146 452 126 428 130 392C133 370 146 354 158 340L160 312C161 300 168 294 176 294Z';
 
-export function Face({ ink }: { ink: string }) {
+function Mark({ id, ink }: { id: string; ink: string }) {
   return (
-    <g fill={ink}>
-      <g fill="none" stroke={ink} strokeLinecap="round">
-        <path strokeWidth="26" d="M129.5 344.2A154 154 0 1 1 251.5 409.9" />
-        <path strokeWidth="18" d="M168 188Q198 172 228 186" />
-        <path strokeWidth="18" d="M278 190Q308 180 338 192" />
-        <path strokeWidth="17" d="M218 286Q254 274 288 294" />
+    <>
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+        <rect width="512" height="512" fill="white" />
+        <g fill="none" stroke="black" strokeLinecap="round">
+          <path strokeWidth="15" d="M176 164Q204 148 230 162" />
+          <path strokeWidth="15" d="M282 168Q310 176 334 166" />
+          <path strokeWidth="14" d="M218 282Q254 274 288 292" />
+          <path strokeWidth="24" strokeLinejoin="round" d={HAND} />
+        </g>
+        <ellipse cx="208" cy="212" rx="17" ry="22" fill="black" />
+        <ellipse cx="304" cy="222" rx="17" ry="22" fill="black" />
+      </mask>
+      <g mask={`url(#${id})`} fill={ink}>
+        <path d={BUBBLE} />
+        <path d={HAND} />
       </g>
-      <ellipse cx="200" cy="226" rx="18" ry="22" />
-      <ellipse cx="304" cy="226" rx="18" ry="22" />
-      <path d={HAND} />
-    </g>
+    </>
   );
 }
 
 export function EchoMark({ size = 28, mono = false }: { size?: number; mono?: boolean }) {
   const id = 'eg' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  if (mono) return <svg viewBox="0 0 512 512" width={size} height={size} aria-hidden="true" style={{ flex: 'none' }}><Face ink="currentColor" /></svg>;
   return (
     <svg viewBox="0 0 512 512" width={size} height={size} aria-hidden="true" style={{ flex: 'none' }}>
-      <defs>
-        <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="100%">
-          {STOPS.map((o, i) => <stop key={o} offset={`${o}%`} stopColor={`var(--brand-${i + 1})`} />)}
-        </linearGradient>
-      </defs>
-      <rect width="512" height="512" rx="116" fill={`url(#${id})`} />
-      <Face ink="var(--logo-ink)" />
+      {!mono && (
+        <>
+          <defs>
+            <linearGradient id={id + 'g'} x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stopColor="var(--brand-1)" />
+              <stop offset="52%" stopColor="var(--brand-2)" />
+              <stop offset="100%" stopColor="var(--brand-3)" />
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="116" fill={`url(#${id}g)`} />
+        </>
+      )}
+      <Mark id={id + 'm'} ink={mono ? 'currentColor' : 'var(--logo-ink)'} />
     </svg>
   );
 }

@@ -45,8 +45,8 @@ describe('design tokens', () => {
     const coloured = [...new Set(Object.entries(T).filter(([k, v]) => !k.startsWith('--brand-') && sat(v) > 12).map(([, v]) => v.toLowerCase()))];
     expect(coloured.sort()).toEqual(['#15803d', '#22c55e', '#4ca3ff'].sort());
   });
-  it('the logo has exactly seven brand colours, and only logos use them', () => {
-    expect(Object.keys(T).filter((k) => k.startsWith('--brand-'))).toHaveLength(7);
+  it('the logo has exactly three brand colours, and only logos use them', () => {
+    expect(Object.keys(T).filter((k) => k.startsWith('--brand-'))).toHaveLength(3);
     const ui = readFileSync(join(__dirname, '..', 'ui.css'), 'utf8');
     expect(ui).not.toMatch(/--brand-/);
   });

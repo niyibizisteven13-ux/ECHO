@@ -67,15 +67,11 @@
   --oasis-muted: #71717a;
   --oasis-grid: #18181b0a;
 
-  /* brand: the seven colours of the Echo logo, from Steven's design (Dec 2026). Logos only, never UI. */
-  --logo-ink: #111111;
-  --brand-1: #ff2a6d;
-  --brand-2: #ff7a00;
-  --brand-3: #ffd600;
-  --brand-4: #00d26a;
-  --brand-5: #00b2ff;
-  --brand-6: #4d4dff;
-  --brand-7: #b026ff;
+  /* brand: the three colours of the Echo logo, from Steven's design (Dec 20, 2026). Logos only, never UI. */
+  --logo-ink: #ffffff;
+  --brand-1: #3b42d6;
+  --brand-2: #9e3b96;
+  --brand-3: #f29f58;
 
   /* text cards for posts: three greys (white text) and white (black text) */
   --card-1: #000000;
