@@ -6,7 +6,10 @@ import type { Kit, Problem } from '@/brain/types';
 import { record, solveEvents } from '@/automation/outbox';
 import { OasisButton, OasisSheet } from '@/ui/Oasis';
 import { OasisLoader } from '@/ui/OasisLoader';
-import { back, coachContext, initState, kind, money, pct, type SolveState } from './engine';
+import { back, coachContext, initState, kind, money, pct, SOLVE_KEY, type SolveState } from './engine';
+import { fetchPostPlan, loadRead } from '@/lib/postPlan';
+import { useLocal } from '@/lib/bus';
+import { ReadDetails } from '@/ui/VideoRead';
 import { answer, applyResult, autoPlan, oneStep, quiet, type Action } from './one';
 import { parseResult, resultText } from '@/brain/agent/parse';
 import { hasPhone } from '@/lib/privacy';
@@ -17,7 +20,7 @@ import { teamPlan } from '@/contributors/plan';
 import { Icon } from '@/ui/Icon';
 import { Glyph } from '@/ui/Glyph';
 
-const KEY = (id: string) => `echo:solve:${id}`;
+const KEY = SOLVE_KEY;
 const WA = (t: string) => 'https://wa.me/?text=' + encodeURIComponent(t);
 const CLAUDE = (t: string) => 'https://claude.ai/new?q=' + encodeURIComponent(t);
 
@@ -45,7 +48,8 @@ function Panel({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-function PlanView({ k }: { k: Kit }) {
+function PlanView({ k, id }: { k: Kit; id: string }) {
+  const read = useLocal(() => loadRead(id)?.read ?? null, null, [id]);
   const rows: Array<[string, string, string | undefined]> = [
     ['👥', 'Who', k.who],
     ['💡', 'Fix', k.idea.title],
@@ -56,7 +60,8 @@ function PlanView({ k }: { k: Kit }) {
   return (
     <>
       <ul className="o1plan">{rows.filter((r) => r[2]).map(([i, a, b]) => <li key={a}><span aria-hidden="true"><Glyph e={i} size={20} /></span><small>{a}</small><b>{b}</b></li>)}</ul>
-      <p className="cnote">{k.fallback ? 'Starter plan. ' : ''}Oasis is AI and can be wrong.</p>
+      {read ? <><h3 className="oa-h">From the video</h3><p>{read.summary}</p><ReadDetails r={read} /></>
+        : <p className="cnote">{k.fallback ? 'Starter plan. ' : ''}Oasis is AI and can be wrong.</p>}
     </>
   );
 }
@@ -136,11 +141,10 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
   useEffect(() => {
     if (!needKit || asked.current) return;
     asked.current = true;
-    fetch('/api/oasis/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(problem) })
-      .then((r) => r.json())
-      .then((j) => { if (j.kit) setS((x) => (x ? autoPlan(x, j.kit as Kit) : x)); else setOffline(true); })
-      .catch(() => setOffline(true));
-  }, [needKit, problem]);
+    // Usually ready already: Oasis planned at posting. If not, the same server step runs now (and reads the video).
+    fetchPostPlan({ ...problem, id, at: 0 })
+      .then((j) => { if (j) setS((x) => (x ? autoPlan(x, j.kit) : x)); else setOffline(true); });
+  }, [needKit, problem, id]);
 
   if (!s) return null;
   const k = kind(s);
@@ -209,7 +213,7 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
         )}
       </footer>
 
-      {sheet === 'plan' && s.kit && <Panel title="Oasis plan" onClose={() => setSheet(null)}><PlanView k={s.kit} /></Panel>}
+      {sheet === 'plan' && s.kit && <Panel title="Oasis plan" onClose={() => setSheet(null)}><PlanView k={s.kit} id={id} /></Panel>}
       {sheet === 'coach' && <OasisSheet onClose={() => setSheet(null)}><h3 className="oa-h">Next</h3><CoachView coach={coach} busy={busy} /></OasisSheet>}
       {sheet === 'msg' && st.action && <Panel title="Message by Oasis" onClose={() => setSheet(null)}><p className="o1msg">{st.action.text}</p><p className="cnote">Oasis is AI and can be wrong.</p></Panel>}
     </div>

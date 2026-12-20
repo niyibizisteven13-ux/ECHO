@@ -39,6 +39,9 @@ export const CHIP: Record<MissionKind, string> = {
   fix: '🔧 Improve', grow: '🚀 Grow',
 };
 
+/** Where a problem's Solve progress is kept on this phone. */
+export const SOLVE_KEY = (id: string) => `echo:solve:${id}`;
+
 export function initState(p: Problem): SolveState {
   const m = problemModel(p);
   return {

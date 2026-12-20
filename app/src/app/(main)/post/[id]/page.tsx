@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Card, Feed } from '@/ui/Feed';
 import { Tile } from '@/ui/Tile';
+import { VideoRead } from '@/ui/VideoRead';
 import { Empty, TopBar } from '@/ui/TopBar';
 import { useProblems } from '@/ui/hooks';
 
@@ -16,7 +17,7 @@ export default function PostPage() {
   return (
     <div className="f-page pd">
       <TopBar title="Post" />
-      <div className="pd-one"><Card p={p} full /></div>
+      <div className="pd-one"><Card p={p} full />{p.media?.kind === 'embed' && <VideoRead id={p.id} />}</div>
       <h2 className="f-more">More</h2>
       <div className="pd-feed"><Feed posts={others} /></div>
       <div className="g-grid pd-grid">{others.map((x) => <Tile key={x.id} p={x} />)}</div>

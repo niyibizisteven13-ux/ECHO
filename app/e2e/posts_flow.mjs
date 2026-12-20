@@ -65,6 +65,14 @@ await pg.getByRole('button', { name: 'Share', exact: true }).click();
 await pg.waitForURL(/\/post\//);
 const yt = await pg.locator('.f-media iframe').first().getAttribute('src');
 if (!yt?.startsWith('https://www.youtube-nocookie.com/embed/abcDEF12345')) fail('feed is not YouTube\'s player: ' + yt);
+// Oasis read the video on the server the moment it was shared, and the Solve plan is ready before Solve is opened.
+const vr = pg.locator('section.vr');
+await vr.waitFor({ timeout: 15000 });
+await vr.locator('.vr-head').click();
+if (!(await vr.getByText(/Oasis did not watch the video\. Oasis is AI and can be wrong\./).count())) fail('video read does not say its limits');
+const postId = pg.url().split('/post/')[1];
+const solved = await pg.evaluate((id) => JSON.parse(localStorage.getItem('echo:solve:' + id) || 'null'), postId);
+if (!solved?.kit || !(solved.pi >= 1)) fail('Solve plan was not made at posting');
 
 // 3. Document link
 await pg.goto(BASE + '/new'); await pg.waitForTimeout(600);

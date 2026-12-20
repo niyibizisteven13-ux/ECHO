@@ -14,6 +14,7 @@ import { bakePhoto, loadImage } from '@/lib/photoEdit';
 import { CATEGORIES, loadMine, saveMine, type Category } from '@/lib/problems';
 import { CAT_EMOJI, guessCategory, makeReport } from '@/lib/report';
 import { loadContact } from '@/lib/contact';
+import { planOnPost } from '@/lib/postPlan';
 import { OFFER_LABEL, PITCH_WARNING, type OfferKind } from '@/lib/offers';
 import { hasPhone } from '@/lib/privacy';
 import type { Draft } from '@/lib/draft';
@@ -101,6 +102,8 @@ export function ShareStep({ d, set, onBack, onDone }: {
       : base;
     saveMine([p, ...loadMine()]);
     record(postEvents(p.id, p, p.at), p.title, p.at);
+    // Oasis starts at once, on the server: reads the video, researches it and plans Solve. The person does not wait.
+    void planOnPost(p);
     // Once: where Echo's bot sends replies and updates about this post.
     onDone(p.id, !loadContact());
   };
