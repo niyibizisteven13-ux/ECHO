@@ -14,7 +14,7 @@ const fail = (m) => { console.error('FAIL', m); process.exit(1); };
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
 const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));
-await pg.route(/youtube|ytimg|tiktok|instagram|facebook|twitter|threads/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>player</body></html>' }));
+await pg.route(/^https:\/\/[^/]*(youtube|ytimg|tiktok|instagram|facebook|twitter|threads)/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>player</body></html>' }));
 await pg.route(/\/api\/embed/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ title: 'Solar dryer for mangoes at Rubavu market', author: 'Rubavu Farmers', ratio: 9 / 16 }) }));
 
 await pg.goto(BASE + '/');
@@ -73,6 +73,13 @@ if (!(await vr.getByText(/Oasis did not watch the video\. Oasis is AI and can be
 const postId = pg.url().split('/post/')[1];
 const solved = await pg.evaluate((id) => JSON.parse(localStorage.getItem('echo:solve:' + id) || 'null'), postId);
 if (!solved?.kit || !(solved.pi >= 1)) fail('Solve plan was not made at posting');
+// The reading lives on the server: another phone (local copy gone) gets it from there.
+const stored = await pg.evaluate(async () => (await fetch('/api/oasis/video?url=' + encodeURIComponent('https://www.youtube.com/shorts/abcDEF12345'))).status);
+const body = await pg.evaluate(async () => (await fetch('/api/oasis/video?url=' + encodeURIComponent('https://youtu.be/abcDEF12345'))).json());
+if (stored !== 200 || !body.read?.summary) fail('video reading not kept on the server: ' + stored);
+await pg.evaluate((id) => localStorage.removeItem('echo:read:' + id), postId);
+await pg.reload();
+await pg.locator('section.vr').waitFor({ timeout: 15000 });
 
 // 3. Document link
 await pg.goto(BASE + '/new'); await pg.waitForTimeout(600);

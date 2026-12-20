@@ -56,3 +56,16 @@ export async function planOnPost(p: StoredProblem): Promise<void> {
     localStorage.setItem(SOLVE_KEY(p.id), JSON.stringify(s));
   } catch { /* Solve will ask again */ }
 }
+
+const asked = new Set<string>();
+/** A phone that did not post the video (or lost it) gets Oasis's reading from the server, once per post. */
+export async function syncRead(id: string, url: string): Promise<void> {
+  if (asked.has(id) || loadRead(id)) return;
+  asked.add(id);
+  try {
+    const r = await fetch('/api/oasis/video?url=' + encodeURIComponent(url));
+    if (r.status !== 200) return;
+    const j = (await r.json()) as { read: VideoRead; video: VideoFacts; at: number };
+    if (j.read && !loadRead(id)) saveRead(id, { read: j.read, video: j.video, at: j.at });
+  } catch { /* offline: nothing to show */ }
+}

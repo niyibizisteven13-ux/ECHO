@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { minutesOf, planPost, readByRules, readNorm, readVideo, readWithOasis, readYouTube, viewersByRules, type ResearchModel, type VideoFacts } from '../video';
+import { minutesOf, planPost, readDirect, readByRules, readNorm, readVideo, readWithOasis, readYouTube, viewersByRules, type ResearchModel, type VideoFacts } from '../video';
 import { claudeResearch } from '../claude';
 import type { JsonModel } from '../oasis';
 
@@ -105,7 +105,7 @@ describe('planning at the moment of posting', () => {
   it('builds the plan from what Oasis read in the video', async () => {
     const { f } = web();
     const plan = json({ who: 'Tomato farmers', idea: { title: 'Shared cold crates', how: 'Rent 10 crates' }, name: 'Baridi', price: 500, cost: 200, say: 'Hi', needs: [], week: [], earn: 'e', risk: 'r' });
-    const out = await planPost(post, YT, { json: plan, research: null }, { YOUTUBE_API_KEY: 'k' }, f);
+    const out = await planPost(post, YT, { json: plan, research: null }, readDirect({ research: null }, { YOUTUBE_API_KEY: 'k' }, f));
     if ('block' in out) throw new Error('blocked');
     expect(out.kit.name).toBe('Baridi');
     expect(out.read?.signals[0]).toMatch(/12,400 views/);

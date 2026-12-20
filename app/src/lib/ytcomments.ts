@@ -9,8 +9,8 @@ import { clean } from './oembed';
 export interface OutsideComment { by: string; text: string; likes: number; at: string }
 export const YT_ID = /^[\w-]{11}$/;
 
-export function threadsUrl(id: string, key: string) {
-  return `https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&maxResults=20&order=relevance&textFormat=plainText&videoId=${id}&key=${encodeURIComponent(key)}`;
+export function threadsUrl(id: string, key: string, max = 20) {
+  return `https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&maxResults=${Math.min(100, Math.max(1, max))}&order=relevance&textFormat=plainText&videoId=${id}&key=${encodeURIComponent(key)}`;
 }
 
 /** The top comments, cleaned like every other outside text (no links, phone numbers or emails). */
@@ -27,15 +27,16 @@ export function readThreads(j: unknown): OutsideComment[] {
 }
 
 const cache = new Map<string, { at: number; list: OutsideComment[] }>();
-export async function fetchYouTubeComments(id: string, key = process.env.YOUTUBE_API_KEY, f: typeof fetch = fetch): Promise<OutsideComment[] | null> {
+/** `max` up to 100 still costs one unit: Oasis reads 100 at posting, the sheet shows 20. */
+export async function fetchYouTubeComments(id: string, key = process.env.YOUTUBE_API_KEY, f: typeof fetch = fetch, max = 20): Promise<OutsideComment[] | null> {
   if (!key || !YT_ID.test(id)) return null;
-  const hit = cache.get(id);
+  const hit = cache.get(id + ':' + max);
   if (hit && Date.now() - hit.at < 10 * 60_000) return hit.list;
   try {
-    const r = await f(threadsUrl(id, key), { signal: AbortSignal.timeout(4000) });
+    const r = await f(threadsUrl(id, key, max), { signal: AbortSignal.timeout(4000) });
     if (!r.ok) return [];
     const list = readThreads(await r.json());
-    cache.set(id, { at: Date.now(), list });
+    cache.set(id + ':' + max, { at: Date.now(), list });
     return list;
   } catch { return []; }
 }

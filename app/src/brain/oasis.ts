@@ -23,7 +23,7 @@ export async function buildKit(p: Problem, model: JsonModel | null, video?: stri
   const m = problemModel(p);
   if (!model) return kitFallback(p, m);
   try {
-    const raw = await model.json(`${KIT_TASK}${video ? ' ' + VIDEO_RULE : ''}\n\n<playbook>${playbookText(playbookFor(p))}</playbook>\n<data>${JSON.stringify(publicContext(p))}</data>${video ? `\n<video>${video.slice(0, 2500)}</video>` : ''}`);
+    const raw = await model.json(`${KIT_TASK}${video ? ' ' + VIDEO_RULE : ''}\n\n<playbook>${playbookText(playbookFor(p))}</playbook>\n<data>${JSON.stringify(publicContext(p))}</data>${video ? `\n<video>${video.slice(0, 4000)}</video>` : ''}`);
     if (!raw || typeof raw !== 'object') return kitFallback(p, m);
     return kitNorm(raw, p, m);
   } catch {

@@ -1,8 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { VideoRead as Read } from '@/brain/video';
 import { useLocal } from '@/lib/bus';
-import { loadRead } from '@/lib/postPlan';
+import { loadRead, syncRead } from '@/lib/postPlan';
 import { OasisMark } from '@/solve/OasisMark';
 import { OasisLoader } from './OasisLoader';
 import { Icon } from './Icon';
@@ -38,8 +38,9 @@ export function ReadDetails({ r }: { r: Read }) {
  * Under a video post: what Oasis read and researched the moment it was posted. Closed by default (one line);
  * details open on tap. Shows nothing for posts without a video or before the phone has a reading.
  */
-export function VideoRead({ id }: { id: string }) {
+export function VideoRead({ id, url }: { id: string; url: string }) {
   const saved = useLocal(() => loadRead(id), null, [id]);
+  useEffect(() => { void syncRead(id, url); }, [id, url]);
   const [open, setOpen] = useState(false);
   if (!saved) return null;
   if (saved.pending) return <div className="vr"><OasisLoader size={32} statusText="Oasis is reading the video" /></div>;
@@ -58,8 +59,9 @@ export function VideoRead({ id }: { id: string }) {
 }
 
 /** In the comments sheet: Oasis's one line on what viewers said, read the moment the link was posted. */
-export function ViewersSay({ id }: { id: string }) {
+export function ViewersSay({ id, url }: { id: string; url: string }) {
   const r = useLocal(() => loadRead(id)?.read ?? null, null, [id]);
+  useEffect(() => { void syncRead(id, url); }, [id, url]);
   if (!r?.viewers) return null;
   return (
     <div className="vr-says" role="note" aria-label="Oasis on these comments">

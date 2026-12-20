@@ -104,7 +104,7 @@ export async function readVideo(url: string, env: Record<string, string | undefi
   const [info, more, top] = await Promise.all([
     fetchInfo(e.url, f),
     yt ? youTubeDetails(e.id, env.YOUTUBE_API_KEY, f) : Promise.resolve({}),
-    yt ? fetchYouTubeComments(e.id, env.YOUTUBE_API_KEY, f) : Promise.resolve(null),
+    yt ? fetchYouTubeComments(e.id, env.YOUTUBE_API_KEY, f, 100) : Promise.resolve(null),
   ]);
   const facts: VideoFacts = {
     platform: PLATFORM_NAME[e.platform],
@@ -113,7 +113,8 @@ export async function readVideo(url: string, env: Record<string, string | undefi
     thumb: info?.thumb,
     ...Object.fromEntries(Object.entries(more).filter(([, v]) => v !== undefined)),
   };
-  if (top?.length) facts.top = top.slice(0, 8).map((c) => c.text.slice(0, 200));
+  // The most liked first: what most viewers agree with leads the reading.
+  if (top?.length) facts.top = [...top].sort((a, b) => b.likes - a.likes).slice(0, 40).map((c) => c.text.slice(0, 200));
   return { e, facts };
 }
 
@@ -141,11 +142,11 @@ export function signalsOf(f: VideoFacts): string[] {
 }
 
 /** The facts as text for the plan prompt (public only). */
-export function videoText(f: VideoFacts, r: VideoRead | null): string {
+export function videoText(f: VideoFacts, r: VideoRead | null, comments = 40): string {
   return JSON.stringify({
     platform: f.platform, title: f.title, channel: f.author, description: f.about?.slice(0, 600), tags: f.tags,
     published: f.published, minutes: f.minutes, views: f.views, likes: f.likes, comments: f.comments,
-    viewers_said: f.top?.slice(0, 5),
+    viewers_said: f.top?.slice(0, comments),
     oasis_read: r ? { summary: r.summary, problem: r.problem, who: r.who, where: r.where, viewers: r.viewers, unchecked: r.check, research: r.found } : undefined,
   });
 }
@@ -178,7 +179,7 @@ export function readByRules(p: Problem, f: VideoFacts): VideoRead {
 }
 
 export const READ_TASK =
-  'You are Oasis, the problem-solving assistant of Echo, an app in Rwanda. A person just posted this video as a problem to solve. You cannot watch the video: you get its public facts in <video> and, when there is one, its still picture. Then research it for a business plan: use web search at most 4 times to find, for Rwanda (or East Africa if Rwanda has nothing): how many people have this problem, who already sells a fix and at what price in RWF, rules or permits that apply, and what has worked elsewhere. Search only with the public title, topic and place; never search for the person. Reply as JSON only: {"summary":"what the video shows, max 30 words","problem":"the problem it shows, max 15 words","who":"who has this problem, max 6 words","where":"place in Rwanda if known, else empty","signals":["up to 3 signs people care, only from the given numbers, comments or sources"],"viewers":"what viewers say in viewers_said, max 25 words, empty if there are none","check":["up to 3 claims in the video that are not checked yet, each max 15 words"],"found":["up to 4 research facts useful for a business plan, each max 25 words, each one you found in a source, with its year if known"]}. Plain text only, no links, no phone numbers, no names of private people. Never invent numbers.';
+  'You are Oasis, the problem-solving assistant of Echo, an app in Rwanda. A person just posted this video as a problem to solve. You cannot watch the video: you get its public facts in <video> and, when there is one, its still picture. Then research it for a business plan: use web search at most 4 times to find, for Rwanda (or East Africa if Rwanda has nothing): how many people have this problem, who already sells a fix and at what price in RWF, rules or permits that apply, and what has worked elsewhere. Search only with the public title, topic and place; never search for the person. Reply as JSON only: {"summary":"what the video shows, max 30 words","problem":"the problem it shows, max 15 words","who":"who has this problem, max 6 words","where":"place in Rwanda if known, else empty","signals":["up to 3 signs people care, only from the given numbers, comments or sources"],"viewers":"what viewers say in viewers_said (most liked first): the problems, needs, prices and ideas they mention, max 30 words, empty if there are none","check":["up to 3 claims in the video that are not checked yet, each max 15 words"],"found":["up to 4 research facts useful for a business plan, each max 25 words, each one you found in a source, with its year if known"]}. Plain text only, no links, no phone numbers, no names of private people. Never invent numbers.';
 
 const STR = (x: unknown, n: number) => clean(x, n);
 const LIST = (x: unknown, k: number, n: number) => (Array.isArray(x) ? x : []).slice(0, k).map((y) => clean(y, n)).filter(Boolean);
@@ -195,7 +196,7 @@ export function readNorm(raw: unknown, base: VideoRead, sources: Source[], pictu
     who: STR(j.who, 50) || base.who,
     where: STR(j.where, 50) || base.where,
     signals: [...new Set([...base.signals, ...signals])].slice(0, 5),
-    viewers: base.viewers ? STR(j.viewers, 200) || base.viewers : '',
+    viewers: base.viewers ? STR(j.viewers, 240) || base.viewers : '',
     check: LIST(j.check, 3, 120),
     // A research fact is kept only when a real source came back with it.
     found: src.length ? LIST(j.found, 4, 180) : [],
@@ -224,16 +225,30 @@ export async function readWithOasis(p: Problem, f: VideoFacts, model: ResearchMo
  * At the moment of posting: triage, read the video (when there is one), then build the plan with what was read.
  * Returns null when triage stops the post (danger, phone numbers); the person already saw that check on the phone.
  */
+export type GetReading = (p: Problem, url: string) => Promise<{ facts: VideoFacts; read: VideoRead } | null>;
+
+/** Default reading: read now, keep nothing (tests and tools). The app's route passes the server store (server/videoReads.ts). */
+export function readDirect(models: { research: ResearchModel | null }, env: Record<string, string | undefined> = process.env, f: typeof fetch = fetch): GetReading {
+  return async (p, url) => {
+    const v = await readVideo(url, env, f);
+    return v ? { facts: v.facts, read: await readWithOasis(p, v.facts, models.research) } : null;
+  };
+}
+
+/**
+ * At the moment of posting: triage, read the video (when there is one), then build the plan with what was read.
+ * Returns a block when triage stops the post (danger, phone numbers); the person already saw that check on the phone.
+ */
 export async function planPost(
   p: Problem, url: string | undefined,
   models: { json: JsonModel | null; research: ResearchModel | null },
-  env: Record<string, string | undefined> = process.env, f: typeof fetch = fetch,
+  getReading: GetReading = readDirect(models),
 ): Promise<PostPlan | { block: string; message: string }> {
   const t = triage(p);
   if (!t.ok) return { block: t.block ?? 'blocked', message: t.message ?? '' };
-  const v = url ? await readVideo(url, env, f) : null;
-  const read = v ? await readWithOasis(t.problem, v.facts, models.research) : null;
-  const kit = await buildKit(t.problem, models.json, v ? videoText(v.facts, read) : undefined);
+  const v = url ? await getReading(t.problem, url) : null;
+  const read = v?.read ?? null;
+  const kit = await buildKit(t.problem, models.json, v ? videoText(v.facts, read, 10) : undefined);
   if (read && kit.fallback && read.signals.length) kit.risk = `${kit.risk} Video so far: ${read.signals.join(', ')}.`.slice(0, 240);
   const facts = v ? { ...v.facts, top: undefined } : null;
   return { video: facts, read, kit, path: t.path };
