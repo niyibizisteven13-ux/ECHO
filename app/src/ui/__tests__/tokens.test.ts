@@ -37,6 +37,9 @@ describe('design tokens', () => {
     expect(contrast('#000000', T['--card-4'])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(T['--color-on-solve'], T['--color-solve'])).toBeGreaterThanOrEqual(4.5);
   });
+  it('Oasis studio: ink and muted text pass AA on the paper', () => {
+    for (const t of ['--oasis-ink', '--oasis-muted']) for (const s of ['--oasis-paper', '--oasis-card']) expect(contrast(T[t], T[s]), `${t} on ${s}`).toBeGreaterThanOrEqual(4.5);
+  });
   it('only black, white, greys, one green and one blue', () => {
     const sat = (hex: string) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
     const coloured = [...new Set(Object.entries(T).filter(([k, v]) => !k.startsWith('--brand-') && sat(v) > 12).map(([, v]) => v.toLowerCase()))];

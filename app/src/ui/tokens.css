@@ -57,6 +57,16 @@
   --scene-dash: #ffffff66;
   --scene-ink: #000000;
 
+  /* Oasis studio (Steven, Dec 20): warm alabaster paper, charcoal ink, hairlines, a faint drafting grid.
+     Used only inside the Oasis panel, where these replace the dark tokens. */
+  --oasis-paper: #f8f7f4;
+  --oasis-card: #ffffff;
+  --oasis-ink: #18181b;
+  --oasis-line: #e4e4e7;
+  --oasis-line-strong: #d4d4d8;
+  --oasis-muted: #71717a;
+  --oasis-grid: #18181b0a;
+
   /* brand: the seven colours of the Echo logo, from Steven's design (Dec 2026). Logos only, never UI. */
   --logo-ink: #111111;
   --brand-1: #ff2a6d;

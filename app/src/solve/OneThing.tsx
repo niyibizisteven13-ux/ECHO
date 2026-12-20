@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { Coach } from '@/brain/coach';
 import type { Kit, Problem } from '@/brain/types';
 import { record, solveEvents } from '@/automation/outbox';
-import { OasisButton, OasisSheet, OasisSpinner } from '@/ui/Oasis';
+import { OasisButton, OasisSheet } from '@/ui/Oasis';
+import { OasisLoader } from '@/ui/OasisLoader';
 import { back, coachContext, initState, kind, money, pct, type SolveState } from './engine';
 import { answer, autoPlan, oneStep, quiet, type Action } from './one';
 import { Glyph } from '@/ui/Glyph';
@@ -54,7 +55,7 @@ function PlanView({ k }: { k: Kit }) {
 }
 
 function CoachView({ coach, busy }: { coach: Coach | null; busy: boolean }) {
-  if (!coach) return busy ? <OasisSpinner /> : <p className="cbusy">Oasis is offline.</p>;
+  if (!coach) return busy ? <OasisLoader size={64} /> : <p className="cbusy">Oasis is offline.</p>;
   return (
     <>
       <ol className="cacts">{coach.actions.map((a, i) => <li key={i}>{a}</li>)}</ol>

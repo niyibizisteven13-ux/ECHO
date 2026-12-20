@@ -642,13 +642,6 @@ a.e-link,.e-link{color:var(--color-link);text-decoration:underline;text-underlin
 
 /* ---------- Oasis: spinner and composer (like Claude) ---------- */
 .oa-head h2{display:flex;align-items:center;gap:var(--space-2)}
-.oa-spin{display:inline-flex;align-items:center;gap:var(--space-2);margin:var(--space-3) 0;color:var(--color-text-muted);font-size:var(--text-sm);font-weight:var(--weight-bold)}
-.oa-spin svg{color:var(--color-text)}
-.oa-spin path,.oa-spin circle{stroke-dasharray:100;stroke-dashoffset:100;animation:oa-draw 1.8s var(--ease) infinite}
-.oa-spin .oa-spin-c{animation-delay:.1s}
-.oa-spin .oa-spin-a{animation-delay:.25s}.oa-spin .oa-spin-b{animation-delay:.4s}
-@keyframes oa-draw{0%{stroke-dashoffset:100}45%,60%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
-@media(prefers-reduced-motion:reduce){.oa-spin path,.oa-spin circle{animation:none;stroke-dashoffset:0}}
 .oc{margin-top:var(--space-4)}
 .oc-log{list-style:none;margin:0 0 var(--space-3);padding:0;display:flex;flex-direction:column;gap:var(--space-3)}
 .oc-turn{display:flex;gap:var(--space-2);align-items:flex-start}
@@ -662,3 +655,25 @@ a.e-link,.e-link{color:var(--color-link);text-decoration:underline;text-underlin
 .oc-box textarea{flex:1;min-height:var(--tap);max-height:160px;padding:var(--space-3) 0;background:none;border:0;outline:0;resize:none;color:var(--color-text);font:inherit;font-size:var(--text-md);line-height:1.4}
 .oc-send{flex:none;width:var(--tap);height:var(--tap);display:grid;place-items:center;border:0;border-radius:50%;background:var(--color-accent);color:var(--color-on-accent);cursor:pointer;transition:opacity var(--dur-fast)}
 .oc-send:disabled{opacity:.3;cursor:default}
+
+/* Oasis studio: paper, ink and hairlines inside the Oasis panel (the dark tokens are swapped here). */
+.oa-sh{color-scheme:light;--color-bg:var(--oasis-paper);--color-surface-1:var(--oasis-paper);--color-surface-2:var(--oasis-card);--color-surface-3:var(--oasis-line);--color-line:var(--oasis-line);--color-line-strong:var(--oasis-line-strong);--color-text:var(--oasis-ink);--color-text-muted:var(--oasis-muted);--color-text-subtle:var(--oasis-muted);--color-text-soft:var(--oasis-ink);--color-accent:var(--oasis-ink);--color-accent-hover:var(--oasis-ink);--color-on-accent:var(--oasis-paper);--color-accent-soft:var(--oasis-line);--scrim:var(--oasis-grid);
+  color:var(--color-text);background-color:var(--oasis-paper);background-image:radial-gradient(var(--oasis-grid) 1.2px,transparent 1.4px);background-size:var(--space-6) var(--space-6);border-color:var(--oasis-line)}
+.oa-sh .e-grab{background:var(--oasis-line-strong)}
+.oa-sh .oc-box{box-shadow:none;background:var(--oasis-paper)}
+.oa-sh .oc-av{background:var(--oasis-paper);border:1px solid var(--oasis-line)}
+
+/* OasisLoader: Steven's drafting animation, exactly (Dec 20). */
+.oasis-loader{display:inline-flex;align-items:center;gap:var(--space-3);margin:var(--space-3) 0;color:var(--color-text)}
+.oasis-loader.big{flex-direction:column;gap:var(--space-4);margin:var(--space-6) auto;width:100%}
+.oasis-status{font-size:var(--text-sm);color:var(--color-text-muted);animation:oasis-fade 2.5s var(--ease) both}
+@keyframes oasis-fade{0%{opacity:0}16%,84%{opacity:1}100%{opacity:0}}
+.oasis-base{stroke-dasharray:370;stroke-dashoffset:370;animation:drawBase 2.8s cubic-bezier(0.65,0,0.35,1) infinite}
+.oasis-circle{stroke-dasharray:580;stroke-dashoffset:580;animation:drawCircle 2.8s cubic-bezier(0.65,0,0.35,1) infinite}
+.oasis-arch-left{stroke-dasharray:420;stroke-dashoffset:420;animation:drawArchLeft 2.8s cubic-bezier(0.65,0,0.35,1) infinite}
+.oasis-arch-right{stroke-dasharray:420;stroke-dashoffset:420;animation:drawArchRight 2.8s cubic-bezier(0.65,0,0.35,1) infinite}
+@keyframes drawBase{0%,5%{stroke-dashoffset:370}30%,70%{stroke-dashoffset:0}95%,100%{stroke-dashoffset:-370}}
+@keyframes drawCircle{0%,15%{stroke-dashoffset:580}45%,70%{stroke-dashoffset:0}95%,100%{stroke-dashoffset:-580}}
+@keyframes drawArchLeft{0%,25%{stroke-dashoffset:420}55%,70%{stroke-dashoffset:0}95%,100%{stroke-dashoffset:-420}}
+@keyframes drawArchRight{0%,32%{stroke-dashoffset:420}62%,70%{stroke-dashoffset:0}95%,100%{stroke-dashoffset:-420}}
+@media(prefers-reduced-motion:reduce){.oasis-loader path,.oasis-loader circle{animation:none;stroke-dashoffset:0}.oasis-status{animation:none}}

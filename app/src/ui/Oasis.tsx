@@ -5,6 +5,7 @@ import { emit, useLocal } from '@/lib/bus';
 import { hasPhone } from '@/lib/privacy';
 import { Icon } from '@/ui/Icon';
 import { OasisMark } from '@/solve/OasisMark';
+import { OasisLoader } from './OasisLoader';
 import { Glyph } from '@/ui/Glyph';
 
 const CH: Record<OutMsg['channel'], [string, string]> = {
@@ -77,20 +78,6 @@ export function OasisFab({ onOpen, away }: { onOpen: () => void; away?: boolean 
   );
 }
 
-/** Oasis is thinking: its frame and arches draw themselves, again and again. */
-export function OasisSpinner({ label = 'Oasis is thinking' }: { label?: string }) {
-  return (
-    <span className="oa-spin" role="status" aria-live="polite">
-      <svg viewBox="0 0 240 240" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="16" strokeLinecap="square" strokeLinejoin="miter">
-        <path className="oa-spin-f" pathLength={100} d="M28 120L28 212L212 212L212 120" />
-        <path className="oa-spin-a" pathLength={100} d="M51 212L51 92A55 55 0 0 1 161 92L161 212" />
-        <path className="oa-spin-b" pathLength={100} d="M79 212L79 92A55 55 0 0 1 189 92L189 212" />
-      </svg>
-      <span>{label}</span>
-    </span>
-  );
-}
-
 type Turn = { id: number; who: 'me' | 'oasis'; text: string; note?: string };
 
 /** Ask Oasis anything: one box and a send arrow, like Claude. No sample prompts. Practice: answers stay on this phone. */
@@ -130,7 +117,7 @@ export function Composer() {
           ))}
         </ol>
       )}
-      {busy && <OasisSpinner />}
+      {busy && <OasisLoader size={32} />}
       <div ref={end} />
       {err && <p className="n-err" role="alert">{err}</p>}
       <form className="oc-box" onSubmit={(e) => { e.preventDefault(); void send(); }}>
