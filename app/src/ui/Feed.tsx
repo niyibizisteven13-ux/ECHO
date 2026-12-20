@@ -21,13 +21,24 @@ import { ArticleBody } from './Post';
 import { CommentsSheet, useCommentCount } from './Comments';
 import { PLATFORM_NAME } from '@/lib/embed';
 import { loadAnalyses, verdictLabel } from '@/pro/analysis';
-import { BackSheet, EvidenceSheet, ProofSheet } from './sheets';
+import { EvidenceSheet, ProofSheet } from './sheets';
 import { StorySheet } from './StorySheet';
 import { ago, usePost } from './usePost';
 import { Em, Glyph } from '@/ui/Glyph';
 import { actionsFor, type PostAction } from '@/lib/actions';
-import { loadReports, OFFICES } from '@/lib/officials';
+import { followUpAt, loadReports, OFFICES } from '@/lib/officials';
 import { Sheet } from './Sheet';
+
+/** What Oasis is asked first on a post, by the post's main action. */
+const ASK: Record<PostAction['id'], string> = {
+  report: 'Who is in charge of this, and what should my letter ask for?',
+  invest: 'Is this idea worth backing? What should I check first?',
+  start: 'Could this be a small business? What is the cheapest first test?',
+  act: 'What can I do about this with people near me?',
+  join: 'How can I take part in this challenge?',
+  follow: 'What has this project done so far, and what comes next?',
+  respond: 'What should my office do first about this?',
+};
 
 const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
 const emojiOf = (p: StoredProblem) => CAT_EMOJI[(p.category as Category) ?? 'other'] ?? '📌';
@@ -43,7 +54,7 @@ function share(p: StoredProblem) {
 export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const { mine, ev, origin } = usePost(p);
   const router = useRouter();
-  const [sheet, setSheet] = useState<'back' | 'proof' | 'add' | 'story' | 'comments' | 'ways' | null>(null);
+  const [sheet, setSheet] = useState<'proof' | 'add' | 'story' | 'comments' | 'ways' | null>(null);
   const comments = useCommentCount(p.id);
   const [oasis, setOasis] = useState(false);
   const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
@@ -59,7 +70,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const run = (a: PostAction) => {
     setSheet(null);
     if (a.id === 'report') router.push('/report/' + p.id);
-    else if (a.id === 'invest') setSheet('back');
+    else if (a.id === 'invest') router.push('/invest/' + p.id);
     else if (a.id === 'respond') { if (account) toggleAdopt(p.id, account); }
     else if (a.id === 'follow') saveMe(p.id, { ...loadMe(p.id), saved: !loadMe(p.id).saved });
     else router.push('/solve/' + p.id);
@@ -125,7 +136,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
           {adopted.some((a) => !a.verified) && <small> · not verified</small>}</p>
       )}
       {reports.length > 0 && (
-        <p className="f-on f-an"><Icon name="building" size={16} /><span>Reported to {reports.map((r) => OFFICES[r.office]?.name).filter(Boolean).join(', ')}<small> · by you</small></span></p>
+        <p className="f-on f-an"><Icon name="building" size={16} /><span>Reported to {reports.map((r) => r.name ?? OFFICES[r.office]?.name).filter(Boolean).join(', ')}<small> · by you · follow up {new Date(followUpAt(Math.max(...reports.map((r) => r.at)))).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small></span></p>
       )}
       {analyses.length > 0 && (
         <p className="f-on f-an"><Icon name="evidence" size={16} /><span>{analyses[0].by}{analyses[0].verified && <Verified size={14} />}: <b>{verdictLabel(analyses[0].verdict)}</b>
@@ -145,12 +156,11 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
           {p.pitch.uses.length > 0 && <ul>{p.pitch.uses.map((u) => <li key={u}>{u}</li>)}</ul>}
           <p className="nd">Needs: {p.pitch.needs.map((n) => OFFER_LABEL[n]).join(', ')}{p.pitch.proof ? ` · Proof: ${p.pitch.proof}` : ''}</p>
           <small>{PITCH_WARNING}</small>
-          <button type="button" className="e-btn pri wide" onClick={() => setSheet('back')}><Icon name="handshake" size={18} />Invest or help</button>
+          <Link href={'/invest/' + p.id} className="e-btn pri wide"><Icon name="handshake" size={18} />See Oasis brief</Link>
         </section>
       )}
 
-      {oasis && <OasisSheet screen={'/post/' + p.id} auto="What can I do about this?" onClose={() => setOasis(false)} />}
-      {sheet === 'back' && <BackSheet p={p} onClose={() => setSheet(null)} />}
+      {oasis && <OasisSheet screen={'/post/' + p.id} auto={ASK[main.id]} onClose={() => setOasis(false)} />}
       {sheet === 'proof' && <ProofSheet p={p} onAdd={() => setSheet('add')} onClose={() => setSheet(null)} />}
       {sheet === 'add' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'story' && <StorySheet p={p} onClose={() => setSheet(null)} />}

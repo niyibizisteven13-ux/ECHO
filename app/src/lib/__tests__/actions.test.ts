@@ -34,7 +34,7 @@ describe('report letter', () => {
   it('sends water to WASAC first, keeps the sector office and MINALOC as next steps', () => {
     const ids = officesFor(seed('seed-water')).map((o) => o.id);
     expect(ids[0]).toBe('wasac');
-    expect(ids).toEqual(expect.arrayContaining(['sector', 'minaloc']));
+    expect(ids).toEqual(expect.arrayContaining(['sector', 'district', 'minaloc']));
   });
   it('links only to https', () => {
     for (const o of Object.values(OFFICES)) if (o.url) expect(o.url.startsWith('https://')).toBe(true);

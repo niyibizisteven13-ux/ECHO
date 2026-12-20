@@ -25,7 +25,8 @@ await water.getByRole('button', { name: 'Report' }).click();
 await pg.waitForURL(/\/report\/seed-water/);
 await pg.getByRole('heading', { name: 'WASAC Group' }).waitFor();
 const letter = await pg.getByLabel('Letter', { exact: true }).inputValue();
-if (!letter.includes('To: WASAC Group') || !letter.includes('Gikondo') || !letter.includes('11 people have confirmed')) fail('letter not built from the post: ' + letter.slice(0, 200));
+if (!letter.includes('To: WASAC Group') || !letter.includes('Copy: The Executive Secretary, Gikondo Sector') || !letter.includes('11 people have confirmed')) fail('letter not built from the post: ' + letter.slice(0, 200));
+await pg.getByText(/No answer by then\? Next: Gikondo Sector office, then Kicukiro District office/).waitFor();
 if (!(await pg.getByRole('link', { name: /Official website/ }).getAttribute('href'))?.startsWith('https://')) fail('office link is not https');
 await pg.getByLabel('Letter', { exact: true }).fill(letter + '\nCall me on 0788 123 456');
 await pg.getByRole('alert').filter({ hasText: 'phone numbers' }).waitFor();
@@ -44,9 +45,21 @@ console.log('PASS: water -> Report -> letter to WASAC from the post -> phone ref
 
 await pg.goto(BASE + '/post/seed-pitch'); await pg.waitForTimeout(600);
 await pg.locator('.f-card').first().getByRole('button', { name: 'Invest', exact: true }).click();
-await pg.getByRole('dialog', { name: 'Invest or help' }).getByText('Echo does not hold or move money').waitFor();
-await pg.keyboard.press('Escape');
-console.log('PASS: pitch -> Invest -> offer sheet that says Echo never moves money');
+await pg.waitForURL(/\/invest\/seed-pitch/);
+await pg.getByText('5 of 5 asked said they would pay. No sales yet.').waitFor();
+for (const h of ['The ask', 'What we know', 'Money, roughly', 'Risks', 'Ask before you pay', 'Pay in parts', 'Stay safe', 'Make an offer']) await pg.getByRole('heading', { name: h, exact: true }).waitFor();
+await pg.getByText('Nobody has paid yet. Saying yes is not paying.').waitFor();
+await pg.getByRole('button', { name: 'Money', exact: true }).click();
+await pg.getByLabel(/About how much/).fill('50000');
+await pg.getByLabel(/A short note/).fill('call 0788 123 456');
+await pg.getByRole('button', { name: 'Save my offer' }).click();
+await pg.getByRole('alert').filter({ hasText: 'phone numbers' }).waitFor();
+await pg.getByLabel(/A short note/).fill('I can pay for paper for one month');
+await pg.getByRole('button', { name: 'Save my offer' }).click();
+await pg.getByText(/Offer saved on this phone/).waitFor();
+await pg.getByRole('button', { name: 'Ask Oasis' }).click();
+await pg.getByRole('dialog').getByText(/does not hold or move money/).waitFor({ timeout: 15000 });
+console.log('PASS: pitch -> Invest -> Oasis brief from the post (stage, facts, risks, questions, parts, safety) -> phone refused -> offer saved -> Ask Oasis answers in context');
 
 await pg.goto(BASE + '/post/seed-print'); await pg.waitForTimeout(600);
 const print = pg.locator('.f-card').first();

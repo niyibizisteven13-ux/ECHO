@@ -20,7 +20,7 @@ const isOn = (path: string, href: string) =>
 
 /** Sign up, sign in, joining as a helper and asking a helper are focused: no tabs, no Oasis button, one Close. */
 const FOCUSED = ['/join', '/login', '/contributors'];
-const isFocused = (path: string) => FOCUSED.includes(path) || path.startsWith('/help/ask/') || path.startsWith('/report/');
+const isFocused = (path: string) => FOCUSED.includes(path) || path.startsWith('/help/ask/') || path.startsWith('/report/') || path.startsWith('/invest/');
 
 /** True while the person scrolls down (the Oasis button steps aside so it never covers what they read). */
 function useScrollingDown() {

@@ -3,6 +3,7 @@
  * and offers the next change as a button. It never changes anything by itself, never moves money
  * and never sends a message. With no model (no key, or OASIS_MOCK=1) a rule-based planner calls the same tools.
  */
+import { officesFor } from '@/lib/officials';
 import { askRules } from '../ask';
 import type { JsonModel } from '../oasis';
 import { AI_NOTE, hasPhone, plain } from '../safe';
@@ -42,7 +43,7 @@ export const AGENT_SYSTEM = (snap: Snapshot) => [
 ].join('\n');
 
 const postOnScreen = (snap: Snapshot): SnapPost | undefined => {
-  const m = /^\/(?:post|solve|help\/ask)\/([A-Za-z0-9_-]+)/.exec(snap.screen);
+  const m = /^\/(?:post|solve|help\/ask|report|invest)\/([A-Za-z0-9_-]+)/.exec(snap.screen);
   return m ? snap.posts.find((p) => p.id === m[1]) : undefined;
 };
 
@@ -72,6 +73,13 @@ export async function agentRules(q: string, snap: Snapshot, kit: JsonModel | nul
     const pid = here?.mine.solving ? here.id : snap.projects[0].id;
     calls.push(['record_result', { post_id: pid, ...parseResult(t) }]);
     text = 'Got it. Tap Add to project and Oasis adds it to your counts, so you skip the tapping.';
+  } else if (/\b(in charge|letter|report (it|this)|which office|official|government)\b/.test(t) && target) {
+    const [first, ...rest] = officesFor(target);
+    calls.push(['read_post', { post_id: target.id }], ['open_screen', { route: `/report/${target.id}`, label: 'Write the letter' }], ['start_solve', { post_id: target.id }]);
+    text = `${first.name} is in charge of ${first.handles.toLowerCase()}. Ask them for a fix and a date, and bring the number of people affected and a photo of the place. If nobody answers in two weeks, go to ${rest[0]?.name ?? 'your sector office'}. Tap Write the letter: Oasis drafts it from this post and you send it yourself. To fix it with neighbours meanwhile, tap ${target.mine.solving ? 'Continue' : 'Start'} Solve.`;
+  } else if (/\b(worth backing|back (it|this)|invest(ing|ment)?)\b/.test(t) && target) {
+    calls.push(['read_post', { post_id: target.id }], ['open_screen', { route: `/invest/${target.id}`, label: 'See Oasis brief' }]);
+    text = `Before you back “${target.title}”, check three things: has anyone paid yet (a yes is not a sale), can you see the place and meet the first customers, and can you pay in parts after each step. The brief lists what is known, the risks and what to ask. Echo does not hold or move money.`;
   } else if (/\bme too\b/.test(t) && target) {
     calls.push(['read_post', { post_id: target.id }], ['me_too', { post_id: target.id }]);
     text = `Tap Me too to add your voice to “${target.title}”. More voices help it get solved.`;

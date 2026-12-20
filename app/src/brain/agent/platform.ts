@@ -25,7 +25,7 @@ export const screenFor = (route: string) => SCREENS.find((s) => s.route === rout
 export function safeRoute(route: unknown): string | null {
   const r = String(route ?? '').trim();
   if (SCREENS.some((s) => s.route === r)) return r;
-  if (/^\/(post|solve|help\/ask)\/[A-Za-z0-9_-]{1,60}$/.test(r)) return r;
+  if (/^\/(post|solve|help\/ask|report|invest)\/[A-Za-z0-9_-]{1,60}$/.test(r)) return r;
   if (/^\/help\/[A-Za-z0-9_-]{1,60}$/.test(r)) return r;
   return null;
 }
@@ -46,7 +46,8 @@ export const PLATFORM = [
   'Screens:',
   ...SCREENS.map((s) => `- ${s.name} (${s.route}): ${s.what}`),
   '- A post (/post/<id>): picture, words, evidence (how many said me too, interviews, would pay), the main button (Report, Invest, Start, Act, Join, Follow or Respond) and Pay a helper.',
-  '- Report (/report/<id>): Oasis writes a short formal letter to the office in charge (WASAC, REG, RURA, RTDA, district offices, sector office, MINALOC via Irembo, Ombudsman) from the post\'s own facts. The person copies, emails or shares it; Echo never sends it.',
+  '- Report (/report/<id>): Oasis writes a short formal letter to the office in charge (WASAC, REG, RURA, RTDA, district offices, sector office, MINALOC via Irembo, Ombudsman) from the post\'s own facts. The person copies, emails or shares it; Echo never sends it. The sector and district are named from the place on the post; follow up after 2 weeks, then go up: sector, district, MINALOC via Irembo.',
+  '- Invest (/invest/<id>): Oasis brief from the post\'s own numbers: stage (Idea, Tested, Selling, Not yet), facts, three scores, a rough money picture (playbook guess), risks, questions to ask, pay in parts (40/30/30 after milestones), stay safe, then an offer saved on the phone. Echo never holds or moves money and never says to invest.',
   '- Solve project (/solve/<id>): one thing per screen; Oasis does the work and the person taps what happened.',
   '- Pay a helper (/help/ask/<postId>): pick a helper (verified first), ask, the helper sets a price, pay (practice), work, confirm.',
   'Rules:',
