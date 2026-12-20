@@ -6,6 +6,7 @@
  */
 import { buildKit, type JsonModel } from '../oasis';
 import { plain } from '../safe';
+import { resultText } from './parse';
 import { safeRoute, screenFor, SCREENS, PLATFORM } from './platform';
 import type { Action, ActionKind, SnapPost, Snapshot, Source } from './types';
 
@@ -123,7 +124,7 @@ export async function runTool(name: string, input: Record<string, unknown>, snap
       const n = (k: string, max: number) => Math.max(0, Math.min(max, Math.round(Number(input[k]) || 0)));
       const result = { yes: n('yes', 50), maybe: n('maybe', 50), no: n('no', 50), sold: n('sold', 200), price: n('price', 10_000_000) };
       if (!result.yes && !result.maybe && !result.no && !result.sold) return { text: 'Nothing to record.', error: true };
-      const parts = [result.yes && `${result.yes} yes`, result.maybe && `${result.maybe} maybe`, result.no && `${result.no} no`, result.sold && `${result.sold} sold`].filter(Boolean).join(', ');
+      const parts = resultText(result);
       return { text: 'Shown as a button. Nothing is added until the person taps it.', did: `Counted: ${parts}`, action: act('record', 'Add to project', `/solve/${p.id}`, { postId: p.id, result }), sources: [src(p)] };
     }
     case 'draft_post': {

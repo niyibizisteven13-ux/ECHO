@@ -110,3 +110,16 @@ button.o1tick{cursor:pointer}
 .o1msg{font-size:var(--text-lg)!important;line-height:var(--leading)!important;white-space:pre-line}
 .o1risk{display:flex;gap:var(--space-2);margin-top:var(--space-4)!important}
 .o1plan small{letter-spacing:0!important;margin:0!important;display:block!important}
+/* Solve, one screen: tell Oasis in words instead of tapping, and help (team, paid helper) one tap away */
+a.o1tick{text-decoration:none}
+.o1tell{position:relative;display:flex;align-items:center;gap:var(--space-2);width:100%;max-width:420px;min-height:var(--tap-lg);padding:0 var(--space-1) 0 var(--space-4);border:1px solid var(--scene-line);border-radius:var(--radius-full);background:var(--scene-fill)}
+.o1tell:focus-within{border-color:var(--scene-text)}
+.o1tell input{flex:1;min-width:0;min-height:var(--tap);background:none;border:0;outline:0;color:var(--scene-text);font:inherit;font-size:var(--text-md)}
+.o1tell input::placeholder{color:var(--scene-text-muted)}
+.o1tell button{flex:none;width:var(--tap);height:var(--tap);display:grid;place-items:center;border:0;border-radius:50%;background:var(--scene-text);color:var(--scene-ink);cursor:pointer}
+.o1tell button:disabled{opacity:.35;cursor:default}
+.o1tell p{position:absolute;left:var(--space-4);right:var(--space-4);top:100%;margin:var(--space-2) 0 0;display:flex;align-items:center;justify-content:center;gap:var(--space-1);font-size:var(--text-sm);color:var(--scene-text-muted)}
+.o1tell p.ok{color:var(--scene-text)}
+.o1help{display:flex;gap:var(--space-1);margin-top:var(--space-2)}
+.o1help button{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap);padding:0 var(--space-3);border:0;border-radius:var(--radius-full);background:none;color:var(--scene-text-muted);font:inherit;font-size:var(--text-sm);font-weight:var(--weight-bold);cursor:pointer}
+.o1help button:hover{color:var(--scene-text);background:var(--scene-fill)}

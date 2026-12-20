@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { loadAdoptions, toggleAdopt } from '@/accounts/account';
 import { toolsOf } from '@/accounts/types';
@@ -10,12 +11,15 @@ import { loadMe, saveMe, type Category, type StoredProblem } from '@/lib/problem
 import { CAT_EMOJI } from '@/lib/report';
 import { useAccount, useActive, useProblems } from './hooks';
 import { Verified } from './Verified';
+import { Rating } from './Rating';
+import { OasisSheet } from './Oasis';
+import { OasisMark } from '@/solve/OasisMark';
 import { Icon } from './Icon';
 import { Media } from './Media';
 import { EmbedSource } from './Embed';
 import { PLATFORM_NAME } from '@/lib/embed';
 import { loadAnalyses, verdictLabel } from '@/pro/analysis';
-import { BackSheet, EvidenceSheet, ProofSheet, SolveSheet } from './sheets';
+import { BackSheet, EvidenceSheet, ProofSheet } from './sheets';
 import { StorySheet } from './StorySheet';
 import { ago, usePost } from './usePost';
 import { Em, Glyph } from '@/ui/Glyph';
@@ -33,7 +37,9 @@ function share(p: StoredProblem) {
 /** One post, like Instagram: who and where on top, the square picture, actions, then the words. */
 export function Card({ p }: { p: StoredProblem }) {
   const { mine, ev, origin } = usePost(p);
-  const [sheet, setSheet] = useState<'solve' | 'back' | 'proof' | 'add' | 'story' | null>(null);
+  const router = useRouter();
+  const [sheet, setSheet] = useState<'back' | 'proof' | 'add' | 'story' | null>(null);
+  const [oasis, setOasis] = useState(false);
   const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
   const account = useAccount();
   const tools = toolsOf(account);
@@ -59,7 +65,7 @@ export function Card({ p }: { p: StoredProblem }) {
           <b>{p.source ? <span className="f-by">{p.source.name}{p.source.verified && <Verified size={14} />}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
           <small>{[p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
-        <button type="button" className="f-solve" onClick={() => setSheet('solve')}><Icon name="bolt" size={18} />Solve</button>
+        <button type="button" className="f-solve" onClick={() => router.push('/solve/' + p.id)}><Icon name="bolt" size={18} />Solve</button>
       </header>
 
       <div className={'f-media' + (embed ? ' em' : '')} onClick={embed ? undefined : tap}>
@@ -71,10 +77,12 @@ export function Card({ p }: { p: StoredProblem }) {
         <button type="button" className={'f-act' + (mine.experienced ? ' on' : '')} aria-pressed={mine.experienced} aria-label={`Me too, ${ev.affected}`} onClick={metoo}>
           <span aria-hidden="true"><Glyph e="🙋" /></span><b>{short(ev.affected)}</b>
         </button>
+        <Rating p={p} mine={mine} />
         <button type="button" className="f-act" aria-label={`Proof, ${ev.wouldPay} would pay`} onClick={() => setSheet('proof')}>
           <span aria-hidden="true"><Glyph e="💵" /></span><b>{short(ev.wouldPay)}</b>
         </button>
         <button type="button" className="f-act" aria-label="Share" onClick={() => share(p)}><span aria-hidden="true"><Glyph e="↗️" /></span></button>
+        <button type="button" className="f-act f-oa" aria-label="Ask Oasis about this" onClick={() => setOasis(true)}><OasisMark size={24} /></button>
         {tools.has('story') && <button type="button" className="f-act" aria-label="Story kit" onClick={() => setSheet('story')}><span aria-hidden="true"><Glyph e="📰" /></span></button>}
         {tools.has('adopt') && account && (
           <button type="button" className={'f-act' + (mineOn ? ' on' : '')} aria-pressed={mineOn} aria-label="We're on it" onClick={() => toggleAdopt(p.id, account)}>
@@ -111,7 +119,7 @@ export function Card({ p }: { p: StoredProblem }) {
         </section>
       )}
 
-      {sheet === 'solve' && <SolveSheet p={p} onClose={() => setSheet(null)} />}
+      {oasis && <OasisSheet screen={'/post/' + p.id} auto="What can I do about this?" onClose={() => setOasis(false)} />}
       {sheet === 'back' && <BackSheet p={p} onClose={() => setSheet(null)} />}
       {sheet === 'proof' && <ProofSheet p={p} onAdd={() => setSheet('add')} onClose={() => setSheet(null)} />}
       {sheet === 'add' && <EvidenceSheet p={p} onClose={() => setSheet(null)} />}

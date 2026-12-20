@@ -6,6 +6,7 @@
 import { askRules } from '../ask';
 import type { JsonModel } from '../oasis';
 import { AI_NOTE, hasPhone, plain } from '../safe';
+import { parseResult } from './parse';
 import { PLATFORM, RULES, SCREENS } from './platform';
 import { runTool, search, TOOLS, type ToolDef, type ToolOut } from './tools';
 import type { Action, AgentReply, AgentResult, AgentTurn, SnapPost, Snapshot, Source } from './types';
@@ -66,13 +67,9 @@ export async function agentRules(q: string, snap: Snapshot, kit: JsonModel | nul
   if (/\b(pay|money|mobile money|momo|send (a )?message|whatsapp|sms|text them|email them|contact)\b/.test(t) && !/\bhelper\b/.test(t)) {
     text = `${RULES[1]} ${RULES[4]}`;
     if (target) calls.push(['ask_helper', { post_id: target.id }]);
-  } else if (/\b(said yes|said no|said maybe|yes|sold|sales?)\b/.test(t) && /\d|\b(one|two|three|four|five)\b/.test(t) && (here?.mine.solving || snap.projects.length)) {
-    const n = (re: RegExp) => { const m = re.exec(t); if (!m) return 0; const w = m[1]; return Number(w) || Math.max(0, ['zero', 'one', 'two', 'three', 'four', 'five'].indexOf(w)); };
-    const num = '(\\d+|one|two|three|four|five)';
-    const res = { yes: n(new RegExp(`${num}\\s+(?:people\\s+)?(?:said\\s+)?yes`)), maybe: n(new RegExp(`${num}\\s+(?:people\\s+)?(?:said\\s+)?maybe`)), no: n(new RegExp(`${num}\\s+(?:people\\s+)?(?:said\\s+)?no\\b`)),
-      sold: n(new RegExp(`sold\\s+${num}`)) || n(new RegExp(`${num}\\s+(?:sales|sold)`)), price: n(/(?:at|for|rwf)\s*(\d{2,7})/) };
+  } else if (parseResult(t) && (here?.mine.solving || snap.projects.length)) {
     const pid = here?.mine.solving ? here.id : snap.projects[0].id;
-    calls.push(['record_result', { post_id: pid, ...res }]);
+    calls.push(['record_result', { post_id: pid, ...parseResult(t) }]);
     text = 'Got it. Tap Add to project and Oasis adds it to your counts, so you skip the tapping.';
   } else if (/\bme too\b/.test(t) && target) {
     calls.push(['read_post', { post_id: target.id }], ['me_too', { post_id: target.id }]);
@@ -94,12 +91,16 @@ export async function agentRules(q: string, snap: Snapshot, kit: JsonModel | nul
     const draft = body.length >= 8 ? body[0].toUpperCase() + body.slice(1) : '';
     if (draft) { calls.push(['draft_post', { text: draft, area: '', topic: '' }]); text = 'I wrote it as a post. Tap Open draft, add a photo if you have one, check the words and tap Share.'; }
     else { calls.push(['open_screen', { route: '/new', label: 'Post a problem' }]); text = 'Tell me the problem in one or two sentences and I will write the post. Or tap Post a problem.'; }
+  } else if (here && /\b(what can i do|about this|this post|explain|summar|tell me)\b/.test(t)) {
+    // Opened from a post: read it, plan it, and offer the next taps.
+    calls.push(['read_post', { post_id: here.id }], ['plan_problem', { post_id: here.id }], ['start_solve', { post_id: here.id }]);
+    if (!here.mine.metoo) calls.push(['me_too', { post_id: here.id }]);
   } else if (/\b(plan|idea|how (do|can) i (fix|solve|start))\b/.test(t) && target) {
     calls.push(['plan_problem', { post_id: target.id }], ['start_solve', { post_id: target.id }]);
   } else if (/\b(solve|start|fix it|work on)\b/.test(t) && target) {
     calls.push(['start_solve', { post_id: target.id }]);
     text = `Tap ${target.mine.solving ? 'Continue' : 'Start'} Solve. Oasis plans each step for “${target.title}”; you tap what happened.`;
-  } else if (/\b(find|show|search|look for|posts?|problems?|who else)\b/.test(t)) {
+  } else if (/\b(find|show|search|look for|who else)\b|\b(posts?|problems?) (about|in|on|near|like)\b/.test(t)) {
     calls.push(['find_posts', { query: q, topic: '', area: '' }]);
     text = hits.length ? `I found ${hits.length}. Closest: “${hits[0].title}”${hits[0].area ? ` in ${hits[0].area}` : ''}, ${hits[0].metoo} said me too.` : 'I found no post like that. You can post it yourself.';
     for (const p of hits.slice(0, 2)) calls.push(['open_screen', { route: `/post/${p.id}`, label: p.title.split(/\s+/).slice(0, 3).join(' ') }]);
@@ -115,7 +116,9 @@ export async function agentRules(q: string, snap: Snapshot, kit: JsonModel | nul
   const plan = calls.findIndex(([n]) => n === 'plan_problem');
   if (plan >= 0 && !outs[plan].error) {
     const k = JSON.parse(outs[plan].text) as { idea?: { title?: string; how?: string }; say?: string; week?: string[] };
-    text = `Cheapest first fix: ${k.idea?.title}. ${k.idea?.how ?? ''} First, send this to 5 people: “${k.say}” Tap Start Solve and Oasis takes you step by step.`;
+    const p = snap.posts.find((x) => x.id === calls[plan][1].post_id);
+    const who = p ? `${p.metoo} ${p.metoo === 1 ? 'person has' : 'people have'} this${p.area ? ` in ${p.area}` : ''}${p.sample ? ' (sample)' : ''}. ` : '';
+    text = `${who}Cheapest first fix: ${k.idea?.title}. ${k.idea?.how ?? ''} Tap ${p?.mine.solving ? 'Continue' : 'Start'} Solve and Oasis does the steps with you.`;
   }
   if (!text) return { ...askReply(q), sources: here ? [{ title: here.title, route: `/post/${here.id}` }] : [] };
   return { text, ...collect(outs), note: AI_NOTE, fallback: true };

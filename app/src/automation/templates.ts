@@ -19,6 +19,7 @@ const T: Record<Template, string> = {
   help_delivered: '{helper} says the work is done. Check it, then confirm in Echo.',
   help_payout: 'Confirmed. {payout} is on its way to you.',
   help_relay: '{from}: {text}\n\nReply here to answer.',
+  oasis_reply: '{text}',
 };
 
 export function render(t: Template, vars: Record<string, string | number>): string {

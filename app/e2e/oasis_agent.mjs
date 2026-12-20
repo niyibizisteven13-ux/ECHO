@@ -11,10 +11,10 @@ const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1 });
 const errs = []; pg.on('pageerror', (e) => errs.push(pg.url() + ' ' + String(e).slice(0, 80)));
 const me = (id) => pg.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), 'echo:me:' + id);
-const open = async () => { await pg.locator('.oa-fab button').click(); await pg.getByLabel('Ask Oasis').waitFor(); };
+const open = async () => { await pg.locator('.oa-fab button').click(); await pg.getByLabel('Ask Oasis', { exact: true }).waitFor(); };
 const ask = async (q) => {
   const n = await pg.locator('.oc-turn.oasis').count();
-  await pg.getByLabel('Ask Oasis').fill(q); await pg.keyboard.press('Enter');
+  await pg.getByLabel('Ask Oasis', { exact: true }).fill(q); await pg.keyboard.press('Enter');
   await pg.locator('.oc-turn.oasis').nth(n).waitFor({ timeout: 15000 });
   return pg.locator('.oc-turn.oasis').nth(n);
 };
@@ -64,6 +64,30 @@ const talks = await pg.evaluate(() => JSON.parse(localStorage.getItem('echo:solv
 if (talks.filter((x) => x === 'yes').length !== 3 || talks.length !== 4) fail('answers not added: ' + JSON.stringify(talks));
 if (SHOTS) await pg.screenshot({ path: SHOTS + '/3-solve-by-words.png' });
 console.log('PASS: "3 said yes and 1 said no" -> Add to project -> counted in Solve');
+
+// 6. On a post: 5 small stars next to Me too, and Oasis reads the post at once.
+await pg.goto(BASE + '/post/seed-water'); await pg.waitForTimeout(700);
+const card = pg.locator('.f-card').first();
+const rate = card.locator('.f-rate > button');
+if (!/^Rating 4\.5 of 5 from 11/.test(await rate.getAttribute('aria-label'))) fail('no rating: ' + (await rate.getAttribute('aria-label')));
+await rate.click();
+if (SHOTS) await pg.screenshot({ path: SHOTS + '/4-post-rating.png' });
+await card.getByRole('button', { name: '4 stars' }).click();
+if ((await me('seed-water')).rating !== 4) fail('rating not saved');
+if (!/yours 4/.test(await rate.getAttribute('aria-label'))) fail('my rating not shown');
+await card.getByRole('button', { name: 'Ask Oasis about this' }).click();
+const first = pg.locator('.oc-turn.oasis').first();
+await first.waitFor({ timeout: 15000 });
+if (!/Cheapest first fix/.test(await first.innerText())) fail('Oasis did not read the post');
+if (!(await first.getByRole('button', { name: /Start Solve|Continue Solve/ }).count())) fail('no Solve button from Oasis');
+if (await pg.locator('.oa-sh .oa-list').count()) fail('post Oasis should not show the outbox');
+if (SHOTS) { await pg.waitForTimeout(700); await pg.screenshot({ path: SHOTS + '/5-oasis-on-post.png' }); }
+await first.getByRole('button', { name: /Start Solve|Continue Solve/ }).click();
+await pg.waitForURL(/\/solve\/seed-water/); await pg.waitForTimeout(1500);
+if (SHOTS) await pg.screenshot({ path: SHOTS + '/6-solve-one-screen.png' });
+if (!(await pg.getByLabel('Tell Oasis what happened').count())) fail('no Tell Oasis box on Solve');
+if (!(await pg.getByRole('button', { name: 'Pay a helper' }).count())) fail('no Pay a helper on Solve');
+console.log('PASS: post -> 5 stars next to Me too (saved) -> Oasis reads the post -> Start Solve -> one screen with Tell Oasis and help');
 
 if (errs.length) fail('page errors: ' + errs.join('; '));
 await b.close();

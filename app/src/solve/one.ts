@@ -13,7 +13,7 @@ export interface Action { kind: ActionKind; label: string; text: string }
 export type AnswerId = 'yes' | 'maybe' | 'no' | 'ok' | 'none' | 'again' | 'keep' | 'sale' | 'nosale' | 'works' | 'confused' | 'next';
 export interface Answer { id: AnswerId; icon: string; label: string; count?: number }
 /** A small tick showing something Oasis already did for the person. */
-export interface Done { icon: string; label: string; sheet?: 'plan' }
+export interface Done { icon: string; label: string; sheet?: 'plan'; /** Opens something Oasis prepared, like a ready build prompt. */ href?: string }
 
 export interface Step {
   icon: string;
@@ -30,6 +30,12 @@ export interface Step {
 }
 
 const words = (t: string) => t.trim().split(/\s+/).length;
+
+/** The ready prompt Oasis writes so Claude builds the first version (order page, share message, order sheet). */
+export function buildPrompt(s: SolveState, p: Problem): string {
+  const kit = s.kit, v = s.venture;
+  return `Build the first version of this for me. Problem: ${p.title}. The fix: ${kit ? kit.idea.title + '. ' + kit.idea.how : 'start small by hand'}. Name: ${v.name || 'pick one'}. Price: ${v.price ? money(v.price) : 'none'}. Make a one-page order form, a WhatsApp message to share it, and a simple sheet to track orders. Keep it free to run and simple for a first-time founder in Rwanda.`;
+}
 
 export function oneStep(s: SolveState, p: Problem): Step {
   const k = kind(s);
@@ -74,10 +80,8 @@ export function oneStep(s: SolveState, p: Problem): Step {
       return { icon: '🙋', title: 'Ask 10 to pay', action: wa(`Would you pay ${v.price ? money(v.price) : 'a small amount'} for this? ${p.title}\nReply YES or NO.`, 'Ask'), answers: [{ id: 'yes', icon: '😍', label: 'Yes', count: s.yes10 }, { id: 'next', icon: '✅', label: 'Done' }], oasis: [msg] };
     case 'need':
       return { icon: '🛠️', title: 'Get ' + (s.needs.slice(0, 2).map((n) => n.label).join(', ') || 'your tools'), answers: [{ id: 'ok', icon: '✅', label: 'Got them' }], oasis: [...plan, { icon: '📝', label: 'List' }] };
-    case 'build': {
-      const prompt = `Build the first version of this for me. Problem: ${p.title}. The fix: ${kit ? kit.idea.title + '. ' + kit.idea.how : 'start small by hand'}. Name: ${v.name || 'pick one'}. Price: ${v.price ? money(v.price) : 'none'}. Make a one-page order form, a WhatsApp message to share it, and a simple sheet to track orders. Keep it free to run and simple for a first-time founder in Rwanda.`;
-      return { icon: '🛠️', title: 'Build it', action: { kind: 'claude', label: 'Build', text: prompt }, answers: [{ id: 'ok', icon: '✅', label: 'Ready' }], oasis: [...plan, { icon: '🧾', label: 'Prompt' }] };
-    }
+    case 'build':
+      return { icon: '🛠️', title: v.price ? 'Build it' : 'Do the fix', action: { kind: 'claude', label: 'Build', text: buildPrompt(s, p) }, answers: [{ id: 'ok', icon: '✅', label: 'Ready' }], oasis: [...plan, { icon: '🧾', label: 'Prompt' }] };
     case 'try':
       return { icon: '🧪', title: '3 people try it', answers: [{ id: 'works', icon: '😍', label: 'Works', count: s.tried }, { id: 'confused', icon: '😕', label: 'Confused' }], oasis: [] };
     case 'fixfirst':
@@ -86,7 +90,9 @@ export function oneStep(s: SolveState, p: Problem): Step {
       return { icon: '🏷️', title: money(v.price || 1000), answers: [{ id: 'ok', icon: '✅', label: 'OK' }], oasis: [{ icon: '🧮', label: 'Priced' }] };
     case 'sell': case 'sell2': {
       const t = `Now open: ${v.name || p.title}${v.price ? ' · ' + money(v.price) : ''}. Reply to order.`;
-      return { icon: '💰', title: k === 'sell2' ? 'Try again' : 'Make 1 sale', action: wa(t), answers: [{ id: 'sale', icon: '💰', label: 'Sold', count: s.sales.length }, { id: 'nosale', icon: '😐', label: 'Not yet' }], oasis: [msg, ...(v.price ? [{ icon: '🏷️', label: money(v.price) }] : [])] };
+      // Oasis already prepared the build: an order page prompt sits in the ticks, so Build is no longer a step of its own.
+      return { icon: '💰', title: k === 'sell2' ? 'Try again' : 'Make 1 sale', action: wa(t), answers: [{ id: 'sale', icon: '💰', label: 'Sold', count: s.sales.length }, { id: 'nosale', icon: '😐', label: 'Not yet' }],
+        oasis: [...plan, msg, ...(v.price ? [{ icon: '🏷️', label: money(v.price) }] : []), { icon: '🧾', label: 'Order page', href: 'https://claude.ai/new?q=' + encodeURIComponent(buildPrompt(s, p)) }] };
     }
     case 'earn': {
       const left = sum(s.sales) - sum(s.expenses);
@@ -140,3 +146,25 @@ export const quiet = (s: SolveState) => noReplies(s);
 export const autoPlan = acceptKit;
 
 export const titleWords = words;
+
+/**
+ * The person told Oasis what happened in plain words ("3 said yes, 1 no", "sold 2 at 500").
+ * Add it in one go and let Oasis decide the next step, as if each answer had been tapped.
+ */
+export function applyResult(s: SolveState, r: { yes: number; maybe: number; no: number; sold: number; price: number }): SolveState {
+  let n = s;
+  const k = kind(n);
+  if (k === 'test' || k === 'test2' || k === 'talk' || k === 'talk2') {
+    const taps: AnswerId[] = [...Array<AnswerId>(r.yes).fill('yes'), ...Array<AnswerId>(r.maybe).fill('maybe'), ...Array<AnswerId>(r.no).fill('no')];
+    for (const id of taps) { if (kind(n) !== k) break; n = answer(n, id); }
+  } else if (r.yes || r.maybe || r.no) {
+    n = { ...n, talks: [...n.talks, ...Array<Pay>(r.yes).fill('yes'), ...Array<Pay>(r.maybe).fill('maybe'), ...Array<Pay>(r.no).fill('no')] };
+  }
+  if (r.sold) {
+    const price = r.price || n.venture.price || 0;
+    const sales = Array<number>(r.sold).fill(price);
+    const kk = kind(n);
+    n = kk === 'sell' || kk === 'sell2' ? choose({ ...n, sales: [...n.sales, ...sales] }, 'ok') : { ...n, sales: [...n.sales, ...sales] };
+  }
+  return n;
+}

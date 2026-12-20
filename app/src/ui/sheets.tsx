@@ -1,13 +1,10 @@
 'use client';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { problemModel } from '@/brain/model';
 import { nextRung, originText, ORIGIN_LABEL } from '@/evidence/score';
 import type { Evidence, Frequency, Origin } from '@/evidence/types';
 import { loadMe, saveMe, type StoredProblem } from '@/lib/problems';
 import { hasPhone } from '@/lib/privacy';
-import { loadTeam, saveTeam } from '@/contributors/data';
-import { teamPlan } from '@/contributors/plan';
 import { Ladder, Meters } from './Meters';
 import { addOffer, OFFER_LABEL, PITCH_WARNING, type OfferKind } from '@/lib/offers';
 import { Sheet } from './Sheet';
@@ -24,21 +21,6 @@ export function Tiles({ items, label }: { items: Array<{ e: string; t: string; o
         </button>
       ))}
     </div>
-  );
-}
-
-export function SolveSheet({ p, onClose }: { p: StoredProblem; onClose: () => void }) {
-  const r = useRouter();
-  const go = (mode: 'alone' | 'team') => {
-    const cur = loadTeam(p.id);
-    if (!cur || cur.mode !== mode) saveTeam(p.id, teamPlan(p, mode));
-    r.push(mode === 'alone' ? '/solve/' + p.id : '/team/' + p.id);
-  };
-  return (
-    <Sheet title="Solve it" onClose={onClose}>
-      <Tiles label="How" items={[{ e: '🙋', t: 'Alone', go: () => go('alone') }, { e: '👥', t: 'With a team', go: () => go('team') }, { e: '💵', t: 'Pay a helper', go: () => r.push('/help/ask/' + p.id) }]} />
-      <p className="t-note"><Em>{"✨ Oasis makes the plan."}</Em></p>
-    </Sheet>
   );
 }
 

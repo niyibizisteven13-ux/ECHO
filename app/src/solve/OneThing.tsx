@@ -7,7 +7,13 @@ import { record, solveEvents } from '@/automation/outbox';
 import { OasisButton, OasisSheet } from '@/ui/Oasis';
 import { OasisLoader } from '@/ui/OasisLoader';
 import { back, coachContext, initState, kind, money, pct, type SolveState } from './engine';
-import { answer, autoPlan, oneStep, quiet, type Action } from './one';
+import { answer, applyResult, autoPlan, oneStep, quiet, type Action } from './one';
+import { parseResult, resultText } from '@/brain/agent/parse';
+import { hasPhone } from '@/lib/privacy';
+import { useRouter } from 'next/navigation';
+import { loadTeam, saveTeam } from '@/contributors/data';
+import { teamPlan } from '@/contributors/plan';
+import { Icon } from '@/ui/Icon';
 import { Glyph } from '@/ui/Glyph';
 
 const KEY = (id: string) => `echo:solve:${id}`;
@@ -74,11 +80,33 @@ function ActionButton({ a }: { a: Action }) {
   );
 }
 
+/** Skip the taps: tell Oasis what happened in a few words and it counts and moves on. */
+function TellOasis({ onResult }: { onResult: (text: string) => string | null }) {
+  const [t, setT] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const send = () => {
+    const q = t.trim();
+    if (!q) return;
+    if (hasPhone(q)) { setMsg({ ok: false, text: 'Remove the phone number.' }); return; }
+    const done = onResult(q);
+    setMsg(done ? { ok: true, text: `Added: ${done}` } : { ok: false, text: 'Try: 3 said yes, 1 no · sold 2 at 500' });
+    if (done) setT('');
+  };
+  return (
+    <form className="o1tell" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <input value={t} maxLength={160} placeholder="Tell Oasis what happened" aria-label="Tell Oasis what happened" onChange={(e) => { setT(e.target.value); setMsg(null); }} />
+      <button type="submit" aria-label="Send" disabled={!t.trim()}><Icon name="arrowUp" size={18} /></button>
+      {msg && <p className={msg.ok ? 'ok' : 'err'} role="status">{msg.ok && <Icon name="check" size={14} />}{msg.text}</p>}
+    </form>
+  );
+}
+
 /**
  * The Solve path, one thing per screen. Oasis plans, writes, counts and decides.
  * The person taps one button, then taps what happened.
  */
 export function OneThing({ problem, id, onClose }: { problem: Problem; id: string; onClose: () => void }) {
+  const router = useRouter();
   const [s, setS] = useState<SolveState | null>(null);
   const [sheet, setSheet] = useState<'plan' | 'coach' | 'msg' | null>(null);
   const [coach, setCoach] = useState<Coach | null>(null);
@@ -115,6 +143,12 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
 
   if (!s) return null;
   const k = kind(s);
+  const tell = (text: string) => {
+    const r = parseResult(text);
+    if (!r) return null;
+    setS((x) => (x ? applyResult(x, r) : x));
+    return resultText(r);
+  };
   const st = oneStep(s, problem);
   const askCoach = () => {
     setSheet('coach'); setCoach(null); setBusy(true);
@@ -150,6 +184,13 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
         )}
         {st.quiet && <button type="button" className="o1peek" onClick={() => setS((x) => (x ? quiet(x) : x))}>{st.quiet.label}</button>}
         {s.done && <button type="button" className="o1act" onClick={onClose}><span aria-hidden="true"><Glyph e="✓" /></span>Close</button>}
+        {!s.done && !st.wait && <TellOasis onResult={tell} />}
+        {!s.done && (
+          <nav className="o1help" aria-label="Get help">
+            <button type="button" onClick={() => { const t = loadTeam(id); if (!t || t.mode !== 'team') saveTeam(id, teamPlan(problem, 'team')); router.push('/team/' + id); }}><Icon name="users" size={16} />Team</button>
+            <button type="button" onClick={() => router.push('/help/ask/' + id)}><Icon name="handshake" size={16} />Pay a helper</button>
+          </nav>
+        )}
       </main>
 
       <footer className="o1foot">
@@ -157,7 +198,9 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
         {st.oasis.length > 0 && (
           <div className="o1did" aria-label="Oasis did">
             <span className="o1by">Oasis</span>
-            {st.oasis.map((d) => d.sheet
+            {st.oasis.map((d) => d.href
+              ? <a key={d.label} className="o1tick" href={d.href} target="_blank" rel="noopener noreferrer"><span aria-hidden="true"><Glyph e={d.icon} size={16} /></span>{d.label}</a>
+              : d.sheet
               ? <button key={d.label} type="button" className="o1tick" onClick={() => setSheet(d.sheet!)}><span aria-hidden="true"><Glyph e={d.icon} size={16} /></span>{d.label}</button>
               : <span key={d.label} className="o1tick"><span aria-hidden="true"><Glyph e={d.icon} size={16} /></span>{d.label}</span>)}
           </div>

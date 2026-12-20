@@ -1,9 +1,12 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { hashEmail } from '@/automation/crypto';
+import { encrypt, hashEmail } from '@/automation/crypto';
+import { botAnswer } from '@/brain/agent/bot';
+import { claudeAgent } from '@/brain/agent/claude';
+import { claudeModel } from '@/lib/claude';
 import { isStop } from '@/automation/policy';
 import { getStore, sender } from '@/automation/runtime';
-import { processDue } from '@/automation/store';
+import { handleEvent, processDue } from '@/automation/store';
 import { relayInbound } from '@/help/inbound';
 import { cleanReply, parseReplyTo } from '@/help/relay';
 
@@ -21,9 +24,24 @@ export async function POST(req: Request) {
   try { b = await req.json(); } catch { return NextResponse.json({ error: 'bad json' }, { status: 400 }); }
   const from = (b.from ?? '').match(/[^\s<>]+@[^\s<>]+/)?.[0];
   const requestId = parseReplyTo(b.to ?? '');
-  if (!from || !requestId) return NextResponse.json({ error: 'unknown chat' }, { status: 404 });
+  const toOasis = /(^|[\s<,])oasis@/i.test(b.to ?? '');
+  if (!from || (!requestId && !toOasis)) return NextResponse.json({ error: 'unknown chat' }, { status: 404 });
   const store = getStore(), now = Date.now(), id = hashEmail(from, salt);
   const text = cleanReply(b.text ?? '');
+  if (!requestId) {
+    // An email to oasis@: writing in is the opt-in for answers to it. The address is kept encrypted.
+    const key = process.env.ECHO_DATA_KEY;
+    if (!key) return NextResponse.json({ error: 'not configured' }, { status: 503 });
+    const c = (await store.contact(id)) ?? { id, channels: {}, optedOut: false };
+    if (isStop(text)) { c.optedOut = true; await store.saveContact(c); return NextResponse.json({ ok: true, stopped: true }); }
+    c.optedOut = false; c.lastInboundAt = now;
+    c.channels.email = { to: c.channels.email?.to ?? encrypt(from, key), optedIn: true };
+    await store.saveContact(c);
+    const answer = await botAnswer(text.slice(0, 1000), claudeAgent(), claudeModel(), process.env.NEXT_PUBLIC_MAIN_URL);
+    await handleEvent(store, { type: 'oasis.reply', postId: id, at: now, payload: { text: answer } }, id, now);
+    await processDue(store, sender(), now);
+    return NextResponse.json({ ok: true });
+  }
   if (isStop(text)) {
     const c = await store.contact(id);
     if (c) { c.optedOut = true; await store.saveContact(c); }

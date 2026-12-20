@@ -3,7 +3,8 @@ export type Channel = 'whatsapp' | 'email' | 'telegram' | 'inapp';
 export type EventType =
   | 'problem.sent' | 'plan.accepted' | 'test.noreplies' | 'test.go' | 'test.more' | 'test.pivot'
   | 'build.ready' | 'sale.first' | 'stuck' | 'weekly'
-  | 'help.asked' | 'help.priced' | 'help.paid' | 'help.delivered' | 'help.done' | 'help.message';
+  | 'help.asked' | 'help.priced' | 'help.paid' | 'help.delivered' | 'help.done' | 'help.message'
+  | 'oasis.reply';
 
 export interface EchoEvent {
   type: EventType;
@@ -15,7 +16,8 @@ export interface EchoEvent {
 export type Template =
   | 'plan_ready' | 'test_message' | 'nudge_no_replies' | 'go_build' | 'ask_more' | 'pivot_questions'
   | 'build_ready' | 'first_sale' | 'customer_fix_question' | 'mentor_handoff' | 'weekly_numbers'
-  | 'help_asked' | 'help_priced' | 'help_paid' | 'help_delivered' | 'help_payout' | 'help_relay';
+  | 'help_asked' | 'help_priced' | 'help_paid' | 'help_delivered' | 'help_payout' | 'help_relay'
+  | 'oasis_reply';
 
 export interface Contact {
   /** Salted hash of the phone number. The number itself is never stored. */

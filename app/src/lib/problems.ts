@@ -31,6 +31,8 @@ export interface StoredProblem extends Problem {
   source?: { name: string; url?: string; verified?: boolean; contributor?: boolean };
   /** A photo (kept on this phone) or a text card colour. None: Echo draws a picture. */
   media?: Media;
+  /** Star ratings from other people (1-5): how much the problem matters. Becomes real data with accounts. */
+  rating?: { sum: number; n: number };
   /** An idea that needs backing. Echo does not handle the money. */
   pitch?: { ask: number; uses: string[]; needs: Array<'money' | 'skills' | 'tools' | 'mentor'>; proof?: string };
 }
@@ -39,6 +41,7 @@ const ev = (o: Partial<Evidence>): Evidence => ({ ...emptyEvidence(), ...o });
 
 export const SEEDS: StoredProblem[] = [
   { id: 'seed-print', at: 8, sample: true, origin: 'direct', anon: true, category: 'education', area: 'Huye',
+    rating: { sum: 38, n: 9 },
     title: 'Students cannot find affordable printing near campus', body: 'Queues are long and prices change by the hour during exams.',
     quote: 'Before every deadline I walk 25 minutes and still wait an hour to print ten pages.',
     evidence: ev({ affected: 34, interviews: 8, wouldTest: 7, wouldPay: 5, frequency: 'weekly', alternative: 'Walk to town and queue, or ask a friend', lossVerified: false, sources: 1 }) },
@@ -48,6 +51,7 @@ export const SEEDS: StoredProblem[] = [
     pitch: { ask: 150000, uses: ['Second-hand printer', 'Paper and ink for one month', 'Data for orders'], needs: ['money', 'tools', 'mentor'], proof: '5 of 8 students said they would pay' },
     evidence: ev({ affected: 8, interviews: 5, wouldTest: 6, wouldPay: 5, frequency: 'weekly', alternative: 'Walk to town and queue', sources: 1 }) },
   { id: 'seed-tomato', at: 7, sample: true, origin: 'direct', anon: true, category: 'food', area: 'Huye',
+    rating: { sum: 17, n: 5 },
     title: 'Market sellers lose fresh produce before finding buyers', body: 'Small sellers have no cool place to keep stock, so tomatoes spoil before sunset.',
     quote: 'Every week some tomatoes remain unsold and spoil.',
     evidence: ev({ affected: 18, interviews: 5, wouldTest: 3, wouldPay: 2, frequency: 'weekly', alternative: 'Discount or discard', sources: 1 }) },
@@ -55,6 +59,7 @@ export const SEEDS: StoredProblem[] = [
     title: 'Moto riders overpay because fuel prices change daily', body: 'Riders fill up without knowing the price at the next station.',
     evidence: ev({ affected: 4, interviews: 1, wouldTest: 1, frequency: 'daily', alternative: 'Ask other riders', sources: 0 }) },
   { id: 'seed-water', at: 5, sample: true, origin: 'community', category: 'water', area: 'Gikondo',
+    rating: { sum: 49, n: 11 },
     title: 'No clean water near our street in Gikondo', body: 'Women walk far every morning to fetch water.',
     evidence: ev({ affected: 11, interviews: 2, wouldTest: 4, wouldPay: 1, frequency: 'daily', alternative: 'Walk far or buy from vendors', sources: 0 }) },
   { id: 'seed-rooms', at: 4, sample: true, origin: 'social', category: 'education', area: 'Huye',
@@ -88,7 +93,7 @@ export function findProblem(id: string): StoredProblem | undefined {
 }
 
 /** What this person added to a post on this device. Becomes real data once accounts exist. */
-export interface Mine { experienced: boolean; answers: MyAnswers | null; saved: boolean; correction?: string }
+export interface Mine { experienced: boolean; answers: MyAnswers | null; saved: boolean; correction?: string; /** 1 to 5 stars: how much this problem matters to me. */ rating?: number }
 const MKEY = (id: string) => `echo:me:${id}`;
 export function loadMe(id: string): Mine {
   try { return { experienced: false, answers: null, saved: false, ...JSON.parse(localStorage.getItem(MKEY(id)) || '{}') }; } catch { return { experienced: false, answers: null, saved: false }; }
@@ -105,6 +110,13 @@ export function evidenceFor(p: StoredProblem, m: Mine): Evidence {
   else if (m.experienced) e = { ...e, affected: e.affected + 1 };
   if (m.correction) e = { ...e, corrections: e.corrections + 1 };
   return e;
+}
+
+/** The star rating shown on a post: everyone's stars plus mine, out of 5, one decimal. */
+export function ratingFor(p: StoredProblem, m: Pick<Mine, 'rating'>): { avg: number; n: number } {
+  const mine = m.rating && m.rating >= 1 && m.rating <= 5 ? Math.round(m.rating) : 0;
+  const sum = (p.rating?.sum ?? 0) + mine, n = (p.rating?.n ?? 0) + (mine ? 1 : 0);
+  return { avg: n ? Math.round((sum / n) * 10) / 10 : 0, n };
 }
 
 /** Solution evidence read from the Solve path state saved on this device. */

@@ -43,7 +43,7 @@ if (!(await row.innerText()).includes('WhatsApp')) fail('no WhatsApp preview');
 await row.locator('summary').click();
 if (!(await row.locator('.oa-text').innerText()).includes('Reply STOP to end.')) fail('no STOP line');
 // Ask Oasis, like Claude: one box, send arrow, an answer with the AI note (rules answer in mock mode).
-await pg.getByLabel('Ask Oasis').fill('How much should I charge for printing?');
+await pg.getByLabel('Ask Oasis', { exact: true }).fill('How much should I charge for printing?');
 await pg.getByRole('button', { name: 'Send', exact: true }).click();
 await pg.locator('.oc-turn.oasis').waitFor();
 if (!(await pg.locator('.oc-turn.oasis small').innerText()).includes('can be wrong')) fail('answer has no AI note');
@@ -137,15 +137,17 @@ const tap = async (name) => { await pg.getByRole('button', { name: new RegExp('^
 
 if ((await title()) !== 'Send to 5 people') fail('Oasis did not plan and accept by itself: ' + (await title()));
 if (!(await pg.locator('a.o1act[href^="https://wa.me/"]').count())) fail('no WhatsApp button');
-await tap('Yes'); await tap('No'); await tap('Yes'); await tap('Yes');
-if ((await title()) !== 'Build it') fail('3 yes did not move on: ' + (await title()));
-if (!(await pg.locator('a.o1act[href^="https://claude.ai/"]').count())) fail('no Claude button');
-await tap('Ready');
-if ((await title()) !== 'Make 1 sale') fail('build did not move on');
+await tap('Yes'); await tap('No');
+// Skip the taps: tell Oasis in words. It counts and moves on by itself.
+await pg.getByLabel('Tell Oasis what happened').fill('2 said yes');
+await pg.keyboard.press('Enter'); await pg.waitForTimeout(400);
+if ((await title()) !== 'Make 1 sale') fail('3 yes did not move on to Sell: ' + (await title()));
+// Build is not a step any more: Oasis prepared the order page prompt as a tick.
+if (!(await pg.locator('a.o1tick[href^="https://claude.ai/new"]').count())) fail('no ready order page prompt');
 await tap('Sold');
 if ((await title()) !== 'Bring 1 more each') fail('sale did not move on');
 await tap('Done');
 if ((await title()) !== 'All done') fail('not done');
 if (errs.length) fail(errs.join('\n'));
-console.log('PASS: plan by Oasis -> send -> 3 yes -> build -> sale -> grow -> done');
+console.log('PASS: Solve in one go: plan by Oasis -> send -> yes taps + "2 said yes" in words -> sale (order page ready) -> grow -> done');
 await b.close();

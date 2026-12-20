@@ -35,3 +35,10 @@ export function validSignature(raw: string, header: string | null, secret: strin
   const got = Buffer.from(header.slice(7));
   return want.length === got.length && timingSafeEqual(want, got);
 }
+
+/** A short signature so an unsubscribe link works only for the contact it was made for. */
+export const unsubToken = (contactId: string, salt: string) => createHmac('sha256', salt).update('unsub:' + contactId).digest('hex').slice(0, 24);
+export function validUnsub(contactId: string, token: string, salt: string): boolean {
+  const a = Buffer.from(unsubToken(contactId, salt)), b = Buffer.from(token);
+  return a.length === b.length && timingSafeEqual(a, b);
+}

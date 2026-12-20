@@ -37,12 +37,16 @@ export function nameIdeas(p: Problem): [string, string, string] {
 
 export interface PlanInput { talks: number; metoo: number; isIdea?: boolean }
 
-/** The ordered missions for one problem: Plan, Test, Build, Sell, Grow. Extra missions are added only when a result needs them. */
+/**
+ * The ordered missions for one problem, as few as possible. Oasis plans by itself ('auto' is a short wait, no tap).
+ * Business: Test, Sell, Grow (Oasis prepares the build inside Sell). Community fix: Test, Do it, Grow.
+ * Extra missions are added only when a result needs them.
+ */
 export function makePlan(_input: PlanInput, m: ProblemModel, opts: { canSet: boolean; hasKit: boolean }): MissionKind[] {
   const pl: MissionKind[] = [];
   if (opts.canSet && !opts.hasKit) pl.push('auto');
-  pl.push('test', 'build');
-  if (m.mode === 'business') pl.push('sell');
+  pl.push('test');
+  pl.push(m.mode === 'business' ? 'sell' : 'build');
   pl.push('grow');
   return pl;
 }
