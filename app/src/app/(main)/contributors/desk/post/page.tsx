@@ -1,4 +1,5 @@
 'use client';
+import { loadPro } from '@/pro/earn';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { postEvents, record } from '@/automation/outbox';
@@ -65,6 +66,7 @@ export default function ProPost() {
     if (!me) return;
     const r = makeLinkPost({ ...d, area }, { name: me.name, verified: me.verified });
     if (!r.ok) { setErr({ field: r.field, message: r.message }); return; }
+    if (loadPro() && r.post.source) r.post.source.pro = true;
     saveMine([r.post, ...loadMine()]);
     record(postEvents(r.post.id, r.post, r.post.at), r.post.title, r.post.at);
     clearDraft();

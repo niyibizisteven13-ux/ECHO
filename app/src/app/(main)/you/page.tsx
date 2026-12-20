@@ -20,6 +20,9 @@ import { Verified } from '@/ui/Verified';
 import { loadHelp } from '@/help/store';
 import { loadContact, maskContact, saveContact } from '@/lib/contact';
 import type { HelpRequest } from '@/help/flow';
+import { loadPro, localStats } from '@/pro/earn';
+import { AUTOPLAY_LABEL, loadAutoplay, nextAutoplay, saveAutoplay, type AutoplayPref } from '@/lib/autoplay';
+import { progress } from '@/pro/standard';
 
 const CONTRIBUTOR_URL = process.env.NEXT_PUBLIC_CONTRIBUTOR_URL ?? '/c';
 
@@ -36,6 +39,9 @@ export default function You() {
   const session = useSession();
   const canLogin = loginReady() && session.ready && !session.userId;
   const [edit, setEdit] = useState(false);
+  const pro = useLocal(loadPro, null);
+  const autoplay = useLocal(loadAutoplay, 'auto' as AutoplayPref);
+  const proPct = useLocal(() => Math.round(progress(localStats(account)) * 100), 0, [account]);
   const exportCsv = () => {
     const csv = toCsv(posts.filter((p) => !p.sample).map((p) => ({ p, e: evidenceFor(p, loadMe(p.id)) })));
     const a = document.createElement('a');
@@ -95,6 +101,14 @@ export default function You() {
             {account.roles.includes('helper') && !profile && <Link href="/contributors" className="y-btn"><Icon name="hand" size={18} />Skills</Link>}
           </div>
         )}
+        {account && (
+          <Link href="/pro" className="y-pro">
+            <b>Professional dashboard</b>
+            {pro ? <span className="px-mark">PRO</span> : <Icon name="chev" size={18} />}
+            <small>{pro ? 'Your tools and paid help' : `Pro is earned · ${proPct}% there`}</small>
+            {!pro && <span className="px-line" aria-hidden="true"><i style={{ width: `${proPct}%` }} /></span>}
+          </Link>
+        )}
         {(profile || asked.length > 0) && (
           <div className="y-btns">
             {profile && <Link href="/contributors/desk" className="y-btn"><Icon name="handshake" size={18} />Helper desk</Link>}
@@ -120,9 +134,11 @@ export default function You() {
           <ul className="p-rows">
             <li><span aria-hidden="true"><Icon name="chat" size={20} /></span><small>Replies</small><b>{contact ? maskContact(contact) : 'Not set'}</b>{contact && <button type="button" className="e-btn sm" onClick={() => saveContact(null)}>Remove</button>}</li>
             <li><span aria-hidden="true"><Glyph e="📵" /></span><small>Phone</small><b>Hidden from everyone</b></li>
+            <li><span aria-hidden="true"><Icon name="play" size={20} /></span><small>Autoplay videos</small><b>{AUTOPLAY_LABEL[autoplay]}</b><button type="button" className="e-btn sm" onClick={() => saveAutoplay(nextAutoplay(autoplay))}>Change</button></li>
             <li><span aria-hidden="true"><Glyph e="📱" /></span><small>Data</small><b>{session.userId ? 'Profile saved to your account' : 'On this phone only'}</b></li>
             {session.email && <li><span aria-hidden="true"><Icon name="mail" size={20} /></span><small>Signed in</small><b>{maskEmail(session.email)}</b></li>}
           </ul>
+          <Link href="/rules" className="rp-rules">Community rules</Link>
           {(account || session.userId) && <button className="e-btn wide" style={{ marginTop: 14 }} onClick={() => { void signOut(); setSettings(false); }}><Icon name="logout" size={18} />Sign out</button>}
           <button className="e-btn wide" style={{ marginTop: 14 }} onClick={clear}><Icon name="trash" size={18} />Delete my data</button>
         </Sheet>

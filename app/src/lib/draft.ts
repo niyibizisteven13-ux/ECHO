@@ -23,6 +23,8 @@ export interface Draft {
   url: string;
   /** The link's real shape from the platform, when it says. */
   ratio?: number;
+  /** A Pro posts under their name unless they turn it off. */
+  asPro?: boolean;
   /** Article mode: the full text (## heading, - list). `text` is the title. */
   body: string;
   edits: Edits;
