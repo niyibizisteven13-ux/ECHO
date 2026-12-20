@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Icon } from '@/ui/Icon';
 import { useActive } from '@/ui/hooks';
-import { Em, Glyph } from '@/ui/Glyph';
+import { Em } from '@/ui/Glyph';
 
 /** Solve: each project shows only its one next step. */
 export default function SolveTab() {
@@ -11,9 +11,10 @@ export default function SolveTab() {
     <>
       <div className="e-pad" style={{ paddingBottom: 0 }}><h1 className="e-h1">Solve</h1></div>
       {active.length === 0 ? (
-        <div className="s-empty">
-          <span aria-hidden="true"><Glyph e="⚡" /></span>
+        <div className="s-empty y-empty">
+          <span className="y-ring" aria-hidden="true"><Icon name="bolt" size={36} /></span>
           <b>No project yet</b>
+          <p>Pick a problem. Oasis plans each step with you.</p>
           <Link href="/discover" className="e-btn pri"><Icon name="compass" size={18} />Find a problem</Link>
         </div>
       ) : (

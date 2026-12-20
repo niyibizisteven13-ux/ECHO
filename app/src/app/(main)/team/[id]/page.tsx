@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { ContributorCard } from '@/ui/ContributorCard';
 import { Sheet } from '@/ui/Sheet';
 import { Icon } from '@/ui/Icon';
+import { Empty, TopBar } from '@/ui/TopBar';
 import { useContributors } from '@/ui/hooks';
 import type { StoredProblem } from '@/lib/problems';
 
@@ -36,12 +37,12 @@ export default function TeamPage() {
   const team = useLocal(() => loadTeam(id), undefined, [id]);
   const people = useContributors();
   const [browse, setBrowse] = useState(false);
-  if (p === undefined || team === undefined) return <div className="e-pad"><div className="e-skel" style={{ height: 200 }} /></div>;
-  if (!p || !team) return <div className="e-empty"><b>No team plan yet</b><Link href="/" className="e-btn sm">Back home</Link></div>;
+  if (p === undefined || team === undefined) return <><TopBar title="Team plan" /><div className="e-pad"><div className="e-skel" style={{ height: 200 }} /></div></>;
+  if (!p || !team) return <><TopBar title="Team plan" /><Empty icon="users" title="No team plan yet" text="Open a problem and tap Solve to build one."><Link href="/discover" className="y-link">Find a problem</Link></Empty></>;
   const hours = totalHours(team);
   return (
     <>
-      <div style={{ padding: '12px 16px 0' }}><Link href={'/post/' + id} className="e-btn sm ghost"><Icon name="back" size={16} />Back</Link></div>
+      <TopBar title="Team plan" home={'/post/' + id} />
       <div className="e-pad" style={{ paddingBottom: 0 }}>
         <span className="e-pill ac"><OasisMark size={14} />Oasis proposes</span>
         <h1 className="e-h1" style={{ marginTop: 10 }}>Your team plan</h1>

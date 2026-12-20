@@ -57,7 +57,7 @@ export default function Join() {
           <button type="button" className="j-back" onClick={() => setStep(0)}><Icon name="back" size={18} />Back</button>
         </>
       )}
-      {!session.userId && <p className="n-note"><Icon name="phone" size={16} />On this phone</p>}
+      {!session.userId && <p className="n-note"><Icon name="phone" size={16} />Saved on this phone only. No password.</p>}
     </div>
   );
 }

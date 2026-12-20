@@ -1,4 +1,4 @@
-// Browser test at phone size: post like TikTok (capture, caption), see it like Instagram, check what Oasis will send, then solve one tap at a time.
+// Browser test at phone size: post like Instagram (select, edit, share; back and drafts), see it like Instagram, check what Oasis will send, then solve one tap at a time.
 // Needs a running app: npm run build && OASIS_MOCK=1 npx next start -p 3111, then: node e2e/one_flow.mjs
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -11,7 +11,7 @@ const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
 const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));
 await pg.goto(BASE + '/new');
 await pg.evaluate(() => localStorage.clear());
-// Capture, like TikTok: text card first, then the caption screen.
+// Select, like Instagram: text card first, then the share screen.
 await pg.getByRole('button', { name: 'Text', exact: true }).click();
 await pg.fill('.k-type', 'Tomatoes spoil before sunset at our market. We throw away a crate each week.');
 await pg.getByRole('button', { name: 'Colour 3' }).click();
@@ -42,21 +42,65 @@ const row = pg.locator('.oa-row').first();
 if (!(await row.innerText()).includes('WhatsApp')) fail('no WhatsApp preview');
 await row.locator('summary').click();
 if (!(await row.locator('.oa-text').innerText()).includes('Reply STOP to end.')) fail('no STOP line');
+// Ask Oasis, like Claude: one box, send arrow, an answer with the AI note (rules answer in mock mode).
+await pg.getByLabel('Ask Oasis').fill('How much should I charge for printing?');
+await pg.getByRole('button', { name: 'Send', exact: true }).click();
+await pg.locator('.oc-turn.oasis').waitFor();
+if (!(await pg.locator('.oc-turn.oasis small').innerText()).includes('can be wrong')) fail('answer has no AI note');
+if (await pg.locator('.oc-chip, [data-sample]').count()) fail('sample prompts shown');
 await pg.keyboard.press('Escape');
 if ((await pg.locator('svg[viewBox="0 0 240 240"]').count()) < 1) fail('no Oasis logo');
-console.log('PASS: capture -> caption -> feed card -> me too -> Oasis will send (STOP line)');
+// Drag the Oasis button to the left: it snaps there and stays after a reload.
+const fab = await pg.locator('.oa-fab').boundingBox();
+await pg.mouse.move(fab.x + 30, fab.y + 30); await pg.mouse.down();
+await pg.mouse.move(120, 400, { steps: 8 }); await pg.mouse.move(40, 420, { steps: 4 }); await pg.mouse.up();
+await pg.reload(); await pg.waitForTimeout(600);
+const after = await pg.locator('.oa-fab').boundingBox();
+if (after.x > 100) fail('Oasis button did not stay on the left');
+if (await pg.locator('.e-ov').count()) fail('dragging opened Oasis');
+console.log('PASS: select -> share -> feed card -> me too -> Oasis will send (STOP line) -> ask Oasis -> drag Oasis button');
 
-// Photo upload: picked photo is shrunk and shown in the feed.
+// Photo, like Instagram: pick from the gallery, edit (filter, crop), back keeps the edits, share.
 await pg.goto(BASE + '/new');
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR4nGP8z8DwnwEJMDGgAQwBAD0PAwH7m2/9AAAAAElFTkSuQmCC', 'base64');
 await pg.locator('input[type=file]').nth(1).setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: png });
 await pg.waitForSelector('.k-photo');
+if ((await pg.getByRole('button', { name: 'Photo 1' }).getAttribute('aria-pressed')) !== 'true') fail('picked photo not selected in the grid');
+await pg.getByRole('button', { name: 'Next' }).click();
+await pg.getByRole('heading', { name: 'Edit' }).waitFor();
+await pg.getByRole('button', { name: 'Mono' }).click();
+if (!(await pg.locator('.pe-canvas').getAttribute('style')).includes('saturate(0)')) fail('filter not shown on the photo');
+await pg.getByRole('button', { name: 'Crop' }).click();
+await pg.getByRole('button', { name: 'Portrait' }).click();
+await pg.getByRole('button', { name: 'Next' }).click();
+await pg.getByRole('button', { name: 'Back', exact: true }).click();
+await pg.getByRole('heading', { name: 'Edit' }).waitFor();
+await pg.getByRole('button', { name: 'Filter' }).click();
+if ((await pg.getByRole('button', { name: 'Mono' }).getAttribute('aria-pressed')) !== 'true') fail('back lost the filter');
 await pg.getByRole('button', { name: 'Next' }).click();
 await pg.fill('.c-text', 'Bus to Huye is full every morning, we wait one hour.');
+// Leave and come back: the draft is still there.
+await pg.waitForTimeout(300);
+await pg.goto(BASE + '/');
+await pg.goto(BASE + '/new');
+await pg.getByRole('dialog', { name: 'Continue your draft?' }).waitFor();
+await pg.getByRole('button', { name: 'Continue' }).click();
+if ((await pg.locator('.c-text').inputValue()) !== 'Bus to Huye is full every morning, we wait one hour.') fail('draft lost the caption');
+// The phone's back button goes one step back.
+await pg.goBack();
+await pg.getByRole('heading', { name: 'Edit' }).waitFor();
+await pg.goForward();
+await pg.locator('.c-text').waitFor();
+await pg.getByRole('button', { name: /^Topic: Transport/ }).click();
+await pg.getByRole('button', { name: 'Water', exact: true }).click();
+if (!(await pg.getByRole('button', { name: /Topic: Water/ }).count())) fail('topic not changed');
+await pg.waitForSelector('.c-thumb img');
 await pg.click('.c-post');
 await pg.waitForURL(/\/post\//); await pg.waitForTimeout(600);
 if (!(await pg.locator('.f-card').first().locator('img.m-img').count())) fail('photo not shown on the post');
-console.log('PASS: photo upload -> post with photo');
+const left = await pg.evaluate(() => localStorage.getItem('echo:draft:post'));
+if (left) fail('draft not removed after sharing');
+console.log('PASS: gallery -> filter + crop -> back keeps edits -> draft survives leaving -> phone back -> topic -> share');
 
 // Accounts: a journalist joins, follows water, gets a story kit; an organization says "we're on it".
 await pg.goto(BASE + '/join');
