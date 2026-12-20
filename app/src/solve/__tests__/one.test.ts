@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { decodeBrief } from '@/brain/connector';
 import { kitFallback, problemModel } from '@/brain/model';
 import { STAGE } from '@/brain/coach';
 import type { MissionKind } from '@/brain/types';
@@ -42,14 +43,19 @@ describe('one thing per screen', () => {
   it('no replies adds one more group to post in', () => {
     expect(kind(quiet(start()))).toBe('share2');
   });
-  it('Sell carries a ready Claude prompt for the order page, so Build is not a step of its own', () => {
+  it('Sell carries Build in Claude and ChatGPT, which build only through the Echo connector', () => {
     let s = start();
     for (let i = 0; i < 3; i++) s = answer(s, 'yes');
     const st = oneStep(s, p);
     expect(st.action?.kind).toBe('whatsapp');
-    const page = st.oasis.find((d) => d.label === 'Order page');
-    expect(page?.href).toMatch(/^https:\/\/claude\.ai\/new\?q=/);
-    expect(decodeURIComponent(page!.href!)).toContain(p.title);
+    const c = st.oasis.find((d) => d.label === 'Build in Claude');
+    const g = st.oasis.find((d) => d.label === 'Build in ChatGPT');
+    expect(c?.href).toMatch(/^https:\/\/claude\.ai\/new\?q=/);
+    expect(g?.href).toMatch(/^https:\/\/chatgpt\.com\/\?q=/);
+    const ask = decodeURIComponent(c!.href!.split('q=')[1]);
+    expect(ask).toMatch(/^Use the Echo connector to build this: E1\./);
+    const b = decodeBrief(ask);
+    expect(b?.title).toBe(p.title);
   });
   it('a community fix keeps one Do it step with the prompt', () => {
     const w = { title: 'No clean water near our street in Gikondo' };

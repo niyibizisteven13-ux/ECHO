@@ -1,3 +1,4 @@
+import { playbookFor } from '../business';
 /**
  * Oasis's tools: one for each thing a person can do in Echo.
  * Read tools run on the server over the snapshot the app sent. Change tools never change anything:
@@ -29,7 +30,7 @@ export const TOOLS: ToolDef[] = [
     input_schema: obj({}) },
   { name: 'explain_echo', change: false, description: 'Explain a screen or rule of Echo (posting, Solve, paid help, money, privacy, WhatsApp, accounts).',
     input_schema: obj({ topic: { type: 'string' } }, ['topic']) },
-  { name: 'plan_problem', change: false, description: 'Build the Oasis plan for a post: who has it, cheapest fix, a name, a price guess, a 5-person test message and the first week.',
+  { name: 'plan_problem', change: false, description: 'Build the Oasis plan for a post, fitted to its kind of business (food, farm, transport, learning, shop, service, information, health, community): who has it, cheapest fix, a name, a price guess, a 5-person test message and the first week.',
     input_schema: obj({ post_id: postId }, ['post_id']) },
   // Change: become a button the person taps.
   { name: 'open_screen', change: true, description: 'Offer a button that opens a screen: /, /discover, /new, /solve, /you, /join, /login, /contributors, /post/<id>, /solve/<id>.',
@@ -101,7 +102,8 @@ export async function runTool(name: string, input: Record<string, unknown>, snap
       const p = needPost(); if (!('id' in p)) return p;
       // Only the public title, words, topic and place go to the model.
       const kit = await buildKit({ title: p.title, body: p.body, category: p.category, area: p.area }, model);
-      return { text: JSON.stringify(kit), did: 'Built a plan', sources: [src(p)] };
+      const b = playbookFor(p);
+      return { text: JSON.stringify({ ...kit, business: { kind: b.kind, unit: b.unit, firstCustomers: b.where, build: b.build, count: b.count } }), did: 'Built a plan', sources: [src(p)] };
     }
     case 'open_screen': {
       const route = safeRoute(input.route);
