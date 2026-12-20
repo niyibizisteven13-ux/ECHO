@@ -123,6 +123,27 @@ export function playerSrc(e: Embed): string | null {
   }
 }
 
+/** Players Echo can start and stop while the feed scrolls (muted preview, like Instagram and YouTube). */
+export const canPreview = (e: Embed) => e.platform === 'youtube' || e.platform === 'tiktok';
+
+/**
+ * The same official player, set up for a muted preview that Echo starts and stops while scrolling:
+ * YouTube's IFrame API (enablejsapi) and TikTok's player messages. `play` starts it at once (muted).
+ */
+export function previewSrc(e: Embed, play: boolean): string | null {
+  const base = playerSrc(e);
+  if (!base || !canPreview(e)) return base;
+  if (e.platform === 'youtube') return `${base}&enablejsapi=1&mute=1&autoplay=${play ? 1 : 0}&loop=1&playlist=${e.id}`;
+  return `${base}&muted=1&autoplay=${play ? 1 : 0}&loop=1`;
+}
+
+/** The message that plays or pauses a preview player (sent with postMessage to the player's own origin). */
+export function playerCommand(e: Embed, play: boolean): { origin: string; data: string | Record<string, unknown> } | null {
+  if (e.platform === 'youtube') return { origin: 'https://www.youtube-nocookie.com', data: JSON.stringify({ event: 'command', func: play ? 'playVideo' : 'pauseVideo', args: [] }) };
+  if (e.platform === 'tiktok') return { origin: 'https://www.tiktok.com', data: { type: play ? 'play' : 'pause', value: null, 'x-tiktok-player': true } };
+  return null;
+}
+
 /**
  * Width over height of the player box, each platform's own shape: YouTube 16:9; TikTok, Shorts, reels and
  * Facebook reels 9:16; an Instagram post 4:5 plus its name bar and buttons; posts from X, Threads and Facebook
