@@ -1,0 +1,65 @@
+import type { Role } from '@/accounts/types';
+import { businessKind } from '@/brain/business';
+import type { StoredProblem } from './problems';
+
+/**
+ * The main button on a post says what fits this post, not always "Solve".
+ * A broken water pipe is reported to the office in charge, a pitch is invested in,
+ * a problem people would pay to fix is started as a business, and the rest is acted on together.
+ * The first action is the green button on the card; the rest sit in its "More ways" sheet.
+ */
+export type ActionId = 'act' | 'start' | 'report' | 'invest' | 'respond' | 'join' | 'follow';
+
+export interface PostAction {
+  id: ActionId;
+  /** One word on the button. */
+  label: string;
+  /** Icon name from ui/Icon.tsx. */
+  icon: 'bolt' | 'rocket' | 'building' | 'handshake' | 'check' | 'users' | 'bell';
+  /** One line under the label in the More ways sheet. */
+  hint: string;
+}
+
+export const ACTIONS: Record<ActionId, PostAction> = {
+  act: { id: 'act', label: 'Act', icon: 'bolt', hint: 'Fix it with people near you. Oasis plans each step.' },
+  start: { id: 'start', label: 'Start', icon: 'rocket', hint: 'People would pay for a fix. Test it and make the first sale.' },
+  report: { id: 'report', label: 'Report', icon: 'building', hint: 'Send a short, formal letter to the office in charge.' },
+  invest: { id: 'invest', label: 'Invest', icon: 'handshake', hint: 'Offer money, skills, tools or mentoring to this idea.' },
+  respond: { id: 'respond', label: 'Respond', icon: 'check', hint: 'Tell people your office is on it.' },
+  join: { id: 'join', label: 'Join', icon: 'users', hint: 'Take part in this challenge with a tested idea.' },
+  follow: { id: 'follow', label: 'Follow', icon: 'bell', hint: 'Save it and see each step as it moves.' },
+};
+
+/** Words that mark a problem as a public service: someone in government is responsible for it. */
+const PUBLIC = /\b(water|tap|pipe|borehole|toilet|sanitation|drain|drainage|flood|road|street|bridge|pothole|street ?light|electricity|power cut|blackout|grid|school|clinic|health cent(er|re)|hospital|garbage|waste|security|public)\b/i;
+
+/** True when an office (sector, district or a public company) is in charge of the problem. */
+export function isPublicIssue(p: Pick<StoredProblem, 'title' | 'body' | 'category' | 'pitch'>): boolean {
+  if (p.pitch) return false;
+  if (p.category === 'water') return true;
+  return PUBLIC.test(`${p.title} ${p.body ?? ''}`);
+}
+
+/** True when people would pay for a fix, so the way forward is a small business. */
+export function isBusiness(p: StoredProblem): boolean {
+  if ((p.evidence?.wouldPay ?? 0) > 0 && !isPublicIssue(p)) return true;
+  return !isPublicIssue(p) && businessKind(p) !== 'community' && ['food', 'money', 'work', 'education', 'transport'].includes(p.category ?? '');
+}
+
+/**
+ * The ways to act on a post, best first. `roles` are the viewer's roles:
+ * a leader or organization responds to a public issue instead of reporting it.
+ */
+export function actionsFor(p: StoredProblem, roles: readonly Role[] = []): PostAction[] {
+  const office = roles.includes('leader') || roles.includes('organization');
+  const ids: ActionId[] = [];
+  if (p.pitch) ids.push('invest', 'start');
+  else if (p.origin === 'update') ids.push('follow');
+  else if (p.origin === 'organization') ids.push('join', 'act');
+  else if (isPublicIssue(p)) ids.push(...(office ? ['respond', 'act', 'report'] as const : ['report', 'act'] as const));
+  else if (isBusiness(p)) ids.push('start', 'act');
+  else ids.push('act', 'start');
+  return ids.map((id) => ACTIONS[id]);
+}
+
+export const primaryAction = (p: StoredProblem, roles: readonly Role[] = []) => actionsFor(p, roles)[0];

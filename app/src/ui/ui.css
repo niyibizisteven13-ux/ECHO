@@ -924,6 +924,66 @@ textarea.pp-in{resize:vertical;min-height:112px}
 /* Seven actions (with Comments) fit the smallest phones. */
 @media(max-width:359px){.f-acts{gap:0;padding-inline:var(--space-1)}.f-act{padding:0;gap:var(--space-1)}}
 
+/* Report to an office: a plain document, like a letter on paper. Hairlines, no cards, no colour but the link. */
+.rp{padding:var(--space-2) var(--space-4) var(--space-10)}
+.rp-head{padding:var(--space-2) 0 var(--space-5);border-bottom:1px solid var(--color-line)}
+.rp-eye{margin:0;font-size:var(--text-xs);font-weight:var(--weight-bold);letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-muted)}
+.rp-office{margin:var(--space-1) 0 0;font-size:var(--text-2xl);line-height:var(--leading-tight);font-weight:var(--weight-heavy);letter-spacing:-.01em}
+.rp-handles{margin:var(--space-1) 0 0;color:var(--color-text-muted);font-size:var(--text-sm)}
+.rp-change{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap);margin-top:var(--space-2);padding:0;border:0;background:none;color:var(--color-text);font:inherit;font-size:var(--text-sm);font-weight:var(--weight-bold);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rp-paper{margin-top:var(--space-5);border:1px solid var(--color-line-strong);border-radius:var(--radius-xs);background:var(--color-surface-1)}
+.rp-sign span{font-size:var(--text-xs);font-weight:var(--weight-bold);letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-muted)}
+.rp-text{display:block;width:100%;field-sizing:content;min-height:12lh;padding:var(--space-4);border:0;background:transparent;color:var(--color-text);font:inherit;font-size:var(--text-sm);line-height:1.65;resize:vertical;outline:0}
+.rp-text:focus-visible{box-shadow:inset 0 0 0 2px var(--color-accent)}
+.rp-sign{display:grid;gap:var(--space-2);padding:var(--space-4);border-top:1px solid var(--color-line)}
+.rp-reset{min-height:var(--tap);margin:0 var(--space-4) var(--space-2);padding:0;border:0;background:none;color:var(--color-text-muted);font:inherit;font-size:var(--text-sm);text-decoration:underline;cursor:pointer}
+.rp-steps{list-style:none;margin:var(--space-6) 0 0;padding:0;border-top:1px solid var(--color-line)}
+.rp-steps li{display:flex;gap:var(--space-3);padding:var(--space-4) 0;border-bottom:1px solid var(--color-line)}
+.rp-n{flex:none;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--color-line-strong);border-radius:var(--radius-full);font-size:var(--text-sm);font-weight:var(--weight-bold)}
+.rp-steps b{display:block;font-size:var(--text-md)}
+.rp-steps small{display:block;margin-top:var(--space-1);color:var(--color-text-muted);font-size:var(--text-sm);line-height:1.5}
+.rp-link{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap);color:var(--color-link);font-size:var(--text-sm);font-weight:var(--weight-bold)}
+.rp-bar{display:grid;gap:var(--space-2);margin-top:var(--space-6)}
+.rp-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.rp-two .off{opacity:.4;pointer-events:none}
+.rp-done{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-4) 0 0;font-size:var(--text-sm);font-weight:var(--weight-bold)}
+.rp-note{margin:var(--space-4) 0 0;color:var(--color-text-muted);font-size:var(--text-xs);line-height:1.5}
+.rp-list{list-style:none;margin:0;padding:0}
+.rp-opt{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);width:100%;min-height:var(--tap-lg);padding:var(--space-3) 0;border:0;border-bottom:1px solid var(--color-line);background:none;color:var(--color-text);font:inherit;text-align:left;cursor:pointer}
+.rp-opt b{display:block;font-size:var(--text-md)}
+.rp-opt small{display:block;margin-top:2px;color:var(--color-text-muted);font-size:var(--text-sm)}
+
+/* More ways to act on a post: a plain list, one line each. */
+.f-more-btn{flex:none;display:grid;place-items:center;width:var(--tap);height:var(--tap);margin-left:calc(var(--space-2) * -1);border:0;background:none;color:var(--color-text);cursor:pointer}
+.wy-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-line)}
+.wy-opt{display:flex;align-items:center;gap:var(--space-3);width:100%;min-height:var(--tap-lg);padding:var(--space-3) 0;border:0;border-bottom:1px solid var(--color-line);background:none;color:var(--color-text);font:inherit;text-align:left;cursor:pointer}
+.wy-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--color-line-strong);border-radius:var(--radius-full)}
+.wy-opt.first .wy-ic{border-color:var(--color-solve);background:var(--color-solve);color:var(--color-on-solve)}
+.wy-opt b{display:block;font-size:var(--text-md)}
+.wy-opt small{display:block;margin-top:2px;color:var(--color-text-muted);font-size:var(--text-sm);line-height:1.4}
+.rp-tools{display:flex;flex-wrap:wrap;gap:var(--space-5);margin-top:var(--space-2)}.rp-tools .rp-change{margin-top:0;gap:var(--space-2)}
+
+/* Invest brief: the same paper style as Report. Sections divided by hairlines, numbers in plain black. */
+.iv-stage{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:var(--space-3) 0 0;font-size:var(--text-md);line-height:1.45}
+.iv-pill{display:inline-flex;align-items:center;min-height:24px;padding:0 var(--space-2);border:1px solid var(--color-line-strong);border-radius:var(--radius-xs);font-size:var(--text-xs);font-weight:var(--weight-bold);letter-spacing:.06em;text-transform:uppercase}
+.iv-sec{padding:var(--space-5) 0;border-bottom:1px solid var(--color-line)}
+.iv-sec h2{margin:0 0 var(--space-3);font-size:var(--text-xs);font-weight:var(--weight-bold);letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-muted)}
+.iv-big{margin:0 0 var(--space-2);font-size:var(--text-2xl);font-weight:var(--weight-heavy);letter-spacing:-.01em}
+.iv-p{margin:0;font-size:var(--text-md);line-height:1.55}
+.iv-list{margin:0;padding:0 0 0 var(--space-5);display:grid;gap:var(--space-2);font-size:var(--text-md);line-height:1.5}
+.iv-muted{margin:var(--space-3) 0 0;color:var(--color-text-muted);font-size:var(--text-sm)}
+.iv-scores{display:grid;gap:var(--space-2);margin-top:var(--space-4)}
+.iv-score{display:grid;grid-template-columns:9.5em 1fr 2.5em;align-items:center;gap:var(--space-3);font-size:var(--text-sm)}
+.iv-score span{color:var(--color-text-muted)}
+.iv-score i{height:4px;border-radius:var(--radius-full);background:var(--color-surface-3);overflow:hidden}
+.iv-score b{display:block;height:100%;background:var(--color-text)}
+.iv-score em{font-style:normal;font-weight:var(--weight-bold);text-align:right;font-variant-numeric:tabular-nums}
+.iv-q{margin:0;border-top:0}.iv-q li:last-child{border-bottom:0}.iv-q b{font-weight:var(--weight-medium);line-height:1.45}
+.iv-parts{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.iv-parts li{display:grid;grid-template-columns:4em 1fr;gap:var(--space-3);padding:var(--space-3) 0;border-top:1px solid var(--color-line);font-size:var(--text-md);line-height:1.45}
+.iv-parts li:first-child{border-top:0}
+.iv-parts b{font-size:var(--text-lg);font-variant-numeric:tabular-nums}
+.iv-offer .e-f{display:grid;gap:var(--space-4)}
 /* Full-screen states: not found, error, offline (StateScreen.tsx). Quiet, centred, one action. */
 .st{min-height:calc(100dvh - var(--nav-h) - var(--top-h));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:var(--space-8) var(--space-6);gap:var(--space-3);animation:e-fade var(--dur) var(--ease)}
 .st-mark{display:grid;place-items:center;width:72px;height:72px;border-radius:var(--radius-full);border:1.5px solid var(--color-text);margin-bottom:var(--space-2)}
@@ -997,7 +1057,6 @@ textarea.pp-in{resize:vertical;min-height:112px}
 .c-pro{font-size:var(--text-xs);font-weight:var(--weight-heavy);letter-spacing:.2em}
 
 /* ---------- Safety: report, rules ---------- */
-.f-more{flex:none;width:var(--tap);height:var(--tap);display:grid;place-items:center;margin-right:calc(var(--space-2) * -1);border:0;border-radius:50%;background:none;color:var(--color-text);cursor:pointer}
 .f-record{display:flex;align-items:flex-start;gap:var(--space-1);color:var(--color-text-muted)}
 .f-record svg{flex:none;margin-top:2px}
 .rp-list{list-style:none;margin:0 0 var(--space-3);padding:0;border-top:1px solid var(--color-line)}

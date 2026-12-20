@@ -12,6 +12,7 @@ import { parseResult, resultText } from '@/brain/agent/parse';
 import { hasPhone } from '@/lib/privacy';
 import { useRouter } from 'next/navigation';
 import { loadTeam, saveTeam } from '@/contributors/data';
+import { isPublicIssue } from '@/lib/actions';
 import { teamPlan } from '@/contributors/plan';
 import { Icon } from '@/ui/Icon';
 import { Glyph } from '@/ui/Glyph';
@@ -189,6 +190,7 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
           <nav className="o1help" aria-label="Get help">
             <button type="button" onClick={() => { const t = loadTeam(id); if (!t || t.mode !== 'team') saveTeam(id, teamPlan(problem, 'team')); router.push('/team/' + id); }}><Icon name="users" size={16} />Team</button>
             <button type="button" onClick={() => router.push('/help/ask/' + id)}><Icon name="handshake" size={16} />Pay a helper</button>
+            {isPublicIssue(problem) && <button type="button" onClick={() => router.push('/report/' + id)}><Icon name="building" size={16} />Report</button>}
           </nav>
         )}
       </main>

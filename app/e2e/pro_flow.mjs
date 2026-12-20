@@ -63,9 +63,9 @@ if (!src?.startsWith('https://www.youtube-nocookie.com/embed/abcDEF12345')) fail
 if ((await card.locator('iframe').getAttribute('title')) !== 'YouTube video: How a clay pot keeps tomatoes fresh') fail('player has no name');
 if ((await card.getByRole('link', { name: 'Open on YouTube' }).getAttribute('href')) !== 'https://www.youtube.com/watch?v=abcDEF12345') fail('Open on YouTube link wrong');
 if (!(await card.getByRole('img', { name: 'Verified' }).count())) fail('verified tick missing on contributor post');
-await card.getByRole('button', { name: 'Solve' }).waitFor();
+await card.getByRole('button', { name: /^(Act|Start)$/ }).waitFor();
 await card.getByRole('button', { name: /Me too/ }).click();
-console.log('PASS: post in the feed plays in YouTube\'s player, with Open on YouTube, verified tick, Solve and Me too');
+console.log('PASS: post in the feed plays in YouTube\'s player, with Open on YouTube, verified tick, the main action and Me too');
 
 await pg.goto(BASE + '/'); await pg.waitForTimeout(800);
 if (!(await pg.locator('.f-card iframe[src*="youtube-nocookie.com/embed/abcDEF12345"]').count())) fail('home feed does not show the video');
