@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { EchoMark } from './EchoMark';
 import { Icon, type IconName } from './Icon';
-import { OasisButton, OasisSheet } from './Oasis';
+import { OasisFab, OasisSheet } from './Oasis';
 
 type Tab = { href: string; label: string; icon: IconName; plus?: boolean };
 const TABS: Tab[] = [
@@ -66,7 +66,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         ))}
       </aside>
       <main className="e-main">{children}</main>
-      <div className={'oa-fab' + (hideFab ? ' away' : '')} inert={hideFab}><OasisButton floating onClick={() => setOasis(true)} /></div>
+      <OasisFab away={hideFab} onOpen={() => setOasis(true)} />
       {oasis && <OasisSheet onClose={() => setOasis(false)} />}
       <nav className="e-nav" aria-label="Main">
         {TABS.map((t) => t.plus

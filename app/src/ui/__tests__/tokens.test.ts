@@ -39,8 +39,13 @@ describe('design tokens', () => {
   });
   it('only black, white, greys, one green and one blue', () => {
     const sat = (hex: string) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
-    const coloured = [...new Set(Object.entries(T).filter(([, v]) => sat(v) > 12).map(([, v]) => v.toLowerCase()))];
+    const coloured = [...new Set(Object.entries(T).filter(([k, v]) => !k.startsWith('--brand-') && sat(v) > 12).map(([, v]) => v.toLowerCase()))];
     expect(coloured.sort()).toEqual(['#15803d', '#22c55e', '#4ca3ff'].sort());
+  });
+  it('the logo has exactly seven brand colours, and only logos use them', () => {
+    expect(Object.keys(T).filter((k) => k.startsWith('--brand-'))).toHaveLength(7);
+    const ui = readFileSync(join(__dirname, '..', 'ui.css'), 'utf8');
+    expect(ui).not.toMatch(/--brand-/);
   });
   it('tap targets are at least 44px', () => {
     expect(parseInt(css.match(/--tap:\s*(\d+)px/)![1], 10)).toBeGreaterThanOrEqual(44);

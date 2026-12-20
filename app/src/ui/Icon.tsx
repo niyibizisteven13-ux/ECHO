@@ -62,6 +62,7 @@ const PATHS: Record<string, ReactNode> = {
   bookmark: P('M6 3h12v18l-6-4-6 4z'),
   chev: P('m9 6 6 6-6 6'),
   menu: P('M4 7h16M4 12h16M4 17h16'),
+  arrowUp: P('M12 19V5M6 11l6-6 6 6'),
   grid: P('M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16'),
   back: P('m15 6-6 6 6 6'),
   close: P('M6 6l12 12M18 6 6 18'),

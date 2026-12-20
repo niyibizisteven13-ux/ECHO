@@ -324,9 +324,9 @@ textarea.e-in{resize:vertical;min-height:84px;line-height:1.4}
 @media(min-width:700px){.f-card{border:1px solid var(--color-line);border-radius:var(--radius-lg);overflow:hidden;margin:0 0 var(--space-4)}.f-list{padding-top:var(--space-4)}.f-more{margin-bottom:var(--space-2)}}
 
 /* ---------- the one Oasis button and its panel ---------- */
-.oa-btn{position:relative;flex:none;width:var(--tap-lg);height:var(--tap-lg);border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;background:radial-gradient(circle at 30% 25%,var(--color-surface-3),var(--scene-ink));border:2px solid var(--color-accent);box-shadow:0 0 0 4px var(--color-accent-soft)}
-.oa-btn.float{position:fixed;right:var(--space-4);bottom:calc(var(--nav-h) + var(--space-4) + env(safe-area-inset-bottom));z-index:var(--z-nav);width:60px;height:60px;box-shadow:0 10px 30px var(--scrim),0 0 0 5px var(--color-accent-soft)}
-@media(min-width:900px){.oa-btn.float{bottom:var(--space-6);right:var(--space-6)}}
+.oa-btn{position:relative;flex:none;width:var(--tap-lg);height:var(--tap-lg);display:grid;place-items:center;padding:0;cursor:pointer;background:none;border:0;border-radius:var(--radius-sm);color:var(--color-text)}
+.oa-btn.float{width:56px;height:56px;border-radius:var(--radius-md);color:var(--scene-text);background:color-mix(in srgb,var(--scene-ink) 72%,transparent);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 24px var(--scrim),inset 0 0 0 1px var(--scene-line)}
+@media(min-width:900px){.oa-fab{bottom:var(--space-6);right:var(--space-6)}}
 .oa-dot{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--color-text);color:var(--color-bg);font-size:var(--text-xs);font-weight:var(--weight-heavy);border:2px solid var(--color-bg)}
 .oa-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3)}
 .oa-head h2{margin:0;font-size:var(--text-xl)}
@@ -609,7 +609,8 @@ a.e-link,.e-link{color:var(--color-link);text-decoration:underline;text-underlin
 .e-ni{display:grid;place-items:center;width:56px;height:30px;border-radius:var(--radius-full);transition:background var(--dur-fast)}
 .e-nav a[aria-current=page] .e-ni{background:var(--color-surface-3)}
 .e-nav a[aria-current=page] .e-ni svg{color:var(--color-text);stroke-width:2.2}
-.oa-fab{transition:transform var(--dur) var(--ease),opacity var(--dur)}
+.oa-fab{position:fixed;right:var(--space-3);bottom:calc(var(--nav-h) + var(--space-3) + env(safe-area-inset-bottom));z-index:var(--z-nav);touch-action:none;transition:transform var(--dur) var(--ease),opacity var(--dur),top var(--dur) var(--ease),left var(--dur) var(--ease)}
+.oa-fab.dragging{transform:scale(1.12);cursor:grabbing}
 .oa-fab.away{transform:translateY(24px) scale(.8);opacity:0;pointer-events:none}
 @media(max-width:899px){.e-main{padding-bottom:calc(var(--nav-h) + 96px + env(safe-area-inset-bottom))}}
 /* ---------- Sign up and sign in: focused, no tabs ---------- */
@@ -628,3 +629,25 @@ a.e-link,.e-link{color:var(--color-link);text-decoration:underline;text-underlin
 .t-end{display:flex;justify-content:flex-end}
 .d-person b{display:flex;align-items:center;gap:var(--space-1)}
 .d-person small svg{vertical-align:-2px;margin-right:2px}
+
+/* ---------- Oasis: spinner and composer (like Claude) ---------- */
+.oa-head h2{display:flex;align-items:center;gap:var(--space-2)}
+.oa-spin{display:inline-flex;align-items:center;gap:var(--space-2);margin:var(--space-3) 0;color:var(--color-text-muted);font-size:var(--text-sm);font-weight:var(--weight-bold)}
+.oa-spin svg{color:var(--color-text)}
+.oa-spin path{stroke-dasharray:100;stroke-dashoffset:100;animation:oa-draw 1.6s var(--ease) infinite}
+.oa-spin .oa-spin-a{animation-delay:.2s}.oa-spin .oa-spin-b{animation-delay:.4s}
+@keyframes oa-draw{0%{stroke-dashoffset:100}45%,60%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:reduce){.oa-spin path{animation:none;stroke-dashoffset:0}}
+.oc{margin-top:var(--space-4)}
+.oc-log{list-style:none;margin:0 0 var(--space-3);padding:0;display:flex;flex-direction:column;gap:var(--space-3)}
+.oc-turn{display:flex;gap:var(--space-2);align-items:flex-start}
+.oc-turn p{margin:0;white-space:pre-wrap;font-size:var(--text-md);line-height:var(--leading)}
+.oc-turn small{display:block;margin-top:var(--space-1);font-size:var(--text-xs);color:var(--color-text-muted)}
+.oc-turn.me{justify-content:flex-end}
+.oc-turn.me div{max-width:85%;padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:var(--color-surface-3)}
+.oc-av{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--color-surface-2)}
+.oc-box{position:sticky;bottom:0;display:flex;align-items:flex-end;gap:var(--space-2);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4);border:1px solid var(--color-line-strong);border-radius:var(--radius-lg);background:var(--color-surface-2);box-shadow:0 -8px 24px var(--color-surface-1)}
+.oc-box:focus-within{border-color:var(--color-text)}
+.oc-box textarea{flex:1;min-height:var(--tap);max-height:160px;padding:var(--space-3) 0;background:none;border:0;outline:0;resize:none;color:var(--color-text);font:inherit;font-size:var(--text-md);line-height:1.4}
+.oc-send{flex:none;width:var(--tap);height:var(--tap);display:grid;place-items:center;border:0;border-radius:50%;background:var(--color-accent);color:var(--color-on-accent);cursor:pointer;transition:opacity var(--dur-fast)}
+.oc-send:disabled{opacity:.3;cursor:default}

@@ -57,6 +57,15 @@
   --scene-dash: #ffffff66;
   --scene-ink: #000000;
 
+  /* brand: the seven colours of the Echo logo (owner decision, Dec 2026). Logos only, never UI. */
+  --brand-1: #ff3b30;
+  --brand-2: #ff9500;
+  --brand-3: #ffcc00;
+  --brand-4: #34c759;
+  --brand-5: #00b4ff;
+  --brand-6: #5856d6;
+  --brand-7: #af52de;
+
   /* text cards for posts: three greys (white text) and white (black text) */
   --card-1: #000000;
   --card-2: #262626;

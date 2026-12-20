@@ -42,9 +42,23 @@ const row = pg.locator('.oa-row').first();
 if (!(await row.innerText()).includes('WhatsApp')) fail('no WhatsApp preview');
 await row.locator('summary').click();
 if (!(await row.locator('.oa-text').innerText()).includes('Reply STOP to end.')) fail('no STOP line');
+// Ask Oasis, like Claude: one box, send arrow, an answer with the AI note (rules answer in mock mode).
+await pg.getByLabel('Ask Oasis').fill('How much should I charge for printing?');
+await pg.getByRole('button', { name: 'Send', exact: true }).click();
+await pg.locator('.oc-turn.oasis').waitFor();
+if (!(await pg.locator('.oc-turn.oasis small').innerText()).includes('can be wrong')) fail('answer has no AI note');
+if (await pg.locator('.oc-chip, [data-sample]').count()) fail('sample prompts shown');
 await pg.keyboard.press('Escape');
 if ((await pg.locator('svg[viewBox="0 0 240 240"]').count()) < 1) fail('no Oasis logo');
-console.log('PASS: select -> share -> feed card -> me too -> Oasis will send (STOP line)');
+// Drag the Oasis button to the left: it snaps there and stays after a reload.
+const fab = await pg.locator('.oa-fab').boundingBox();
+await pg.mouse.move(fab.x + 30, fab.y + 30); await pg.mouse.down();
+await pg.mouse.move(120, 400, { steps: 8 }); await pg.mouse.move(40, 420, { steps: 4 }); await pg.mouse.up();
+await pg.reload(); await pg.waitForTimeout(600);
+const after = await pg.locator('.oa-fab').boundingBox();
+if (after.x > 100) fail('Oasis button did not stay on the left');
+if (await pg.locator('.e-ov').count()) fail('dragging opened Oasis');
+console.log('PASS: select -> share -> feed card -> me too -> Oasis will send (STOP line) -> ask Oasis -> drag Oasis button');
 
 // Photo, like Instagram: pick from the gallery, edit (filter, crop), back keeps the edits, share.
 await pg.goto(BASE + '/new');

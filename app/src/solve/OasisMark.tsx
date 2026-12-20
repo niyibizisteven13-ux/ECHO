@@ -1,19 +1,15 @@
-import { useId } from 'react';
-
-/** The Oasis logo: a circle, a square frame and two interlocking arches. */
+/**
+ * The Oasis logo: two interlocking arches (two people working on one problem) standing in an open frame.
+ * No circle: it stands on its own at any size. One colour (the current text colour).
+ */
 export function OasisMark({ size = 24 }: { size?: number }) {
-  const id = useId().replace(/:/g, '');
-  const sw = size >= 48 ? 14 : size >= 28 ? 14 : 17;
-  const arch = 'M 65 212 L 65 92 A 55 55 0 0 1 175 92 L 175 212';
+  const sw = size >= 28 ? 15 : 18;
+  const arch = 'M 0 196 L 0 104 A 40 40 0 0 1 80 104 L 80 196';
   return (
-    <svg viewBox="0 0 240 240" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
-      <defs><clipPath id={id}><circle cx="120" cy="120" r="92" /></clipPath></defs>
-      <path d="M 28 120 L 28 212 L 212 212 L 212 120" />
-      <circle cx="120" cy="120" r="92" />
-      <g clipPath={`url(#${id})`}>
-        <path d={arch} transform="translate(-14 0)" />
-        <path d={arch} transform="translate(14 0)" />
-      </g>
+    <svg viewBox="0 0 240 240" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none' }}>
+      <path d="M 26 128 L 26 212 L 214 212 L 214 128" />
+      <path d={arch} transform="translate(54 0)" />
+      <path d={arch} transform="translate(106 0)" />
     </svg>
   );
 }
