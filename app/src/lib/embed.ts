@@ -108,7 +108,7 @@ export function playerSrc(e: Embed): string | null {
   if (e.platform !== 'facebook' && !ID.test(e.id)) return null;
   switch (e.platform) {
     case 'youtube': return `https://www.youtube-nocookie.com/embed/${e.id}?rel=0&playsinline=1`;
-    case 'tiktok': return DIGITS.test(e.id) ? `https://www.tiktok.com/player/v1/${e.id}?rel=0` : null;
+    case 'tiktok': return DIGITS.test(e.id) ? `https://www.tiktok.com/player/v1/${e.id}?rel=0&loop=1&description=0&music_info=0` : null;
     case 'instagram': return `https://www.instagram.com/${e.shape === 'tall' ? 'reel' : 'p'}/${e.id}/embed/`;
     case 'x': return DIGITS.test(e.id) ? `https://platform.twitter.com/embed/Tweet.html?id=${e.id}&dnt=true` : null;
     case 'threads': return e.extra && HANDLE.test(e.extra) ? `https://www.threads.com/@${e.extra}/post/${e.id}/embed` : null;
@@ -123,6 +123,13 @@ export function playerSrc(e: Embed): string | null {
   }
 }
 
+/**
+ * Players that keep the person inside Echo (owner, Dec 2026): TikTok's player can't open TikTok in a new tab
+ * (no popups in its frame), it loops so TikTok's "more videos" end screen never shows, it hides the caption and
+ * music links, and the post has no "Open on TikTok" link. Comments always stay in Echo's own sheet.
+ */
+export const staysInside = (e: Embed) => e.platform === 'tiktok';
+
 /** Players Echo can start and stop while the feed scrolls (muted preview, like Instagram and YouTube). */
 export const canPreview = (e: Embed) => e.platform === 'youtube' || e.platform === 'tiktok';
 
@@ -134,7 +141,7 @@ export function previewSrc(e: Embed, play: boolean): string | null {
   const base = playerSrc(e);
   if (!base || !canPreview(e)) return base;
   if (e.platform === 'youtube') return `${base}&enablejsapi=1&mute=1&autoplay=${play ? 1 : 0}&loop=1&playlist=${e.id}`;
-  return `${base}&muted=1&autoplay=${play ? 1 : 0}&loop=1`;
+  return `${base}&muted=1&autoplay=${play ? 1 : 0}`;
 }
 
 /** The message that plays or pauses a preview player (sent with postMessage to the player's own origin). */

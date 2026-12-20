@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- the YouTube still comes from YouTube; next/image would proxy it */
 import { useEffect, useRef, useState } from 'react';
-import { aspectOf, canPreview, isVideo, playerCommand, playerSrc, previewSrc, PLATFORM_NAME, ratioNum, type Embed } from '@/lib/embed';
+import { aspectOf, canPreview, staysInside, isVideo, playerCommand, playerSrc, previewSrc, PLATFORM_NAME, ratioNum, type Embed } from '@/lib/embed';
 import { autoplayAllowed, loadAutoplay, type AutoplayPref } from '@/lib/autoplay';
 import { useLocal } from '@/lib/bus';
 import { useFeedFocus } from './useFeedFocus';
@@ -9,6 +9,10 @@ import { Icon } from './Icon';
 
 /** YouTube's own still for a video, so the grid and the feed show the real picture before the player loads. */
 const still = (e: Embed) => (e.platform === 'youtube' ? `https://i.ytimg.com/vi/${e.id}/hqdefault.jpg` : null);
+
+/** What a player frame may do. A player that stays inside Echo cannot open new tabs or windows. */
+const INSIDE = 'allow-scripts allow-same-origin allow-presentation allow-storage-access-by-user-activation';
+const OPEN = INSIDE + ' allow-popups allow-popups-to-escape-sandbox';
 
 /** Before the player loads: the platform's still (YouTube) or a plain card that names the platform. */
 export function EmbedThumb({ e, title }: { e: Embed; title: string }) {
@@ -82,15 +86,16 @@ export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
-          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-storage-access-by-user-activation"
+          sandbox={staysInside(e) ? INSIDE : OPEN}
         />
       )}
     </div>
   );
 }
 
-/** Under the player: where it comes from, with a plain link to open it there. */
+/** Under the player: where it comes from, with a plain link to open it there (not for players that stay inside Echo). */
 export function EmbedSource({ e }: { e: Embed }) {
+  if (staysInside(e)) return null;
   return (
     <a className="em-src" href={e.url} target="_blank" rel="noopener noreferrer nofollow">
       <Icon name="share" size={16} />Open on {PLATFORM_NAME[e.platform]}

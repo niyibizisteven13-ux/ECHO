@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { useLocal } from '@/lib/bus';
 import { addComment, COMMENT_MAX, loadComments } from '@/lib/comments';
-import { PLATFORM_NAME } from '@/lib/embed';
 import type { StoredProblem } from '@/lib/problems';
 import type { OutsideComment } from '@/lib/ytcomments';
 import { ago } from './usePost';
@@ -16,6 +15,7 @@ export const useCommentCount = (id: string) => useLocal(() => loadComments(id).l
 
 /**
  * Comments open in a sheet over the post, like TikTok: read and write without leaving the feed.
+ * The sheet never links out to another app (owner, Dec 2026): talk about a TikTok or a YouTube video happens on Echo.
  * A YouTube video also shows its top YouTube comments (read with YouTube's official API, when the owner set a key).
  */
 export function CommentsSheet({ p, onClose }: { p: StoredProblem; onClose: () => void }) {
@@ -69,11 +69,6 @@ export function CommentsSheet({ p, onClose }: { p: StoredProblem; onClose: () =>
             ))}
           </ul>
         </>
-      )}
-      {embed && (
-        <a className="em-src cm-out" href={embed.url} target="_blank" rel="noopener noreferrer nofollow">
-          <Icon name="share" size={16} />{yt && outside?.length ? 'More' : 'Comments'} on {PLATFORM_NAME[embed.platform]}
-        </a>
       )}
     </Sheet>
   );

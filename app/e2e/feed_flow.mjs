@@ -67,6 +67,35 @@ await pg.getByText('Autoplay videos').waitFor();
 await pg.getByRole('dialog').getByRole('button', { name: 'Change' }).last().click();
 if ((await pg.evaluate(() => localStorage.getItem('echo:autoplay'))) !== 'auto') fail('setting did not change');
 
+// A TikTok post keeps the person inside Echo: the player cannot open TikTok, no "Open on TikTok" link,
+// and comments open in Echo's own sheet with no link out.
+await pg.goto(BASE + '/');
+await pg.evaluate(() => {
+  const ev = { affected: 1, interviews: 0, wouldTest: 0, wouldPay: 0, frequency: '', alternative: '', lossVerified: false, sources: 0 };
+  const id = '7351234567890123456';
+  localStorage.setItem('echo:problems', JSON.stringify([{ id: 'tt1', at: Date.now(), title: 'My first TikTok about bus fares', category: 'transport', anon: true, origin: 'direct', evidence: ev,
+    media: { kind: 'embed', embed: { platform: 'tiktok', id, url: 'https://www.tiktok.com/video/' + id, shape: 'tall' } } }]));
+});
+await pg.reload(); await pg.waitForTimeout(1200);
+const tt = pg.locator('article', { has: pg.locator('.em-box[data-platform=tiktok]') }).first();
+const ttFrame = tt.locator('.em-box iframe');
+await ttFrame.waitFor({ state: 'attached' });
+const sb = await ttFrame.getAttribute('sandbox');
+if (sb.includes('allow-popups')) fail('TikTok player may open TikTok: ' + sb);
+const ttSrc = await ttFrame.getAttribute('src');
+if (!ttSrc.includes('loop=1') || !ttSrc.includes('description=0')) fail('TikTok player shows its end screen or caption links: ' + ttSrc);
+if (await tt.locator('a[href*="tiktok.com"]').count()) fail('TikTok post links out to TikTok');
+const here = pg.url();
+await tt.getByRole('button', { name: /^Comments/ }).click();
+const cs = pg.getByRole('dialog', { name: 'Comments' });
+await cs.waitFor();
+if (await cs.locator('a[href^="http"]').count()) fail('comments sheet links out to another app');
+await cs.getByLabel('Add a comment').fill('Same fare problem in Huye.');
+await cs.getByRole('button', { name: 'Post comment' }).click();
+await cs.getByText('Same fare problem in Huye.').waitFor();
+if (pg.url() !== here || pg.context().pages().length !== 1) fail('commenting on a TikTok left Echo');
+await pg.keyboard.press('Escape');
+
 if (errs.length) fail('page errors: ' + errs.join(' | '));
 await b.close();
-console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected');
+console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected, TikTok posts and their comments stay inside Echo');
