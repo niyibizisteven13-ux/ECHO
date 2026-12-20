@@ -251,7 +251,7 @@ textarea.e-in{resize:vertical;min-height:84px;line-height:1.4}
 .g-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,color-mix(in srgb,var(--scene-ink) 85%,transparent))}
 .g-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:56px;margin-top:-20%;z-index:1}
 .g-badge{position:absolute;top:var(--space-2);right:var(--space-2);z-index:2;font-size:18px}
-.g-count{position:absolute;top:var(--space-2);left:var(--space-2);z-index:2;font-size:var(--text-xs);font-weight:var(--weight-heavy);color:var(--scene-text);text-shadow:0 1px 4px var(--scrim)}
+.g-count{position:absolute;top:var(--space-2);left:var(--space-2);z-index:2;display:inline-flex;align-items:center;gap:var(--space-1);padding:var(--space-1) var(--space-2);border-radius:var(--radius-full);background:color-mix(in srgb,var(--scene-ink) 60%,transparent);font-size:var(--text-xs);font-weight:var(--weight-heavy);line-height:1;color:var(--scene-text)}
 .g-title{position:absolute;left:var(--space-2);right:var(--space-2);bottom:var(--space-2);z-index:2;font-size:var(--text-sm);line-height:1.25;color:var(--scene-text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .d-people{list-style:none;margin:0;padding:var(--space-2) var(--space-4);display:grid;gap:var(--space-2)}
 .d-person{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);border-radius:var(--radius-md);background:var(--color-surface-1);border:1px solid var(--color-line)}
@@ -901,6 +901,8 @@ textarea.pp-in{resize:vertical;min-height:112px}
 .ac small{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--text-sm);font-weight:var(--weight-bold);opacity:.8}
 .ac b{font-size:var(--text-3xl);line-height:var(--leading-tight);letter-spacing:-.01em;overflow-wrap:anywhere}
 .g-bg .ac{height:100%;min-height:0;padding:var(--space-3)}.g-bg .ac b{font-size:var(--text-md);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+/* Documents and articles start below the count, so the two never overlap. */
+.g-bg .dc,.g-bg .ac{padding-top:var(--space-10)}
 .ab{margin-top:var(--space-2);font-size:var(--text-md);line-height:var(--leading);color:var(--color-text);overflow-wrap:anywhere}
 .ab h3{margin:var(--space-4) 0 var(--space-1);font-size:var(--text-lg)}
 .ab p{margin:0 0 var(--space-3)}

@@ -15,7 +15,7 @@ export function EmbedThumb({ e, title }: { e: Embed; title: string }) {
   const s = still(e);
   return (
     <div className="em-thumb">
-      {s && <img src={s} alt="" loading="lazy" referrerPolicy="no-referrer" />}
+      {s && <img src={s} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(ev) => { ev.currentTarget.hidden = true; }} />}
       <span className="em-badge"><Icon name={isVideo(e) ? 'play' : 'quote'} size={s ? 40 : 32} /><b>{PLATFORM_NAME[e.platform]}</b></span>
       <span className="e-sr">{`${PLATFORM_NAME[e.platform]}: ${title}`}</span>
     </div>
