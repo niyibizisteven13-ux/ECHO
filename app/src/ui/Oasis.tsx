@@ -22,7 +22,7 @@ export function OasisButton({ onClick, floating }: { onClick: () => void; floati
   return (
     <button type="button" className={'oa-btn' + (floating ? ' float' : '')} onClick={onClick}
       aria-label={fresh ? `Oasis, ${fresh} new` : 'Oasis'}>
-      <OasisMark size={floating ? 32 : 28} />
+      <OasisMark size={floating ? 44 : 28} />
       {fresh > 0 && <span className="oa-dot" aria-hidden="true">{fresh > 9 ? '9+' : fresh}</span>}
     </button>
   );
@@ -77,15 +77,14 @@ export function OasisFab({ onOpen, away }: { onOpen: () => void; away?: boolean 
   );
 }
 
-/** Oasis is thinking: its frame, circle and arches draw themselves, again and again. */
+/** Oasis is thinking: its frame and arches draw themselves, again and again. */
 export function OasisSpinner({ label = 'Oasis is thinking' }: { label?: string }) {
   return (
     <span className="oa-spin" role="status" aria-live="polite">
       <svg viewBox="0 0 240 240" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="16" strokeLinecap="square" strokeLinejoin="miter">
         <path className="oa-spin-f" pathLength={100} d="M28 120L28 212L212 212L212 120" />
-        <circle className="oa-spin-c" pathLength={100} cx="120" cy="120" r="92" />
-        <path className="oa-spin-a" pathLength={100} d="M51 200L51 92A55 55 0 0 1 161 92" />
-        <path className="oa-spin-b" pathLength={100} d="M79 92A55 55 0 0 1 189 92L189 200" />
+        <path className="oa-spin-a" pathLength={100} d="M51 212L51 92A55 55 0 0 1 161 92L161 212" />
+        <path className="oa-spin-b" pathLength={100} d="M79 212L79 92A55 55 0 0 1 189 92L189 212" />
       </svg>
       <span>{label}</span>
     </span>

@@ -60,9 +60,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="e-app">
       <aside className="e-rail" aria-label="Main">
-        <Link href="/" className="e-brand"><EchoMark size={30} />Echo</Link>
+        <Link href="/" className="e-brand"><EchoMark size={30} /><span className="e-rlt">Echo</span></Link>
         {TABS.map((t) => (
-          <Link key={t.href} href={t.href} className={'e-rl' + (t.plus ? ' plus' : '')} aria-current={isOn(path, t.href) ? 'page' : undefined}><Icon name={t.icon} size={24} />{t.label}</Link>
+          <Link key={t.href} href={t.href} className={'e-rl' + (t.plus ? ' plus' : '')} title={t.label} aria-current={isOn(path, t.href) ? 'page' : undefined}><Icon name={t.icon} size={24} /><span className="e-rlt">{t.label}</span></Link>
         ))}
       </aside>
       <main className="e-main">{children}</main>
