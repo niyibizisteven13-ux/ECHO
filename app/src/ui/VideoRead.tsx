@@ -13,6 +13,7 @@ export function ReadDetails({ r }: { r: Read }) {
     ['Problem', r.problem ? [r.problem] : []],
     ['Who', [r.who, r.where].filter(Boolean).length ? [[r.who, r.where].filter(Boolean).join(', ')] : []],
     ['Signs', r.signals],
+    ['Viewers', r.viewers ? [r.viewers] : []],
     ['Research', r.found],
     ['To check', r.check],
   ];
@@ -53,5 +54,17 @@ export function VideoRead({ id }: { id: string }) {
       </button>
       {open && <ReadDetails r={r} />}
     </section>
+  );
+}
+
+/** In the comments sheet: Oasis's one line on what viewers said, read the moment the link was posted. */
+export function ViewersSay({ id }: { id: string }) {
+  const r = useLocal(() => loadRead(id)?.read ?? null, null, [id]);
+  if (!r?.viewers) return null;
+  return (
+    <div className="vr-says" role="note" aria-label="Oasis on these comments">
+      <OasisMark size={20} />
+      <p>{r.viewers}<small>Oasis is AI and can be wrong.</small></p>
+    </div>
   );
 }

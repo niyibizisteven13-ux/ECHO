@@ -10,6 +10,7 @@ import { useAccount } from './hooks';
 import { Sheet } from './Sheet';
 import { Verified } from './Verified';
 import { Icon } from './Icon';
+import { ViewersSay } from './VideoRead';
 
 /** How many comments a post has on Echo (for the count next to the comment button). */
 export const useCommentCount = (id: string) => useLocal(() => loadComments(id).length, 0, [id]);
@@ -63,6 +64,7 @@ export function CommentsSheet({ p, onClose }: { p: StoredProblem; onClose: () =>
       {outside && outside.length > 0 && (
         <>
           <h3 className="cm-h">From YouTube</h3>
+          <ViewersSay id={p.id} />
           <ul className="cm-list" aria-label="Comments on YouTube">
             {outside.map((c, i) => (
               <li key={i}><span className="cm-by">{c.by}<small>{c.likes > 0 ? `${c.likes} likes` : 'YouTube'}</small></span><p>{c.text}</p></li>

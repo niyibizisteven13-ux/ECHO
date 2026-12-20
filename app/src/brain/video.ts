@@ -43,6 +43,8 @@ export interface VideoRead {
   where: string;
   /** Signs that people care (views, comments, what viewers said). */
   signals: string[];
+  /** What viewers say in the video's comments, in one line (empty when Oasis read no comments). */
+  viewers: string;
   /** Claims in the video that nobody has checked yet. */
   check: string[];
   /** What the web research found that matters for a business plan (market, who already sells a fix, prices). Each one comes with the sources below. */
@@ -144,8 +146,16 @@ export function videoText(f: VideoFacts, r: VideoRead | null): string {
     platform: f.platform, title: f.title, channel: f.author, description: f.about?.slice(0, 600), tags: f.tags,
     published: f.published, minutes: f.minutes, views: f.views, likes: f.likes, comments: f.comments,
     viewers_said: f.top?.slice(0, 5),
-    oasis_read: r ? { summary: r.summary, problem: r.problem, who: r.who, where: r.where, unchecked: r.check, research: r.found } : undefined,
+    oasis_read: r ? { summary: r.summary, problem: r.problem, who: r.who, where: r.where, viewers: r.viewers, unchecked: r.check, research: r.found } : undefined,
   });
+}
+
+const SAME = /\b(same|me too|us too|here too|also|nanjye|natwe|twebwe)\b/i;
+/** Rules only: count the viewers who say they have the problem too. Never a guess beyond that count. */
+export function viewersByRules(top: string[] | undefined): string {
+  if (!top?.length) return '';
+  const same = top.filter((t) => SAME.test(t)).length;
+  return same ? `${same} of ${top.length} top comments say they have this too.` : `Oasis read ${top.length} top comment${top.length === 1 ? '' : 's'}.`;
 }
 
 /** Rules only: what Echo can say without AI. */
@@ -158,6 +168,7 @@ export function readByRules(p: Problem, f: VideoFacts): VideoRead {
     who: m.who,
     where: p.area || '',
     signals: signalsOf(f),
+    viewers: viewersByRules(f.top),
     check: [],
     found: [],
     read: readList(f),
@@ -167,7 +178,7 @@ export function readByRules(p: Problem, f: VideoFacts): VideoRead {
 }
 
 export const READ_TASK =
-  'You are Oasis, the problem-solving assistant of Echo, an app in Rwanda. A person just posted this video as a problem to solve. You cannot watch the video: you get its public facts in <video> and, when there is one, its still picture. Then research it for a business plan: use web search at most 4 times to find, for Rwanda (or East Africa if Rwanda has nothing): how many people have this problem, who already sells a fix and at what price in RWF, rules or permits that apply, and what has worked elsewhere. Search only with the public title, topic and place; never search for the person. Reply as JSON only: {"summary":"what the video shows, max 30 words","problem":"the problem it shows, max 15 words","who":"who has this problem, max 6 words","where":"place in Rwanda if known, else empty","signals":["up to 3 signs people care, only from the given numbers, comments or sources"],"check":["up to 3 claims in the video that are not checked yet, each max 15 words"],"found":["up to 4 research facts useful for a business plan, each max 25 words, each one you found in a source, with its year if known"]}. Plain text only, no links, no phone numbers, no names of private people. Never invent numbers.';
+  'You are Oasis, the problem-solving assistant of Echo, an app in Rwanda. A person just posted this video as a problem to solve. You cannot watch the video: you get its public facts in <video> and, when there is one, its still picture. Then research it for a business plan: use web search at most 4 times to find, for Rwanda (or East Africa if Rwanda has nothing): how many people have this problem, who already sells a fix and at what price in RWF, rules or permits that apply, and what has worked elsewhere. Search only with the public title, topic and place; never search for the person. Reply as JSON only: {"summary":"what the video shows, max 30 words","problem":"the problem it shows, max 15 words","who":"who has this problem, max 6 words","where":"place in Rwanda if known, else empty","signals":["up to 3 signs people care, only from the given numbers, comments or sources"],"viewers":"what viewers say in viewers_said, max 25 words, empty if there are none","check":["up to 3 claims in the video that are not checked yet, each max 15 words"],"found":["up to 4 research facts useful for a business plan, each max 25 words, each one you found in a source, with its year if known"]}. Plain text only, no links, no phone numbers, no names of private people. Never invent numbers.';
 
 const STR = (x: unknown, n: number) => clean(x, n);
 const LIST = (x: unknown, k: number, n: number) => (Array.isArray(x) ? x : []).slice(0, k).map((y) => clean(y, n)).filter(Boolean);
@@ -184,6 +195,7 @@ export function readNorm(raw: unknown, base: VideoRead, sources: Source[], pictu
     who: STR(j.who, 50) || base.who,
     where: STR(j.where, 50) || base.where,
     signals: [...new Set([...base.signals, ...signals])].slice(0, 5),
+    viewers: base.viewers ? STR(j.viewers, 200) || base.viewers : '',
     check: LIST(j.check, 3, 120),
     // A research fact is kept only when a real source came back with it.
     found: src.length ? LIST(j.found, 4, 180) : [],

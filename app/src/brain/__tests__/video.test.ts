@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { minutesOf, planPost, readByRules, readNorm, readVideo, readWithOasis, readYouTube, type ResearchModel, type VideoFacts } from '../video';
+import { minutesOf, planPost, readByRules, readNorm, readVideo, readWithOasis, readYouTube, viewersByRules, type ResearchModel, type VideoFacts } from '../video';
 import { claudeResearch } from '../claude';
 import type { JsonModel } from '../oasis';
 
@@ -61,6 +61,13 @@ describe('reading a posted video', () => {
     expect(r.signals).toEqual(['1,000 views on YouTube', '5 comments']);
     expect(r.read).toEqual(['Title', 'Views']);
     expect(r.found).toEqual([]);
+    expect(r.viewers).toBe('');
+  });
+
+  it('says how many viewers have the problem too, only by counting', () => {
+    expect(viewersByRules(['Same in Rubavu', 'Nice video', 'we also lose half'])).toBe('2 of 3 top comments say they have this too.');
+    expect(viewersByRules(['Nice video'])).toBe('Oasis read 1 top comment.');
+    expect(viewersByRules(undefined)).toBe('');
   });
 
   it('keeps research facts only with an https source, and cleans them', () => {
@@ -102,6 +109,7 @@ describe('planning at the moment of posting', () => {
     if ('block' in out) throw new Error('blocked');
     expect(out.kit.name).toBe('Baridi');
     expect(out.read?.signals[0]).toMatch(/12,400 views/);
+    expect(out.read?.viewers).toBe('1 of 1 top comments say they have this too.');
     expect(plan.calls[0]).toContain('<video>');
     expect(plan.calls[0]).toContain('Same in Rubavu');
     expect(out.video?.top).toBeUndefined();
