@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { autoplayAllowed, nextAutoplay } from '@/lib/autoplay';
-import { canPreview, parseLink, playerCommand, playerSrc, previewSrc, staysInside } from '@/lib/embed';
+import { canPreview, parseLink, playerCommand, playerSrc, previewSrc, readPlayerMessage, soundCommand, staysInside } from '@/lib/embed';
 
 describe('autoplay saves data', () => {
   it('never on Data Saver, slow networks or reduce motion', () => {
@@ -44,5 +44,29 @@ describe('TikTok stays inside Echo', () => {
     }
     expect(staysInside(tt)).toBe(true);
     expect(staysInside(parseLink('https://www.youtube.com/watch?v=abcDEF12345')!)).toBe(false);
+  });
+});
+
+describe('TikTok in the feed looks like Instagram', () => {
+  const tt = parseLink('https://www.tiktok.com/@a/video/7351234567890123456')!;
+  it('the feed preview hides TikTok buttons, bar and menu; the full player keeps them', () => {
+    expect(previewSrc(tt, true)).toContain('controls=0');
+    expect(previewSrc(tt, true)).toContain('native_context_menu=0');
+    expect(playerSrc(tt)).not.toContain('controls=0');
+  });
+  it('reads the player messages only from TikTok', () => {
+    const msg = (type: string, value: unknown = null) => ({ 'x-tiktok-player': true, type, value });
+    expect(readPlayerMessage('https://www.tiktok.com', msg('onPlayerReady'))).toEqual({ type: 'ready' });
+    expect(readPlayerMessage('https://www.tiktok.com', JSON.stringify(msg('onPlayerError', { errorCode: 2005 })))).toEqual({ type: 'error' });
+    expect(readPlayerMessage('https://www.tiktok.com', msg('onStateChange', 1))).toEqual({ type: 'state', playing: true });
+    expect(readPlayerMessage('https://www.tiktok.com', msg('onStateChange', 2))).toEqual({ type: 'state', playing: false });
+    expect(readPlayerMessage('https://www.tiktok.com', msg('onMute', false))).toEqual({ type: 'mute', muted: false });
+    expect(readPlayerMessage('https://evil.example', msg('onPlayerError'))).toBeNull();
+    expect(readPlayerMessage('https://www.tiktok.com', { type: 'onPlayerError' })).toBeNull();
+    expect(readPlayerMessage('https://www.tiktok.com', 'not json')).toBeNull();
+  });
+  it('turns sound on and off with TikTok\'s own messages', () => {
+    expect(soundCommand(true).data).toEqual({ type: 'unMute', value: null, 'x-tiktok-player': true });
+    expect(soundCommand(false).data.type).toBe('mute');
   });
 });

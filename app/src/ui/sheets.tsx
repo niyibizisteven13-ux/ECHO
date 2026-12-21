@@ -99,7 +99,7 @@ export function SourcesSheet({ p, ev, origin, onClose }: { p: StoredProblem; ev:
     <Sheet title="Sources" onClose={onClose}>
       <ul className="p-rows">
         <li><span aria-hidden="true"><Glyph e="🏷️" /></span><small>Type</small><b>{ORIGIN_LABEL[origin]}</b></li>
-        <li><span aria-hidden="true"><Glyph e="📎" /></span><small>From</small><b>{p.source ? (safe ? <a href={safe} target="_blank" rel="noopener noreferrer" className="e-link">{p.source.name}</a> : p.source.name) : p.origin === 'direct' ? 'The person' : originText(origin, ev)}</b></li>
+        <li><span aria-hidden="true"><Glyph e="📎" /></span><small>From</small><b>{p.source ? (safe ? <a href={safe} target="_blank" rel="noopener noreferrer" className="e-link">{p.source.name}</a> : p.source.name) : p.by ? p.by.name : p.origin === 'direct' ? 'The person' : originText(origin, ev)}</b></li>
         <li><span aria-hidden="true"><Glyph e="✏️" /></span><small>Fixes</small><b>{ev.corrections}</b></li>
       </ul>
       <textarea className="e-in" style={{ marginTop: 12 }} value={text} maxLength={300} aria-label="Something wrong?" placeholder="Something wrong?" onChange={(e) => { setText(e.target.value); setSaved(false); }} />

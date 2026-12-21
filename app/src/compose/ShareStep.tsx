@@ -120,8 +120,10 @@ export function ShareStep({ d, set, onBack, onDone }: {
     if (d.mode === 'article') media = { kind: 'article', body: d.body.trim() };
     const mentions = parseMentions(d.mentions ?? '', d.text);
     const attached = docs.map(parseDoc).filter((x) => x !== null).slice(0, DOC_MAX);
+    // Posts are made as yourself: the name on your profile shows on the post.
     const base = {
       ...res.post, category: cat, media, pitch: pitched,
+      ...(account ? { anon: false, by: { name: account.name.slice(0, 60), verified: account.verified || undefined } } : {}),
       goal: goal && (goal !== 'invest' || pitched) ? goal : undefined,
       mentions: mentions.length ? mentions : undefined,
       docs: attached.length ? attached : undefined,

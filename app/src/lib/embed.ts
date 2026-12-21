@@ -141,8 +141,32 @@ export function previewSrc(e: Embed, play: boolean): string | null {
   const base = playerSrc(e);
   if (!base || !canPreview(e)) return base;
   if (e.platform === 'youtube') return `${base}&enablejsapi=1&mute=1&autoplay=${play ? 1 : 0}&loop=1&playlist=${e.id}`;
-  return `${base}&muted=1&autoplay=${play ? 1 : 0}`;
+  // TikTok in the feed looks like a video on Instagram: no TikTok buttons, bar or menu; Echo draws one sound button.
+  return `${base}&muted=1&autoplay=${play ? 1 : 0}&controls=0&native_context_menu=0&closed_caption=0`;
 }
+
+/**
+ * What TikTok's player tells the page (its official postMessage API): ready, playing or paused, sound on or off,
+ * or an error. TikTok refuses to play when it can't tell which website the player is on (localhost, or a page
+ * that sends no referrer): it answers "request quota exceeded" and shows its own "Watch now on TikTok" screen.
+ * Echo listens for that error and never shows that screen.
+ */
+export type PlayerEvent = { type: 'ready' } | { type: 'error' } | { type: 'state'; playing: boolean } | { type: 'mute'; muted: boolean };
+export function readPlayerMessage(origin: string, data: unknown): PlayerEvent | null {
+  if (origin !== 'https://www.tiktok.com') return null;
+  let d = data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch { return null; } }
+  if (!d || typeof d !== 'object' || (d as Record<string, unknown>)['x-tiktok-player'] !== true) return null;
+  const { type, value } = d as { type?: unknown; value?: unknown };
+  if (type === 'onPlayerReady') return { type: 'ready' };
+  if (type === 'onPlayerError' || type === 'onError') return { type: 'error' };
+  if (type === 'onStateChange' && typeof value === 'number') return { type: 'state', playing: value === 1 };
+  if (type === 'onMute' && typeof value === 'boolean') return { type: 'mute', muted: value };
+  return null;
+}
+
+/** Sound on or off for a TikTok player (official message API). */
+export const soundCommand = (on: boolean) => ({ origin: 'https://www.tiktok.com', data: { type: on ? 'unMute' : 'mute', value: null, 'x-tiktok-player': true } });
 
 /** The message that plays or pauses a preview player (sent with postMessage to the player's own origin). */
 export function playerCommand(e: Embed, play: boolean): { origin: string; data: string | Record<string, unknown> } | null {

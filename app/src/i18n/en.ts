@@ -17,6 +17,12 @@ export const en = {
   'action.go_home': 'Go home',
   'action.open_home': 'Open Home',
 
+  'video.sound_on': 'Turn sound on',
+  'video.sound_off': 'Turn sound off',
+  'video.play': 'Play video',
+  'video.pause': 'Pause video',
+  'video.cant_play': 'Video can\'t play right now',
+
   'notfound.title': 'Page not found',
   'notfound.text': 'This link may be old, or the post was removed.',
   'error.title': 'Something went wrong',
