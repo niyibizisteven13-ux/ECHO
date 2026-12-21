@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { autoplayAllowed, nextAutoplay } from '@/lib/autoplay';
-import { canPreview, parseLink, playerCommand, playerSrc, previewSrc, readPlayerMessage, soundCommand, staysInside } from '@/lib/embed';
+import { canPreview, parseLink, playerCommand, playerSrc, previewSrc, readPlayerMessage, soundCommand, staysInside, fillsCard } from '@/lib/embed';
 
 describe('autoplay saves data', () => {
   it('never on Data Saver, slow networks or reduce motion', () => {
@@ -57,10 +57,11 @@ describe('TikTok in the feed looks like Instagram', () => {
   it('reads the player messages only from TikTok', () => {
     const msg = (type: string, value: unknown = null) => ({ 'x-tiktok-player': true, type, value });
     expect(readPlayerMessage('https://www.tiktok.com', msg('onPlayerReady'))).toEqual({ type: 'ready' });
-    expect(readPlayerMessage('https://www.tiktok.com', JSON.stringify(msg('onPlayerError', { errorCode: 2005 })))).toEqual({ type: 'error' });
+    expect(readPlayerMessage('https://www.tiktok.com', JSON.stringify(msg('onPlayerError', { errorCode: 2005 })))).toEqual({ type: 'error', code: 2005 });
     expect(readPlayerMessage('https://www.tiktok.com', msg('onStateChange', 1))).toEqual({ type: 'state', playing: true });
     expect(readPlayerMessage('https://www.tiktok.com', msg('onStateChange', 2))).toEqual({ type: 'state', playing: false });
     expect(readPlayerMessage('https://www.tiktok.com', msg('onMute', false))).toEqual({ type: 'mute', muted: false });
+    expect(readPlayerMessage('https://www.tiktok.com', msg('onPlayerError'))).toEqual({ type: 'error' });
     expect(readPlayerMessage('https://evil.example', msg('onPlayerError'))).toBeNull();
     expect(readPlayerMessage('https://www.tiktok.com', { type: 'onPlayerError' })).toBeNull();
     expect(readPlayerMessage('https://www.tiktok.com', 'not json')).toBeNull();
@@ -68,5 +69,13 @@ describe('TikTok in the feed looks like Instagram', () => {
   it('turns sound on and off with TikTok\'s own messages', () => {
     expect(soundCommand(true).data).toEqual({ type: 'unMute', value: null, 'x-tiktok-player': true });
     expect(soundCommand(false).data.type).toBe('mute');
+  });
+});
+
+describe('a tall TikTok fills its feed card', () => {
+  it('9:16 TikToks fill a 4:5 card; square ones and YouTube keep their shape', () => {
+    expect(fillsCard(parseLink('https://www.tiktok.com/@a/video/7351234567890123456')!)).toBe(true);
+    expect(fillsCard({ ...parseLink('https://www.tiktok.com/@a/video/7351234567890123456')!, ratio: 1 })).toBe(false);
+    expect(fillsCard(parseLink('https://www.youtube.com/shorts/abcDEF12345')!)).toBe(false);
   });
 });

@@ -692,6 +692,7 @@ a.e-link,.e-link{color:var(--color-link);text-decoration:underline;text-underlin
 /* In a grid tile the title is already at the bottom: the platform name would sit on top of it. */
 .g-bg .em-badge b{display:none}
 .em-box:not(.ready) iframe{pointer-events:none}
+.em-box.fill iframe{inset:auto;top:50%;left:0;width:100%;height:auto;aspect-ratio:var(--vr,.5625);transform:translateY(-50%)}
 .em-tap{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
 .em-tap:focus-visible{outline:2px solid var(--color-text);outline-offset:-4px}
 .em-sound{position:absolute;right:var(--space-3);bottom:var(--space-3);width:28px;height:28px;display:grid;place-items:center;border-radius:var(--radius-full);background:var(--scrim);color:var(--scene-text)}

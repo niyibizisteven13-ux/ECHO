@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { aspectOf, canPreview, staysInside, isVideo, playerCommand, playerSrc, previewSrc, PLATFORM_NAME, ratioNum, readPlayerMessage, soundCommand, type Embed } from '@/lib/embed';
+import { aspectOf, canPreview, staysInside, isVideo, playerCommand, playerSrc, previewSrc, PLATFORM_NAME, ratioNum, readPlayerMessage, soundCommand, fillsCard, FEED_FILL, AUTOPLAY_BLOCKED, type Embed } from '@/lib/embed';
 import { useT } from '@/i18n';
 import { autoplayAllowed, loadAutoplay, type AutoplayPref } from '@/lib/autoplay';
 import { useLocal } from '@/lib/bus';
@@ -71,8 +71,15 @@ export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?
       if (!frame.current || ev.source !== frame.current.contentWindow) return;
       const m = readPlayerMessage(ev.origin, ev.data);
       if (!m) return;
-      if (m.type === 'ready') setReady(true);
-      else if (m.type === 'error') setFailed(true);
+      if (m.type === 'ready') {
+        // Start muted, as browsers allow only muted videos to play by themselves (unless sound was turned on).
+        const s = soundCommand(soundOn);
+        frame.current.contentWindow?.postMessage(s.data, s.origin);
+        setReady(true);
+      } else if (m.type === 'error') {
+        // The browser stopping autoplay is not a broken video: it waits for a tap. Anything else, Echo's own card.
+        if (m.code === AUTOPLAY_BLOCKED) { setReady(true); setPlaying(false); } else setFailed(true);
+      }
       else if (m.type === 'state') { setPlaying(m.playing); if (m.playing) setReady(true); }
       else setSound(!m.muted);
     };
@@ -108,9 +115,10 @@ export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?
     setSound(on);
   };
 
+  const fill = preview && fillsCard(e);
   const showFrame = src && !failed;
   return (
-    <div ref={box} className={'em-box ' + e.shape + (ready && !failed ? ' ready' : '')} style={{ aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform} data-active={preview ? String(active) : undefined} data-failed={failed ? 'true' : undefined}>
+    <div ref={box} className={'em-box ' + e.shape + (fill ? ' fill' : '') + (ready && !failed ? ' ready' : '')} style={fill ? { aspectRatio: '4 / 5', ['--r' as string]: FEED_FILL, ['--vr' as string]: ratioNum(e) } : { aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform} data-active={preview ? String(active) : undefined} data-failed={failed ? 'true' : undefined}>
       <EmbedThumb e={e} title={title} />
       {showFrame && (
         <iframe
