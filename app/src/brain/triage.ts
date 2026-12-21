@@ -18,7 +18,7 @@ export interface Triage {
   problem: Problem;
 }
 
-const EMERGENCY = /\b(suicide|kill myself|end my life|rape|raped|being abused|beaten|kidnapped|bleeding|unconscious|house on fire)\b/i;
+export const EMERGENCY = /\b(suicide|kill myself|end my life|rape|raped|being abused|beaten|kidnapped|bleeding|unconscious|not breathing|drowning|overdose|stabbed|(?:being|was|were|got) attacked|on fire|beat(?:ing|s)? (?:me|him|her|his|my|their|a child|children)|fire (?:in|at) (?:our|my|the))\b/i;
 
 export const PATH_LABEL: Record<Path, string> = {
   sell: 'Sell: people may pay for this fix',

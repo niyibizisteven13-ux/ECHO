@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 
 const BASE = process.env.BASE || 'http://localhost:3111';
 const PAGES = ['/', '/discover', '/discover?show=people', '/solve', '/contributors', '/you', '/new', '/join', '/login', '/post/seed-print', '/post/seed-water',
-  '/solve/seed-print', '/help/ask/seed-print', '/contributors/desk', '/contributors/desk/posts', '/contributors/desk/analyse', '/contributors/desk/notifications', '/settings', '/terms', '/privacy', '/admin', '/pro'];
+  '/solve/seed-print', '/help/ask/seed-print', '/contributors/desk', '/contributors/desk/posts', '/contributors/desk/analyse', '/contributors/desk/notifications', '/settings', '/settings/oasis', '/terms', '/privacy', '/admin', '/pro'];
 const SIZES = [{ width: 390, height: 844 }, { width: 1280, height: 800 }, { width: 1600, height: 900 }];
 const BAD = /hydrat|did not match|didn't match|Minified React error #(418|423|425)/i;
 

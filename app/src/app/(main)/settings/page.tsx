@@ -10,6 +10,7 @@ import { emit, useLocal } from '@/lib/bus';
 import { loadContact, maskContact } from '@/lib/contact';
 import { AUTOPLAY_LABEL, loadAutoplay, nextAutoplay, saveAutoplay, type AutoplayPref } from '@/lib/autoplay';
 import { LEGAL_VERSION } from '@/lib/legal';
+import { loadNotes } from '@/lib/oasisNotes';
 import { loadPro, localStats } from '@/pro/earn';
 import { progress } from '@/pro/standard';
 import { useAccount } from '@/ui/hooks';
@@ -33,6 +34,7 @@ export default function Settings() {
   const contact = useLocal(loadContact, null);
   const autoplay = useLocal(loadAutoplay, 'auto' as AutoplayPref);
   const pro = useLocal(loadPro, null);
+  const notes = useLocal(() => loadNotes().length, 0);
   const pct = useLocal(() => Math.round(progress(localStats(account)) * 100), 0, [account]);
   const keys = useLocal(() => window.matchMedia('(hover: hover) and (pointer: fine)').matches, false);
   const [admin, setAdmin] = useState(false);
@@ -104,6 +106,7 @@ export default function Settings() {
         <h2 id="st-p" className="st-h">Privacy</h2>
         <ul className="st-list">
           <li className="st-info"><span className="st-ic" aria-hidden="true"><Icon name="lock" size={22} /></span><span className="st-l">Your number</span><span className="st-v">Hidden from everyone</span></li>
+          <Row icon="bulb" label="Oasis memory" value={notes ? `${notes} ${notes === 1 ? 'note' : 'notes'}` : 'Empty'} href="/settings/oasis" />
           <Row icon="download" label="Download my data" onClick={download} />
           <Row icon="trash" label="Delete my data" onClick={clear} danger />
         </ul>
