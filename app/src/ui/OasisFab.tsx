@@ -12,10 +12,12 @@ export function OasisButton({ onClick, floating }: { onClick: () => void; floati
   const box = useOutbox();
   const seen = useLocal(loadSeen, 0);
   const fresh = box.filter((m) => m.added > seen).length;
+  // Each tap replays the logo drawing itself, so opening Oasis always shows its animation.
+  const [taps, setTaps] = useState(0);
   return (
-    <button type="button" className={'oa-btn' + (floating ? ' float' : '')} onClick={onClick}
+    <button type="button" className={'oa-btn' + (floating ? ' float' : '')} onClick={() => { setTaps((n) => n + 1); onClick(); }}
       aria-label={fresh ? `Oasis, ${fresh} new` : 'Oasis'}>
-      <OasisMark size={floating ? 44 : 28} />
+      <OasisMark size={floating ? 44 : 28} replay={taps} />
       {fresh > 0 && <span className="oa-dot" aria-hidden="true">{fresh > 9 ? '9+' : fresh}</span>}
     </button>
   );

@@ -105,6 +105,12 @@ export function Composer({ onClose, screen, auto }: { onClose?: () => void; scre
   }, [auto]);
   return (
     <div className="oc">
+      {!turns.length && !busy && !auto && (
+        <div className="oc-hello">
+          <p>What are you working on?</p>
+          <Link href="/oasis" onClick={() => onClose?.()}>What Oasis can do</Link>
+        </div>
+      )}
       {turns.length > 0 && (
         <ol className="oc-log" aria-label="Conversation with Oasis">
           {turns.map((t) => (
@@ -113,7 +119,6 @@ export function Composer({ onClose, screen, auto }: { onClose?: () => void; scre
               <div>
                 <p>{t.text}</p>
                 {t.reply && <ReplyParts reply={t.reply} onAct={act} done={done} />}
-                {t.note && <small>{t.note}</small>}
               </div>
             </li>
           ))}
@@ -128,6 +133,7 @@ export function Composer({ onClose, screen, auto }: { onClose?: () => void; scre
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
         <button type="submit" className="oc-send" aria-label="Send" disabled={!text.trim() || busy}><Icon name="arrowUp" size={20} /></button>
       </form>
+      <p className="oc-hint">Oasis is AI and can be wrong. Check before you act.</p>
     </div>
   );
 }
@@ -186,7 +192,6 @@ export function OasisSheet({ onClose, children, screen, auto }: { onClose: () =>
         {children}
         {!screen && <Outbox />}
         <Composer onClose={onClose} screen={screen} auto={auto} />
-        <p className="oa-note">Oasis is AI and can be wrong.</p>
       </div>
     </div>
   );

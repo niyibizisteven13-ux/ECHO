@@ -46,7 +46,8 @@ if (!(await row.locator('.oa-text').innerText()).includes('Reply STOP to end.'))
 await pg.getByLabel('Ask Oasis', { exact: true }).fill('How much should I charge for printing?');
 await pg.getByRole('button', { name: 'Send', exact: true }).click();
 await pg.locator('.oc-turn.oasis').waitFor();
-if (!(await pg.locator('.oc-turn.oasis small').innerText()).includes('can be wrong')) fail('answer has no AI note');
+if (!(await pg.locator('.oc-hint').innerText()).includes('can be wrong')) fail('no AI note under the composer');
+if (await pg.locator('.oc-turn.oasis small').count()) fail('AI note repeated under an answer');
 if (await pg.locator('.oc-chip, [data-sample]').count()) fail('sample prompts shown');
 await pg.keyboard.press('Escape');
 if ((await pg.locator('svg[viewBox="0 0 240 240"]').count()) < 1) fail('no Oasis logo');

@@ -115,6 +115,7 @@ export default function Settings() {
       <section aria-labelledby="st-h">
         <h2 id="st-h" className="st-h">Help</h2>
         <ul className="st-list">
+          <Row icon="bulb" label="About Oasis" href="/oasis" />
           <Row icon="flag" label="Community rules" href="/rules" />
           <Row icon="book" label="Terms" href="/terms" />
           <Row icon="shield" label="Privacy" href="/privacy" />

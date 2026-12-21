@@ -659,7 +659,7 @@ a.e-link,.e-link{color:var(--color-link);text-decoration:underline;text-underlin
 .oc-send:disabled{opacity:.3;cursor:default}
 
 /* Oasis studio: paper, ink and hairlines inside the Oasis panel (the dark tokens are swapped here). */
-.oa-sh{color-scheme:light;--color-bg:var(--oasis-paper);--color-surface-1:var(--oasis-paper);--color-surface-2:var(--oasis-card);--color-surface-3:var(--oasis-line);--color-line:var(--oasis-line);--color-line-strong:var(--oasis-line-strong);--color-text:var(--oasis-ink);--color-text-muted:var(--oasis-muted);--color-text-subtle:var(--oasis-muted);--color-text-soft:var(--oasis-ink);--color-accent:var(--oasis-ink);--color-accent-hover:var(--oasis-ink);--color-on-accent:var(--oasis-paper);--color-accent-soft:var(--oasis-line);--scrim:var(--oasis-grid);
+.oa-sh,.oa-page{color-scheme:light;--color-bg:var(--oasis-paper);--color-surface-1:var(--oasis-paper);--color-surface-2:var(--oasis-card);--color-surface-3:var(--oasis-line);--color-line:var(--oasis-line);--color-line-strong:var(--oasis-line-strong);--color-text:var(--oasis-ink);--color-text-muted:var(--oasis-muted);--color-text-subtle:var(--oasis-muted);--color-text-soft:var(--oasis-ink);--color-accent:var(--oasis-ink);--color-accent-hover:var(--oasis-ink);--color-on-accent:var(--oasis-paper);--color-accent-soft:var(--oasis-line);--scrim:var(--oasis-grid);
   color:var(--color-text);background-color:var(--oasis-paper);background-image:radial-gradient(var(--oasis-grid) 1.2px,transparent 1.4px);background-size:var(--space-6) var(--space-6);border-color:var(--oasis-line)}
 .oa-sh .e-grab{background:var(--oasis-line-strong)}
 .oa-sh .oc-box{box-shadow:none;background:var(--oasis-paper)}
@@ -1196,3 +1196,47 @@ a.px-claim{display:flex;align-items:center;justify-content:center;text-decoratio
 .st-forget{flex:none;min-height:var(--tap);min-width:var(--tap);padding:0 var(--space-3);border:0;background:none;color:var(--color-text);font:inherit;font-size:var(--text-sm);font-weight:600;cursor:pointer}
 .st-forget:focus-visible{outline:2px solid var(--color-text);outline-offset:-2px}
 .st-empty{color:var(--color-text-muted);padding:var(--space-4) 0}
+
+/* One quiet line under the Oasis composer, like Claude: the "can be wrong" note is said once, not under every answer. */
+.oc-hint{margin:var(--space-2) 0 0;text-align:center;font-size:var(--text-xs);color:var(--color-text-muted)}
+
+/* The Oasis logo draws itself in once wherever it appears: Steven's loader motion (frame, circle, arches), one pass, ending drawn. */
+.oasis-mark.draw .om-base{stroke-dasharray:370;animation:omBase 2s cubic-bezier(0.65,0,0.35,1) both}
+.oasis-mark.draw .om-circle{stroke-dasharray:580;animation:omCircle 2s cubic-bezier(0.65,0,0.35,1) both}
+.oasis-mark.draw .om-arch-l{stroke-dasharray:420;animation:omArchL 2s cubic-bezier(0.65,0,0.35,1) both}
+.oasis-mark.draw .om-arch-r{stroke-dasharray:420;animation:omArchR 2s cubic-bezier(0.65,0,0.35,1) both}
+@keyframes omBase{0%,7%{stroke-dashoffset:370}43%,100%{stroke-dashoffset:0}}
+@keyframes omCircle{0%,21%{stroke-dashoffset:580}64%,100%{stroke-dashoffset:0}}
+@keyframes omArchL{0%,36%{stroke-dashoffset:420}79%,100%{stroke-dashoffset:0}}
+@keyframes omArchR{0%,46%{stroke-dashoffset:420}89%,100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.oasis-mark.draw path,.oasis-mark.draw circle{animation:none;stroke-dashoffset:0}}
+
+/* Introducing Oasis (/oasis): Oasis paper, serif headlines, numbered hairline lists. Calm and editorial. */
+.oa-page{min-height:100vh;max-width:720px;margin:0 auto;padding:var(--space-3) var(--space-5) var(--space-8)}
+.oi-top{display:flex;align-items:center;min-height:var(--tap)}
+.oi-hero{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);padding:var(--space-8) 0 calc(var(--space-8) * 2)}
+.oi-eyebrow{margin:var(--space-4) 0 0;font-size:var(--text-xs);letter-spacing:.14em;text-transform:uppercase;color:var(--color-text-muted)}
+.oi-h{margin:0;font-family:var(--font-serif);font-weight:400;font-size:calc(var(--text-display) * 1.5);line-height:.95;letter-spacing:-.03em}
+.oi-lede{margin:var(--space-2) 0 0;max-width:34ch;font-family:var(--font-serif);font-size:var(--text-xl);line-height:1.35}
+.oi-cta{display:inline-flex;align-items:center;gap:var(--space-2);margin-top:var(--space-4);min-height:var(--tap-lg);padding:0 var(--space-5);border:0;border-radius:var(--radius-full);background:var(--color-text);color:var(--color-bg);font:inherit;font-weight:600;cursor:pointer}
+.oi-cta:focus-visible{outline:2px solid var(--color-text);outline-offset:3px}
+.oi-sec{padding:var(--space-8) 0 calc(var(--space-8) * 1.5);border-top:1px solid var(--color-line-strong)}
+.oi-h2{margin:0 0 var(--space-5);font-family:var(--font-serif);font-weight:400;font-size:var(--text-2xl);letter-spacing:-.01em}
+.oi-p{margin:0 0 var(--space-5);max-width:52ch;line-height:1.55;color:var(--color-text)}
+.oi-list{list-style:none;margin:0;padding:0}
+.oi-list li+li{border-top:1px solid var(--color-line)}
+.oi-list li{display:grid;grid-template-columns:var(--space-8) 1fr;gap:var(--space-3);padding:var(--space-5) 0}
+.oi-list h3{margin:0 0 var(--space-1);font-size:var(--text-md);font-weight:600}
+.oi-list p{margin:0;line-height:1.55;color:var(--color-text-muted)}
+.oi-n{font-family:var(--font-serif);font-size:var(--text-lg);color:var(--color-text-muted);font-variant-numeric:tabular-nums}
+.oi-kinds{display:flex;flex-wrap:wrap;gap:var(--space-2);list-style:none;margin:0;padding:0}
+.oi-kinds li{padding:var(--space-1) var(--space-3);border:1px solid var(--color-line-strong);border-radius:var(--radius-full);font-size:var(--text-sm)}
+.oi-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-3);padding-top:var(--space-6);border-top:1px solid var(--color-line-strong);font-size:var(--text-sm);color:var(--color-text-muted)}
+.oi-foot p{margin:0}
+.oi-foot a{display:inline-flex;align-items:center;min-height:var(--tap);color:var(--color-text);text-decoration:underline;text-underline-offset:3px}
+
+/* Oasis panel: a quiet serif greeting before the first question. */
+.oc-hello{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin:var(--space-6) 0 var(--space-5);text-align:center}
+.oa-sh .oa-head h2{font-family:var(--font-serif);font-weight:400;font-size:var(--text-2xl);letter-spacing:-.01em}
+.oc-hello p{margin:0;font-family:var(--font-serif);font-size:var(--text-2xl);line-height:1.2;letter-spacing:-.01em}
+.oc-hello a{font-size:var(--text-sm);color:var(--color-text-muted);text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);display:inline-flex;align-items:center}

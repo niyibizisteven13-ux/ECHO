@@ -58,6 +58,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const r = useRouter();
   const [oasis, setOasis] = useState(false);
   const hideFab = useScrollingDown();
+  // Any screen can open Oasis (the About Oasis page's Ask Oasis button) with one window event.
+  useEffect(() => { const open = () => setOasis(true); window.addEventListener('echo:oasis', open); return () => window.removeEventListener('echo:oasis', open); }, []);
   const t = useT();
   const keys = useLocal(() => window.matchMedia('(hover: hover) and (pointer: fine)').matches, false);
   if (/^\/solve\/[^/]+/.test(path) || path === '/new') return <><OfflineNote />{children}</>;
