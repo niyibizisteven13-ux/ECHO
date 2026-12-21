@@ -104,7 +104,7 @@ export async function readVideo(url: string, env: Record<string, string | undefi
   const [info, more, top] = await Promise.all([
     fetchInfo(e.url, f),
     yt ? youTubeDetails(e.id, env.YOUTUBE_API_KEY, f) : Promise.resolve({}),
-    yt ? fetchYouTubeComments(e.id, env.YOUTUBE_API_KEY, f, 100) : Promise.resolve(null),
+    yt ? fetchYouTubeComments(e.id, env.YOUTUBE_API_KEY, f, 100, 100) : Promise.resolve(null),
   ]);
   const facts: VideoFacts = {
     platform: PLATFORM_NAME[e.platform],

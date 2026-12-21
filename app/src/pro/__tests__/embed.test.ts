@@ -18,7 +18,7 @@ describe('links from other apps', () => {
   });
 
   it('reads TikTok, Instagram, Facebook, X and Threads', () => {
-    expect(src('https://www.tiktok.com/@kigali.food/video/7351234567890123456?lang=en')).toBe('https://www.tiktok.com/player/v1/7351234567890123456?rel=0');
+    expect(src('https://www.tiktok.com/@kigali.food/video/7351234567890123456?lang=en')).toBe('https://www.tiktok.com/player/v1/7351234567890123456?rel=0&loop=1&description=0&music_info=0');
     expect(src('https://www.instagram.com/p/C1a2b3c4d5/?igsh=x')).toBe('https://www.instagram.com/p/C1a2b3c4d5/embed/');
     expect(src('https://www.instagram.com/reel/C1a2b3c4d5/')).toBe('https://www.instagram.com/reel/C1a2b3c4d5/embed/');
     expect(parseLink('https://www.instagram.com/reels/C1a2b3c4d5/')!.shape).toBe('tall');

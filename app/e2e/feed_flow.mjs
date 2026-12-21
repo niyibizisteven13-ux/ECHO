@@ -67,6 +67,55 @@ await pg.waitForURL(/\/settings/);
 await pg.getByRole('button', { name: /Autoplay videos/ }).click();
 if ((await pg.evaluate(() => localStorage.getItem('echo:autoplay'))) !== 'auto') fail('setting did not change');
 
+// A TikTok post keeps the person inside Echo: the player cannot open TikTok, no "Open on TikTok" link,
+// and comments open in Echo's own sheet with no link out.
+await pg.goto(BASE + '/');
+await pg.evaluate(() => {
+  const ev = { affected: 1, interviews: 0, wouldTest: 0, wouldPay: 0, frequency: '', alternative: '', lossVerified: false, sources: 0 };
+  const id = '7351234567890123456';
+  localStorage.setItem('echo:problems', JSON.stringify([{ id: 'tt1', at: Date.now(), title: 'My first TikTok about bus fares', category: 'transport', anon: true, origin: 'direct', evidence: ev,
+    media: { kind: 'embed', embed: { platform: 'tiktok', id, url: 'https://www.tiktok.com/video/' + id, shape: 'tall' } } }]));
+});
+await pg.reload(); await pg.waitForTimeout(1200);
+const tt = pg.locator('article', { has: pg.locator('.em-box[data-platform=tiktok]') }).first();
+const ttFrame = tt.locator('.em-box iframe');
+await ttFrame.waitFor({ state: 'attached' });
+const sb = await ttFrame.getAttribute('sandbox');
+if (sb.includes('allow-popups')) fail('TikTok player may open TikTok: ' + sb);
+const ttSrc = await ttFrame.getAttribute('src');
+if (!ttSrc.includes('loop=1') || !ttSrc.includes('description=0')) fail('TikTok player shows its end screen or caption links: ' + ttSrc);
+if (await tt.locator('a[href*="tiktok.com"]').count()) fail('TikTok post links out to TikTok');
+const here = pg.url();
+await tt.getByRole('button', { name: /^Comments/ }).click();
+const cs = pg.getByRole('dialog', { name: 'Comments' });
+await cs.waitFor();
+if (await cs.locator('a[href^="http"]').count()) fail('comments sheet links out to another app');
+await cs.getByLabel('Add a comment').fill('Same fare problem in Huye.');
+await cs.getByRole('button', { name: 'Post comment' }).click();
+await cs.getByText('Same fare problem in Huye.').waitFor();
+if (pg.url() !== here || pg.context().pages().length !== 1) fail('commenting on a TikTok left Echo');
+await pg.keyboard.press('Escape');
+
+// YouTube comments show inside Echo, each once: one already posted on Echo word for word is not shown again.
+await pg.route(/\/api\/comments\?v=/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ comments: [
+  { by: 'kalisa', text: 'We had the same pump problem in Nyagatare.', likes: 3, at: '2026-12-01T00:00:00Z' },
+  { by: 'uwase', text: 'Ask the sector office, they fixed ours in a week.', likes: 0, at: '' },
+] }) }));
+await pg.evaluate(() => {
+  const ev = { affected: 1, interviews: 0, wouldTest: 0, wouldPay: 0, frequency: '', alternative: '', lossVerified: false, sources: 0 };
+  localStorage.setItem('echo:problems', JSON.stringify([{ id: 'yt1', at: Date.now(), title: 'Water pump video', category: 'water', anon: true, origin: 'direct', evidence: ev,
+    media: { kind: 'embed', embed: { platform: 'youtube', id: 'aaaaaaaaaa1', url: 'https://www.youtube.com/watch?v=aaaaaaaaaa1', shape: 'wide', ratio: 16 / 9 } } }]));
+  localStorage.setItem('echo:comments:yt1', JSON.stringify([{ id: 'c1', at: Date.now(), by: 'Aline', text: 'We had the same pump problem in Nyagatare!' }]));
+});
+await pg.reload(); await pg.waitForTimeout(1000);
+await pg.locator('article').first().getByRole('button', { name: /^Comments/ }).click();
+const ys = pg.getByRole('dialog', { name: 'Comments' });
+await ys.getByText('From YouTube').waitFor();
+if ((await ys.getByText(/same pump problem in Nyagatare/).count()) !== 1) fail('a YouTube comment already on Echo showed twice');
+if (!(await ys.getByLabel('Comments on YouTube').getByText('Ask the sector office').count())) fail('YouTube comment missing');
+if (await ys.locator('a[href^="http"]').count()) fail('comments sheet links out');
+await pg.keyboard.press('Escape');
+
 if (errs.length) fail('page errors: ' + errs.join(' | '));
 await b.close();
-console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected');
+console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected, TikTok posts and their comments stay inside Echo, YouTube comments shown once');
