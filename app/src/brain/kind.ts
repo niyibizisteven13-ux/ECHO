@@ -25,3 +25,6 @@ export function businessKind(p: Pick<Problem, 'title' | 'body' | 'category'>): B
   for (const [k, ws] of WORDS) if (ws.some((w) => t.includes(w))) return k;
   return 'service';
 }
+
+/** How each kind is named to people. */
+export const BIZ_LABELS = ['Food', 'Farm', 'Transport', 'Learning', 'Shop', 'Service', 'Information', 'Health', 'Community'];

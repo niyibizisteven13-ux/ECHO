@@ -16,6 +16,7 @@ export const SCREENS: Screen[] = [
   { route: '/join', name: 'Join', what: 'Make one general account: your name, then the topics and area you follow.', words: ['join', 'sign up', 'account', 'register'] },
   { route: '/login', name: 'Log in', what: 'Log in with a 6-digit code sent to your email.', words: ['login', 'log in', 'sign in', 'code'] },
   { route: '/connect', name: 'Connect Tornship', what: 'Connect the Tornship connector in Claude or ChatGPT. Used only to build: at the Build step, Build in Claude or ChatGPT sends the plan code and the connector turns it into a build brief. It cannot post, pay or send.', words: ['connect', 'connector', 'chatgpt', 'claude', 'build', 'plugin', 'mcp'] },
+  { route: '/oasis', name: 'About Oasis', what: 'What Oasis does (plans, knows your numbers, writes the words, remembers you) and how it behaves (checks every answer, never acts or sends for you, data stays on the phone).', words: ['oasis', 'about oasis', 'what can you do', 'who are you'] },
   { route: '/contributors', name: 'Contributors', what: 'Invited contributors and helpers. Only invited contributors can write; helpers answer paid help requests.', words: ['contributor', 'helper', 'invite', 'desk'] },
 ];
 
