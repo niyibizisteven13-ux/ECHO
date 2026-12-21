@@ -20,6 +20,7 @@ import { EmbedSource } from './Embed';
 import { ArticleBody } from './Post';
 import { CommentsSheet, useCommentCount } from './Comments';
 import { recordLine, reportedIds } from '@/lib/safety';
+import { wantsProIntro } from '@/pro/intro';
 import { PLATFORM_NAME } from '@/lib/embed';
 import { loadAnalyses, verdictLabel } from '@/pro/analysis';
 import { ago, usePost } from './usePost';
@@ -46,6 +47,8 @@ const EvidenceSheet = dynamic(() => import('./sheets').then((m) => m.EvidenceShe
 const StorySheet = dynamic(() => import('./StorySheet').then((m) => m.StorySheet), { ssr: false });
 const ReportSheet = dynamic(() => import('./Report').then((m) => m.ReportSheet), { ssr: false });
 const OasisSheet = dynamic(() => import('./Oasis').then((m) => m.OasisSheet), { ssr: false });
+/** Only phones that have not seen it download the Pro introduction. */
+const ProIntro = dynamic(() => import('./ProIntro').then((m) => m.ProIntro), { ssr: false });
 
 const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
 const emojiOf = (p: StoredProblem) => CAT_EMOJI[(p.category as Category) ?? 'other'] ?? '📌';
@@ -225,11 +228,18 @@ export function Stories() {
   );
 }
 
-/** The feed: cards one under the other. */
-export function Feed({ posts: all }: { posts: StoredProblem[] }) {
+/** Where the Pro introduction sits: after the first two posts, so the feed opens with people's problems. */
+const INTRO_AT = 2;
+
+/** The feed: cards one under the other. `intro` lets Home show the Pro introduction once. */
+export function Feed({ posts: all, intro = false }: { posts: StoredProblem[]; intro?: boolean }) {
   // Posts I reported are hidden from my feed at once.
   const gone = useLocal(() => reportedIds(), new Set<string>());
+  const wants = useLocal(wantsProIntro, false);
+  const [closed, setClosed] = useState(false);
   const posts = all.filter((p) => !gone.has(p.id));
   if (!posts.length) return <div className="e-empty"><b>No problems yet</b><Link href="/new" className="e-btn sm">Post</Link></div>;
-  return <div className="f-list">{posts.map((p) => <Card key={p.id} p={p} />)}</div>;
+  const at = Math.min(INTRO_AT, posts.length);
+  const card = intro && wants && !closed ? <ProIntro key="pro-intro" onClose={() => setClosed(true)} /> : null;
+  return <div className="f-list">{posts.slice(0, at).map((p) => <Card key={p.id} p={p} />)}{card}{posts.slice(at).map((p) => <Card key={p.id} p={p} />)}</div>;
 }

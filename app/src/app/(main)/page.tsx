@@ -38,7 +38,7 @@ export default function Home() {
       </header>
       <Stories />
       {tab === 'pros' && <p className="f-pros"><b>Pros</b> earned it: posts, proof, answers and problems solved, checked by Tornship. <Link href="/pro">How to become Pro</Link></p>}
-      <Feed posts={shown} />
+      <Feed posts={shown} intro={tab === 'new'} />
     </div>
     <HomeSide />
     </div>
