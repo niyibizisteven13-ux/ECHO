@@ -1,16 +1,15 @@
 'use client';
+/* eslint-disable @next/next/no-img-element -- profile pictures are local data URLs; next/image cannot optimise them */
 import Link from 'next/link';
 import { useState } from 'react';
 import { loginReady } from '@/auth/client';
-import { maskEmail } from '@/auth/email';
-import { signOut, useSession } from '@/auth/session';
+import { useSession } from '@/auth/session';
 import { toCsv } from '@/accounts/story';
 import { roleInfo, toolsOf } from '@/accounts/types';
 import { loadMyProfile } from '@/contributors/data';
-import { emit, useLocal } from '@/lib/bus';
+import { useLocal } from '@/lib/bus';
 import { evidenceFor, loadMe, loadMine } from '@/lib/problems';
 import { Icon } from '@/ui/Icon';
-import { Sheet } from '@/ui/Sheet';
 import { useAccount, useActive, useProblems } from '@/ui/hooks';
 import { ProfileSheet } from '@/ui/ProfileSheet';
 import { Tile } from '@/ui/Tile';
@@ -18,11 +17,10 @@ import { Glyph } from '@/ui/Glyph';
 import { Impact } from '@/ui/Impact';
 import { Verified } from '@/ui/Verified';
 import { loadHelp } from '@/help/store';
-import { loadContact, maskContact } from '@/lib/contact';
 import type { HelpRequest } from '@/help/flow';
 import { loadPro, localStats } from '@/pro/earn';
-import { AUTOPLAY_LABEL, loadAutoplay, nextAutoplay, saveAutoplay, type AutoplayPref } from '@/lib/autoplay';
 import { progress } from '@/pro/standard';
+import { loadPic } from '@/lib/profilePics';
 
 const CONTRIBUTOR_URL = process.env.NEXT_PUBLIC_CONTRIBUTOR_URL ?? '/c';
 
@@ -34,13 +32,11 @@ export default function You() {
   const profile = useLocal(() => loadMyProfile(), null);
   const account = useAccount();
   const asked = useLocal(() => loadHelp().filter((h) => h.helperId !== 'me'), [] as HelpRequest[]);
-  const contact = useLocal(loadContact, null);
   const tools = toolsOf(account);
   const session = useSession();
   const canLogin = loginReady() && session.ready && !session.userId;
   const [edit, setEdit] = useState(false);
   const pro = useLocal(loadPro, null);
-  const autoplay = useLocal(loadAutoplay, 'auto' as AutoplayPref);
   const proPct = useLocal(() => Math.round(progress(localStats(account)) * 100), 0, [account]);
   const exportCsv = () => {
     const csv = toCsv(posts.filter((p) => !p.sample).map((p) => ({ p, e: evidenceFor(p, loadMe(p.id)) })));
@@ -53,12 +49,8 @@ export default function You() {
   const metoo = useLocal(() => posts.filter((p) => loadMe(p.id).experienced || loadMe(p.id).answers).length, 0, [posts]);
   const saved = useLocal(() => posts.filter((p) => loadMe(p.id).saved), [] as typeof posts, [posts]);
   const [tab, setTab] = useState<'mine' | 'saved'>('mine');
-  const [settings, setSettings] = useState(false);
-  const clear = () => {
-    if (!window.confirm('Delete everything Echo saved on this phone?')) return;
-    Object.keys(localStorage).filter((k) => k.startsWith('echo:')).forEach((k) => localStorage.removeItem(k));
-    emit(); setSettings(false);
-  };
+  const photo = useLocal(() => loadPic('photo'), null);
+  const cover = useLocal(() => loadPic('banner'), null);
   const list = tab === 'mine' ? mine : saved;
   const name = account?.name ?? profile?.name;
   const initials = name ? name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() : '';
@@ -66,11 +58,12 @@ export default function You() {
     <>
       <header className="y-top">
         <h1 className="y-handle">{name ?? 'Profile'}{profile?.verified && <Verified size={18} label="Verified helper" />}</h1>
-        <button type="button" className="y-menu" aria-label="Settings and privacy" onClick={() => setSettings(true)}><Icon name="menu" size={26} /></button>
+        <Link href="/settings" className="y-menu" aria-label="Settings and privacy"><Icon name="menu" size={26} /></Link>
       </header>
+      {cover && <div className="y-cover"><img src={cover} alt="" /></div>}
       <section className="y-head" aria-label="Profile">
         <div className="y-row">
-          <span className="y-av" aria-hidden="true">{initials || <Icon name="user" size={40} />}</span>
+          <span className="y-av" aria-hidden="true">{photo ? <img src={photo} alt="" /> : (initials || <Icon name="user" size={40} />)}</span>
           <dl className="y-stats">
             <div><dd>{mine.length}</dd><dt>Posts</dt></div>
             <div><dd>{active.length}</dd><dt>Solving</dt></div>
@@ -129,21 +122,6 @@ export default function You() {
           {tab === 'mine' && <Link href="/new" className="y-link">Post your first problem</Link>}</div>
       )}
       {edit && account && <ProfileSheet account={account} onClose={() => setEdit(false)} />}
-      {settings && (
-        <Sheet title="Settings and privacy" onClose={() => setSettings(false)}>
-          <ul className="p-rows">
-            <li><span aria-hidden="true"><Icon name="chat" size={20} /></span><small>Replies</small><b>{contact ? maskContact(contact) : 'Not set'}</b><Link href="/join?reach" className="e-btn sm">{contact ? 'Change' : 'Add'}</Link></li>
-            <li><span aria-hidden="true"><Glyph e="📵" /></span><small>Phone</small><b>Hidden from everyone</b></li>
-            <li><span aria-hidden="true"><Icon name="play" size={20} /></span><small>Autoplay videos</small><b>{AUTOPLAY_LABEL[autoplay]}</b><button type="button" className="e-btn sm" onClick={() => saveAutoplay(nextAutoplay(autoplay))}>Change</button></li>
-            <li><span aria-hidden="true"><Glyph e="📱" /></span><small>Data</small><b>{session.userId ? 'Profile saved to your account' : 'On this phone only'}</b></li>
-            {session.email && <li><span aria-hidden="true"><Icon name="mail" size={20} /></span><small>Signed in</small><b>{maskEmail(session.email)}</b></li>}
-          </ul>
-          <button type="button" className="e-btn wide y-keys" onClick={() => { setSettings(false); window.setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' })), 0); }}><Icon name="grid" size={18} />Keyboard shortcuts</button>
-          <Link href="/rules" className="rp-rules">Community rules</Link>
-          {(account || session.userId) && <button className="e-btn wide" style={{ marginTop: 14 }} onClick={() => { void signOut(); setSettings(false); }}><Icon name="logout" size={18} />Sign out</button>}
-          <button className="e-btn wide" style={{ marginTop: 14 }} onClick={clear}><Icon name="trash" size={18} />Delete my data</button>
-        </Sheet>
-      )}
     </>
   );
 }
