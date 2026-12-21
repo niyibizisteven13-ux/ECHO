@@ -106,6 +106,11 @@ console.log('PASS: gallery -> filter + crop -> back keeps edits -> draft survive
 await pg.goto(BASE + '/join');
 await pg.fill('input[aria-label="Your name"]', 'Aline');
 await pg.getByRole('button', { name: /^Next/ }).click();
+// A number or email is asked once; it was already given when posting, or is given here.
+if (await pg.locator('input[aria-label="WhatsApp number or email"]').count()) {
+  await pg.fill('input[aria-label="WhatsApp number or email"]', 'aline@example.com');
+  await pg.getByRole('button', { name: /^Next/ }).click();
+}
 await pg.getByRole('button', { name: /Water/ }).click();
 await pg.getByRole('button', { name: /^Done/ }).click();
 await pg.waitForURL(/\/you/); await pg.waitForTimeout(400);

@@ -12,6 +12,7 @@ import { stripPhones } from '@/brain/safe';
 import { askFor } from '@/solve/dashboard';
 import type { Pay, SolveState } from '@/solve/engine';
 import { emit } from '@/lib/bus';
+import { metooEvents, planned, record } from '@/automation/reach';
 
 const solveOf = (id: string): SolveState | null => {
   try { return JSON.parse(localStorage.getItem('echo:solve:' + id) || 'null') as SolveState | null; } catch { return null; }
@@ -37,7 +38,14 @@ export function snapshot(screen: string): Snapshot {
 
 /** Do the change behind a button, then return where to go. Nothing here moves money or sends a message. */
 export function runAction(a: Action): string {
-  if (a.kind === 'metoo' && a.postId) { const m = loadMe(a.postId); if (!m.experienced) saveMe(a.postId, { ...m, experienced: true }); }
+  if (a.kind === 'metoo' && a.postId) {
+    const m = loadMe(a.postId);
+    if (!m.experienced) {
+      saveMe(a.postId, { ...m, experienced: true });
+      const p = allProblems().find((x) => x.id === a.postId);
+      if (p && !planned(p.id, 'metoo_checkin')) record(metooEvents(p.id, p.title, Date.now()), p.title);
+    }
+  }
   if (a.kind === 'save' && a.postId) { const m = loadMe(a.postId); if (!m.saved) saveMe(a.postId, { ...m, saved: true }); }
   if (a.kind === 'record' && a.postId && a.result) {
     // Add what the person said happened to their Solve project on this phone. Echo still moves no money.
