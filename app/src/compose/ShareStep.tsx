@@ -97,7 +97,7 @@ export function ShareStep({ d, set, onBack, onDone }: {
     if (link?.doc) media = { kind: 'doc', doc: link.doc };
     if (d.mode === 'article') media = { kind: 'article', body: d.body.trim() };
     // Posts are made as yourself: the name on your profile shows on the post.
-    const base = { ...res.post, category: cat, media, pitch: pitched, ...(account ? { anon: false, by: { name: account.name.slice(0, 60) } } : {}) };
+    const base = { ...res.post, category: cat, media, pitch: pitched, ...(account ? { anon: false, by: { name: account.name.slice(0, 60), verified: account.verified || undefined } } : {}) };
     const p = credit && account
       ? { ...base, anon: false, origin: creditOrigin(account), source: { name: creditName(account), url: url || undefined, pro: asPro || undefined } }
       : asPro && account ? { ...base, anon: false, source: { name: creditName(account), pro: true } }

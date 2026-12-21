@@ -1,5 +1,21 @@
 'use client';
 import { supabase } from '@/auth/client';
+import { loadAccount, saveAccount } from '@/accounts/account';
+import { emit } from '@/lib/bus';
+
+/**
+ * The server said this sign-in is an admin (grant_admin, 0012_owner_badge.sql: verified and Pro).
+ * Show the same on this phone: the blue badge and Pro, not practice.
+ */
+export function markAdminOnPhone(now = Date.now()) {
+  const a = loadAccount();
+  if (a && !a.verified) saveAccount({ ...a, verified: true });
+  try {
+    const old = JSON.parse(localStorage.getItem('echo:pro') || 'null') as { since?: number } | null;
+    localStorage.setItem('echo:pro', JSON.stringify({ since: typeof old?.since === 'number' ? old.since : now, practice: false }));
+  } catch { /* full */ }
+  emit();
+}
 
 /** What the admin home shows. Every number and list is read with the admin's own sign-in; the database rules decide. */
 export interface Stats { people: number; new_week: number; pros: number; posts: number; hidden: number; reports: number; appeals: number; verify: number }
@@ -22,6 +38,7 @@ export async function loadAdmin(): Promise<AdminState> {
   if (!r) return { kind: 'error', message: 'No connection.' };
   if (r.status === 503) return { kind: 'off' };
   if (!r.ok) return { kind: 'no' };
+  markAdminOnPhone();
   const [s, q, a, v] = await Promise.all([
     sb.rpc('admin_stats'),
     sb.from('review_queue').select('target_id, kind, reporters, reasons, first_at').limit(50),
