@@ -22,7 +22,7 @@ export const DEVICES = [
   { name: 'wide', width: 1920, height: 1080 },
 ];
 const pages = PAGES.filter((p) => !process.env.ONLY || p === process.env.ONLY);
-const IGNORE = /net::ERR|Failed to load resource|youtube|ytimg|tiktok|instagram|facebook|twitter|threads|google|Permissions policy violation: unload/i; // Echo never uses unload; embedded players do
+const IGNORE = /net::ERR|Failed to load resource|youtube|ytimg|tiktok|instagram|facebook|twitter|threads|google|Permissions policy violation: unload/i; // Tornship never uses unload; embedded players do
 
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const b = await chromium.launch();

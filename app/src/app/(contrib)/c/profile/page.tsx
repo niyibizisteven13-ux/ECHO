@@ -24,7 +24,7 @@ function Form({ init }: { init: Contributor | null }) {
   const ok = name.trim().length > 1 && headline.trim().length > 2 && location.trim() && roles.length > 0;
   const toggle = (r: RoleId) => { setSaved(false); setRoles((x) => (x.includes(r) ? x.filter((y) => y !== r) : [...x, r])); };
   const submit = () => {
-    if (hasPhone(`${name} ${headline} ${about} ${skills}`)) { setErr('Please remove phone numbers. Echo never shows them.'); return; }
+    if (hasPhone(`${name} ${headline} ${about} ${skills}`)) { setErr('Please remove phone numbers. Tornship never shows them.'); return; }
     const list = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 8);
     saveMyProfile({ id: 'me', name: name.trim().slice(0, 60), headline: headline.trim().slice(0, 80), location: location.trim().slice(0, 40), roles, skills: list(skills), languages: list(langs), availability: av, about: about.trim().slice(0, 200), verified: init?.verified ?? false, completed: init?.completed ?? 0, outcomes: init?.outcomes ?? 0 });
     setSaved(true);
@@ -67,7 +67,7 @@ export default function Profile() {
         )}
         <div className="c-panel">
           <h2 style={{ display: 'flex', gap: 8, alignItems: 'center' }}>Get your blue tick <Tick size={22} /></h2>
-          <p className="c-muted">The tick means a person at Echo checked your documents against your profile. You cannot set it yourself.</p>
+          <p className="c-muted">The tick means a person at Tornship checked your documents against your profile. You cannot set it yourself.</p>
           <ol className="c-steps">{steps.map((s, i) => <li key={s.label} className={s.done ? 'on' : ''}><i>{s.done ? '✓' : i + 1}</i>{s.label}</li>)}</ol>
           {me && !me.verified && <button className="c-btn pri" style={{ marginTop: 18 }} disabled={review === 'requested'} onClick={request}>{review === 'requested' ? 'Review requested' : 'Request review'}</button>}
           <div className="c-note" style={{ marginTop: 14 }}>Uploading documents arrives with accounts. Today this records your request on this device only, and nobody reviews it yet.</div>

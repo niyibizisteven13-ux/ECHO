@@ -112,7 +112,7 @@ export function investBrief(p: InvestInput, ev: Evidence, sol: SolutionEvidence)
     'Meet in person and see the place before any money moves.',
     'Agree in writing: the amount, what it buys, what you get back (a share, a loan or a gift) and when.',
     'Pay in parts, each after the step before it is done.',
-    'Pay through your own mobile money or bank, to an account in the founder\'s name. Echo does not hold or move money.',
+    'Pay through your own mobile money or bank, to an account in the founder\'s name. Tornship does not hold or move money.',
     'For a share or a loan, have the agreement checked by a notary or lawyer.',
   ];
 

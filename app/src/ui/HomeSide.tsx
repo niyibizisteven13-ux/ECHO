@@ -19,7 +19,7 @@ export function HomeSide() {
     <aside className="hs" aria-label="For you">
       <div className="hs-me">
         <span className="e-av hs-av" aria-hidden="true">{account ? initials(account.name) : '?'}</span>
-        <div className="hs-who"><b>{account ? account.name : 'Welcome to Echo'}</b><small>{account ? 'Your profile' : 'Post problems, solve them'}</small></div>
+        <div className="hs-who"><b>{account ? account.name : 'Welcome to Tornship'}</b><small>{account ? 'Your profile' : 'Post problems, solve them'}</small></div>
         <Link href={account ? '/you' : '/join'} className="hs-link">{account ? 'View' : 'Join'}</Link>
       </div>
       {top.length > 0 && (<>
@@ -46,9 +46,9 @@ export function HomeSide() {
           ))}
         </ul>
       </>)}
-      <nav className="hs-foot" aria-label="About Echo">
-        <Link href="/contributors">Become a helper</Link><Link href="/discover">Discover</Link><Link href="/you">Settings</Link>
-        <p>Echo 2026 · Made in Rwanda</p>
+      <nav className="hs-foot" aria-label="About Tornship">
+        <Link href="/pro">Become Pro</Link><Link href="/settings">Settings</Link><Link href="/rules">Rules</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link>
+        <p>Tornship 2026 · Made in Rwanda</p>
       </nav>
     </aside>
   );

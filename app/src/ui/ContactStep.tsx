@@ -23,7 +23,7 @@ export function ContactStep({ onDone }: { onDone: () => void }) {
       {err && <p className="n-err" role="alert">{err}</p>}
       <button type="submit" className="n-post" disabled={!v.trim()}><Icon name="check" size={20} />Save</button>
       <button type="button" className="j-back" onClick={onDone}>Skip</button>
-      <p className="n-note"><Icon name="shield" size={16} />Only Echo&apos;s bot uses it. Never shown. Reply STOP to end.</p>
+      <p className="n-note"><Icon name="shield" size={16} />Only Tornship&apos;s bot uses it. Never shown. Reply STOP to end.</p>
     </form>
   );
 }

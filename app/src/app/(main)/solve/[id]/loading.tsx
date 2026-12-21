@@ -1,4 +1,4 @@
-import { PostSkeleton } from '@/ui/PostSkeleton';
+import { OasisLoader } from '@/ui/OasisLoader';
 
-/** Shown while this screen loads on a slow network. */
-export default function Loading() { return <PostSkeleton />; }
+/** Opening a Solve project: Oasis is getting the next step ready, with Steven's drawing animation. */
+export default function Loading() { return <OasisLoader size={64} statusText="Oasis is getting your next step" />; }

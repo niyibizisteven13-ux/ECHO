@@ -51,7 +51,7 @@ if (!cmds.some((c) => c.startsWith('playVideo bbbbbbbbbb2'))) fail('second video
 const ph = pg.locator('.m-ph').first();
 await ph.scrollIntoViewIfNeeded();
 const box = await ph.boundingBox();
-if (Math.abs(box.width / box.height - 1.91) > 0.05) fail('wide photo not shown at 1.91:1 (the widest Echo shows): ' + box.width / box.height);
+if (Math.abs(box.width / box.height - 1.91) > 0.05) fail('wide photo not shown at 1.91:1 (the widest Tornship shows): ' + box.width / box.height);
 
 // Autoplay Off: nothing plays.
 await pg.evaluate(() => localStorage.setItem('echo:autoplay', 'off'));
@@ -62,9 +62,9 @@ if (off.includes('autoplay=1')) fail('autoplay off still asked the player to aut
 
 // Settings shows and changes it.
 await pg.goto(BASE + '/you'); await pg.waitForTimeout(600);
-await pg.getByRole('button', { name: 'Settings and privacy' }).click();
-await pg.getByText('Autoplay videos').waitFor();
-await pg.getByRole('dialog').getByRole('button', { name: 'Change' }).last().click();
+await pg.getByRole('link', { name: 'Settings and privacy' }).click();
+await pg.waitForURL(/\/settings/);
+await pg.getByRole('button', { name: /Autoplay videos/ }).click();
 if ((await pg.evaluate(() => localStorage.getItem('echo:autoplay'))) !== 'auto') fail('setting did not change');
 
 // A TikTok post keeps the person inside Echo: the player cannot open TikTok, no "Open on TikTok" link,

@@ -94,7 +94,7 @@ export function oneStep(s: SolveState, p: Problem): Step {
     case 'need':
       return { icon: '🛠️', title: 'Get ' + (s.needs.slice(0, 2).map((n) => n.label).join(', ') || 'your tools'), answers: [{ id: 'ok', icon: '✅', label: 'Got them' }], oasis: [...plan, { icon: '📝', label: 'List' }] };
     case 'build':
-      return { icon: '🛠️', title: v.price ? 'Build it' : 'Do the fix', action: { kind: 'claude', label: 'Build with Claude', text: buildPrompt(s, p) }, answers: [{ id: 'ok', icon: '✅', label: 'Ready' }], oasis: [...plan, buildTicks(s, p)[1], { icon: '🔗', label: 'Connect Echo', href: '/connect' }] };
+      return { icon: '🛠️', title: v.price ? 'Build it' : 'Do the fix', action: { kind: 'claude', label: 'Build with Claude', text: buildPrompt(s, p) }, answers: [{ id: 'ok', icon: '✅', label: 'Ready' }], oasis: [...plan, buildTicks(s, p)[1], { icon: '🔗', label: 'Connect Tornship', href: '/connect' }] };
     case 'try':
       return { icon: '🧪', title: '3 people try it', answers: [{ id: 'works', icon: '😍', label: 'Works', count: s.tried }, { id: 'confused', icon: '😕', label: 'Confused' }], oasis: [] };
     case 'fixfirst':

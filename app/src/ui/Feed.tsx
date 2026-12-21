@@ -53,8 +53,14 @@ const emojiOf = (p: StoredProblem) => CAT_EMOJI[(p.category as Category) ?? 'oth
 function share(p: StoredProblem) {
   const url = `${location.origin}/post/${p.id}`;
   const text = `${p.title} — do you have this problem too?`;
-  if (navigator.share) { navigator.share({ title: 'Echo', text, url }).catch(() => {}); return; }
+  if (navigator.share) { navigator.share({ title: 'Tornship', text, url }).catch(() => {}); return; }
   window.open('https://wa.me/?text=' + encodeURIComponent(`${text} ${url}`), '_blank', 'noopener,noreferrer');
+}
+
+/** After a Me too, Echo's bot (not the poster) asks the person how it affects them, once per post. Loaded on tap to keep Home light. */
+async function botFollowUp(p: StoredProblem) {
+  const o = await import('@/automation/reach');
+  if (!o.planned(p.id, 'metoo_checkin')) o.record(o.metooEvents(p.id, p.title, Date.now()), p.title);
 }
 
 /** One post, like Instagram: who and where on top, the square picture, actions, then the words. */
@@ -85,7 +91,11 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const mainLabel = main.id === 'respond' && mineOn ? 'On it' : main.id === 'follow' && mine.saved ? 'Following' : main.label;
   const [burst, setBurst] = useState(0);
   const last = useRef(0);
-  const metoo = () => saveMe(p.id, { ...loadMe(p.id), experienced: !loadMe(p.id).experienced });
+  const metoo = () => {
+    const on = !loadMe(p.id).experienced;
+    saveMe(p.id, { ...loadMe(p.id), experienced: on });
+    if (on) void botFollowUp(p);
+  };
   const tap = () => {
     const t = Date.now();
     if (t - last.current < 300) { if (!loadMe(p.id).experienced) metoo(); setBurst((b) => b + 1); }
@@ -98,14 +108,14 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   // These keep their own shape (a collection, a document, an article), never squeezed into a square.
   const free = kind === 'photo' || kind === 'photos' || kind === 'doc' || kind === 'article';
   return (
-    <article className="f-card" aria-label={p.title}>
+    <article className="f-card" aria-label={p.title} tabIndex={-1}>
       <header className="f-head">
         <span className="f-av" aria-hidden="true"><Glyph e={emojiOf(p)} size={22} /></span>
         <span className="f-who">
           <b>{p.source ? <span className="f-by">{p.source.name}{p.source.verified && <Verified size={14} />}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
           <small>{[p.source?.pro ? 'Pro' : '', p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
-        <button type="button" className="f-solve" aria-pressed={main.id === 'respond' ? mineOn : main.id === 'follow' ? mine.saved : undefined} onClick={() => run(main)}><Icon name={mainLabel === main.label ? main.icon : 'check'} size={18} />{mainLabel}</button>
+        <button type="button" className="f-solve" data-k="act" aria-pressed={main.id === 'respond' ? mineOn : main.id === 'follow' ? mine.saved : undefined} onClick={() => run(main)}><Icon name={mainLabel === main.label ? main.icon : 'check'} size={18} />{mainLabel}</button>
         <button type="button" className="f-more-btn" aria-label="More" onClick={() => setSheet('ways')}><Icon name="more" size={22} /></button>
       </header>
 
@@ -115,25 +125,25 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
       </div>
 
       <div className="f-acts">
-        <button type="button" className={'f-act' + (mine.experienced ? ' on' : '')} aria-pressed={mine.experienced} aria-label={`Me too, ${ev.affected}`} onClick={metoo}>
+        <button type="button" data-k="metoo" className={'f-act' + (mine.experienced ? ' on' : '')} aria-pressed={mine.experienced} aria-label={`Me too, ${ev.affected}`} onClick={metoo}>
           <span aria-hidden="true"><Glyph e="🙋" /></span><b>{short(ev.affected)}</b>
         </button>
         <Rating p={p} mine={mine} />
-        <button type="button" className="f-act" aria-label={`Comments, ${comments}`} onClick={() => setSheet('comments')}>
+        <button type="button" data-k="comments" className="f-act" aria-label={`Comments, ${comments}`} onClick={() => setSheet('comments')}>
           <span aria-hidden="true"><Icon name="chat" size={24} /></span>{comments > 0 && <b>{short(comments)}</b>}
         </button>
         <button type="button" className="f-act" aria-label={`Proof, ${ev.wouldPay} would pay`} onClick={() => setSheet('proof')}>
           <span aria-hidden="true"><Glyph e="💵" /></span><b>{short(ev.wouldPay)}</b>
         </button>
         <button type="button" className="f-act" aria-label="Share" onClick={() => share(p)}><span aria-hidden="true"><Glyph e="↗️" /></span></button>
-        <button type="button" className="f-act f-oa" aria-label="Ask Oasis about this" onClick={() => setOasis(true)}><OasisMark size={24} /></button>
+        <button type="button" data-k="oasis" className="f-act f-oa" aria-label="Ask Oasis about this" onClick={() => setOasis(true)}><OasisMark size={24} /></button>
         {tools.has('story') && <button type="button" className="f-act" aria-label="Story kit" onClick={() => setSheet('story')}><span aria-hidden="true"><Glyph e="📰" /></span></button>}
         {tools.has('adopt') && account && (
           <button type="button" className={'f-act' + (mineOn ? ' on' : '')} aria-pressed={mineOn} aria-label="We're on it" onClick={() => toggleAdopt(p.id, account)}>
             <span aria-hidden="true"><Glyph e="🤝" /></span>
           </button>
         )}
-        <button type="button" className={'f-act end' + (mine.saved ? ' on' : '')} aria-pressed={mine.saved} aria-label="Save" onClick={() => saveMe(p.id, { ...loadMe(p.id), saved: !loadMe(p.id).saved })}>
+        <button type="button" data-k="save" className={'f-act end' + (mine.saved ? ' on' : '')} aria-pressed={mine.saved} aria-label="Save" onClick={() => saveMe(p.id, { ...loadMe(p.id), saved: !loadMe(p.id).saved })}>
           <span aria-hidden="true"><Glyph e="🔖" /></span>
         </button>
       </div>

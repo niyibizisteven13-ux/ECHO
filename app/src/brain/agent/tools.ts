@@ -8,6 +8,8 @@ import { playbookFor } from '../business';
 import { buildKit, type JsonModel } from '../oasis';
 import { plain } from '../safe';
 import { resultText } from './parse';
+import { verdict } from './progress';
+import { WRITE_KINDS, WRITE_LABEL, writeFor, type WriteKind } from './write';
 import { safeRoute, screenFor, SCREENS, PLATFORM } from './platform';
 import type { Action, ActionKind, SnapPost, Snapshot, Source } from './types';
 
@@ -22,14 +24,18 @@ const postId = { type: 'string', description: 'The post id from find_posts or th
 
 export const TOOLS: ToolDef[] = [
   // Read: free, run now.
-  { name: 'find_posts', change: false, description: 'Search problem posts in Echo by words, topic or place. Returns up to 5 posts with id, title, place and how many said me too.',
+  { name: 'find_posts', change: false, description: 'Search problem posts in Tornship by words, topic or place. Returns up to 5 posts with id, title, place and how many said me too.',
     input_schema: obj({ query: { type: 'string', description: 'Words to look for. Empty lists the newest.' }, topic: { type: 'string', enum: ['', ...TOPICS] }, area: { type: 'string' } }, ['query', 'topic', 'area']) },
   { name: 'read_post', change: false, description: 'Read one post in full: words, place, topic, evidence, and what this person already did on it.',
     input_schema: obj({ post_id: postId }, ['post_id']) },
   { name: 'my_projects', change: false, description: 'List this person\'s Solve projects with progress and the one next step.',
     input_schema: obj({}) },
-  { name: 'explain_echo', change: false, description: 'Explain a screen or rule of Echo (posting, Solve, paid help, money, privacy, WhatsApp, accounts).',
+  { name: 'explain_echo', change: false, description: 'Explain a screen or rule of Tornship (posting, Solve, paid help, money, privacy, WhatsApp, accounts).',
     input_schema: obj({ topic: { type: 'string' } }, ['topic']) },
+  { name: 'check_project', change: false, description: 'Check how one of the person\'s Solve projects is really going, from its own counts (test answers, sales, price, cost, money spent): where it stands, money so far, a warning if each sale loses money, and the one next step.',
+    input_schema: obj({ post_id: postId }, ['post_id']) },
+  { name: 'write_words', change: false, description: 'Write ready words for a post or project, fitted to its kind of business: test (ask 5 people), sell (to the ones who said yes), poster, followup, thanks. Returns the words and a Copy button; the person sends them from their own WhatsApp.',
+    input_schema: obj({ post_id: postId, what: { type: 'string', enum: [...WRITE_KINDS] } }, ['post_id', 'what']) },
   { name: 'plan_problem', change: false, description: 'Build the Oasis plan for a post, fitted to its kind of business (food, farm, transport, learning, shop, service, information, health, community): who has it, cheapest fix, a name, a price guess, a 5-person test message and the first week.',
     input_schema: obj({ post_id: postId }, ['post_id']) },
   // Change: become a button the person taps.
@@ -42,6 +48,8 @@ export const TOOLS: ToolDef[] = [
   { name: 'start_solve', change: true, description: 'Offer a button that starts (or continues) the Solve path for a post.', input_schema: obj({ post_id: postId }, ['post_id']) },
   { name: 'record_result', change: true, description: 'When the person says what happened in their Solve project (for example "3 said yes, 1 no" or "sold 4 at 500"), offer a button that adds it to the project. Counts only from their words.',
     input_schema: obj({ post_id: postId, yes: { type: 'integer' }, maybe: { type: 'integer' }, no: { type: 'integer' }, sold: { type: 'integer' }, price: { type: 'integer', description: 'RWF each, 0 if not said.' } }, ['post_id', 'yes', 'maybe', 'no', 'sold', 'price']) },
+  { name: 'remember', change: true, description: 'When the person tells you something about themselves worth keeping for next time (their budget, where they sell, their skills, their goal, what they tried), offer a button that keeps it on their phone. Their own words, under 140 characters. Never phone numbers, emails, health or money details of other people.',
+    input_schema: obj({ note: { type: 'string' } }, ['note']) },
   { name: 'ask_helper', change: true, description: 'Offer a button that opens Pay a helper for a post (practice mode: no money moves).', input_schema: obj({ post_id: postId }, ['post_id']) },
 ];
 
@@ -96,7 +104,31 @@ export async function runTool(name: string, input: Record<string, unknown>, snap
     case 'explain_echo': {
       const t = s('topic', 80).toLowerCase();
       const sc = SCREENS.find((x) => x.words.some((w) => t.includes(w)));
-      return { text: sc ? `${sc.name} (${sc.route}): ${sc.what}\n\n${PLATFORM}` : PLATFORM, did: 'Checked how Echo works' };
+      return { text: sc ? `${sc.name} (${sc.route}): ${sc.what}\n\n${PLATFORM}` : PLATFORM, did: 'Checked how Tornship works' };
+    }
+    case 'check_project': {
+      const id = s('post_id', 60);
+      const pr = snap.projects.find((x) => x.id === id);
+      if (!pr) return { text: 'No Solve project with that id. Use my_projects first.', error: true };
+      if (!pr.numbers) return { text: JSON.stringify({ title: pr.title, pct: pr.pct, next: pr.next }), did: `Checked “${short(pr.title, 28)}”` };
+      const v = verdict(pr.numbers);
+      return { text: JSON.stringify({ title: pr.title, counts: pr.numbers, ...v }), did: `Checked the numbers of “${short(pr.title, 24)}”`, sources: [{ title: pr.title, route: `/solve/${pr.id}` }] };
+    }
+    case 'write_words': {
+      const id = s('post_id', 60);
+      const p = post(id);
+      const pr = snap.projects.find((x) => x.id === id);
+      if (!p && !pr) return { text: 'No post with that id. Use find_posts first.', error: true };
+      const what = ((WRITE_KINDS as readonly string[]).includes(s('what', 20)) ? s('what', 20) : 'test') as WriteKind;
+      const community = pr?.numbers ? pr.numbers.mode === 'community' : false;
+      const words = writeFor({ title: p?.title ?? pr!.title, body: p?.body, category: p?.category, name: pr?.name, price: pr?.numbers?.price }, what, community);
+      return { text: words, did: `Wrote the ${WRITE_LABEL[what].toLowerCase()}`, action: act('copy', `Copy ${WRITE_LABEL[what].toLowerCase()}`, '', { copy: words }) };
+    }
+    case 'remember': {
+      const note = s('note', 140).replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '').trim();
+      if (note.length < 3) return { text: 'Nothing to remember.', error: true };
+      if ((snap.notes ?? []).some((n) => n.toLowerCase() === note.toLowerCase())) return { text: 'Already remembered.' };
+      return { text: 'Shown as a button. Kept on the phone only when the person taps it.', did: 'Offered to remember', action: act('remember', 'Remember this', '', { note }) };
     }
     case 'plan_problem': {
       const p = needPost(); if (!('id' in p)) return p;

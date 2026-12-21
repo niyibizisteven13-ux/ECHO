@@ -11,7 +11,7 @@ const DAY = Date.UTC(2026, 11, 20, 9, 0); // 11:00 in Kigali
 const NIGHT = Date.UTC(2026, 11, 20, 19, 0); // 21:00 in Kigali
 
 describe('Oasis in WhatsApp and email', () => {
-  it('counts "3 said yes" and links back to Echo over https', async () => {
+  it('counts "3 said yes" and links back to Tornship over https', async () => {
     const t = await botAnswer('3 said yes and 1 no', null, null, 'https://echo.rw');
     expect(t).toMatch(/Got it: 3 yes, 1 no/);
     expect(t).toContain('https://echo.rw/solve');

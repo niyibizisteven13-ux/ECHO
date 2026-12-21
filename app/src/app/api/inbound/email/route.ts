@@ -7,6 +7,7 @@ import { claudeModel } from '@/lib/claude';
 import { isStop } from '@/automation/policy';
 import { getStore, sender } from '@/automation/runtime';
 import { handleEvent, processDue } from '@/automation/store';
+import { lastAsk, quickReply } from '@/automation/replies';
 import { relayInbound } from '@/help/inbound';
 import { cleanReply, parseReplyTo } from '@/help/relay';
 
@@ -37,7 +38,8 @@ export async function POST(req: Request) {
     c.optedOut = false; c.lastInboundAt = now;
     c.channels.email = { to: c.channels.email?.to ?? encrypt(from, key), optedIn: true };
     await store.saveContact(c);
-    const answer = await botAnswer(text.slice(0, 1000), claudeAgent(), claudeModel(), process.env.NEXT_PUBLIC_MAIN_URL);
+    const answer = quickReply(text, lastAsk(await store.sentTo(id), id, now), process.env.NEXT_PUBLIC_MAIN_URL)
+      ?? await botAnswer(text.slice(0, 1000), claudeAgent(), claudeModel(), process.env.NEXT_PUBLIC_MAIN_URL);
     await handleEvent(store, { type: 'oasis.reply', postId: id, at: now, payload: { text: answer } }, id, now);
     await processDue(store, sender(), now);
     return NextResponse.json({ ok: true });

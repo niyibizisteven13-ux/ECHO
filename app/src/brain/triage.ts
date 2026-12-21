@@ -18,7 +18,7 @@ export interface Triage {
   problem: Problem;
 }
 
-const EMERGENCY = /\b(suicide|kill myself|end my life|rape|raped|being abused|beaten|kidnapped|bleeding|unconscious|house on fire)\b/i;
+export const EMERGENCY = /\b(suicide|kill myself|end my life|rape|raped|being abused|beaten|kidnapped|bleeding|unconscious|not breathing|drowning|overdose|stabbed|(?:being|was|were|got) attacked|on fire|beat(?:ing|s)? (?:me|him|her|his|my|their|a child|children)|fire (?:in|at) (?:our|my|the))\b/i;
 
 export const PATH_LABEL: Record<Path, string> = {
   sell: 'Sell: people may pay for this fix',
@@ -43,10 +43,10 @@ export function triage(input: Problem): Triage {
   const base = { path, model, problem };
 
   if (EMERGENCY.test(raw)) {
-    return { ...base, ok: false, block: 'emergency', message: 'This sounds urgent. If someone is in danger, call 112 (Rwanda emergency) now. Echo is not an emergency service.' };
+    return { ...base, ok: false, block: 'emergency', message: 'This sounds urgent. If someone is in danger, call 112 (Rwanda emergency) now. Tornship is not an emergency service.' };
   }
   if (hasPhone(raw)) {
-    return { ...base, ok: false, block: 'phone', message: 'Please remove the phone number. Echo never stores phone numbers.' };
+    return { ...base, ok: false, block: 'phone', message: 'Please remove the phone number. Tornship never stores phone numbers.' };
   }
   if (problem.title.length < 5 || problem.title.split(/\s+/).length < 2) {
     return { ...base, ok: false, block: 'too_short', message: 'Say a little more: who has the problem, and what happens?' };

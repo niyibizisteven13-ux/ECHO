@@ -38,3 +38,11 @@ Until then every send is a dry run: nothing leaves the server. **Owner's call be
 5. Send one test from your own number and email first.
 
 Not verified here: real sends (no accounts or keys in this environment). Tested with dry runs and a fake provider.
+
+## Echo's bot reaches out (Dec 2026)
+People never message each other directly; Echo's bot does it for them.
+- **Sign up** asks for a WhatsApp number or email (required, no Skip). It is the opt-in. If one was given when posting, it is not asked again. Settings > Replies > Change opens `/join?reach`.
+- **Me too**: 2 hours later the bot asks "How much does it affect you? Reply 1 to 5. Want to back a fix? Reply INVEST." Once per post, counts as the day's one nudge (`metoo.added`, `metoo_checkin`).
+- **Invest**: the offer goes to the founder through the bot at once (`invest.offer`); 3 days later the bot asks the backer "Did the founder answer? YES, NO or HELP" (`invest.check`).
+- **Short replies** ("4", "INVEST", "YES", "NO", "HELP") to the bot's last question get a quick answer without AI for 3 days (`app/src/automation/replies.ts`); anything else goes to Oasis.
+- Practice today: the app plans these in the Oasis "Will send" list. On the server they need posts in the database so the founder's contact is known; then the app sends the events instead of keeping them on the phone.

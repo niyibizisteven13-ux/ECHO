@@ -5,6 +5,7 @@ import { relayInbound } from '@/help/inbound';
 import { routeWhatsApp } from '@/help/relay';
 import { getStore, sender } from '@/automation/runtime';
 import { handleEvent, processDue } from '@/automation/store';
+import { lastAsk, quickReply } from '@/automation/replies';
 import { claudeModel } from '@/lib/claude';
 import { botAnswer } from '@/brain/agent/bot';
 import { claudeAgent } from '@/brain/agent/claude';
@@ -46,6 +47,9 @@ export async function POST(req: Request) {
       const kit = await buildKit({ title }, claudeModel());
       await handleEvent(store, { type: 'problem.sent', postId: id, at: now, payload: { fix: kit.idea.title, say: kit.say } }, id, now);
     } else {
+      // A short answer to the bot's own question ("4", "INVEST", "YES") gets a quick reply without AI.
+      const quick = quickReply(m.text.body, lastAsk(await store.sentTo(id), id, now), process.env.NEXT_PUBLIC_MAIN_URL);
+      if (quick) { await handleEvent(store, { type: 'oasis.reply', postId: id, at: now, payload: { text: quick } }, id, now); continue; }
       // After that, Oasis answers like in the app: questions, "3 said yes", "sold 2", what to do next.
       const text = await botAnswer(m.text.body.slice(0, 1000), claudeAgent(), claudeModel(), process.env.NEXT_PUBLIC_MAIN_URL);
       await handleEvent(store, { type: 'oasis.reply', postId: id, at: now, payload: { text } }, id, now);

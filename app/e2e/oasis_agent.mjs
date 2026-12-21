@@ -65,6 +65,25 @@ if (talks.filter((x) => x === 'yes').length !== 3 || talks.length !== 4) fail('a
 if (SHOTS) await pg.screenshot({ path: SHOTS + '/3-solve-by-words.png' });
 console.log('PASS: "3 said yes and 1 said no" -> Add to project -> counted in Solve');
 
+// 5b. Oasis reads the project's numbers, writes words to copy, and remembers on a tap.
+t = await ask('How am I doing?');
+if (!/4 of 5 answered: 3 yes/.test(await t.innerText())) fail('no numbers in "how am I doing": ' + (await t.innerText()).slice(0, 160));
+t = await ask('Write my sale message');
+if (!/CampusPrint is open at 500 RWF/.test(await t.innerText())) fail('no sale message');
+await t.getByRole('button', { name: 'Copy sale message' }).click();
+t = await ask('Remember that I have 20000 RWF to start');
+if (await pg.evaluate(() => localStorage.getItem('echo:oasis:notes'))) fail('Oasis remembered before a tap');
+await t.getByRole('button', { name: 'Remember this' }).click();
+if (SHOTS) await pg.screenshot({ path: SHOTS + '/3b-oasis-remembers.png' });
+await pg.goto(BASE + '/settings'); await pg.waitForTimeout(500);
+await pg.getByRole('link', { name: /Oasis memory 1 note/ }).click();
+await pg.waitForURL(/\/settings\/oasis/); await pg.waitForTimeout(400);
+if (!(await pg.getByText('I have 20000 RWF to start').count())) fail('note not in Oasis memory');
+if (SHOTS) await pg.screenshot({ path: SHOTS + '/3c-oasis-memory.png' });
+await pg.getByRole('button', { name: 'Forget I have 20000 RWF to start' }).click();
+if (!(await pg.getByText('Nothing yet.').count())) fail('note not forgotten');
+console.log('PASS: Oasis reads project numbers -> writes a sale message to copy -> remembers only on a tap -> Settings shows and forgets it');
+
 // 6. On a post: 5 small stars next to Me too, and Oasis reads the post at once.
 await pg.goto(BASE + '/post/seed-water'); await pg.waitForTimeout(700);
 const card = pg.locator('.f-card').first();

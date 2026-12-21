@@ -33,7 +33,7 @@ export function storyKit(p: StoredProblem, e: Evidence, url: string, now: number
     e.alternative ? `What people do today: ${e.alternative}` : '',
   ].filter(Boolean);
   const cautions = [
-    'Reports are self-reported on Echo, not a random survey.',
+    'Reports are self-reported on Tornship, not a random survey.',
     p.sample ? 'Sample data made for the demo. Do not publish.' : '',
     effectiveOrigin(origin, e) === 'community' ? 'Not yet confirmed by people who have it.' : '',
     e.sources ? '' : 'No outside source attached yet.',
@@ -46,7 +46,7 @@ export function storyKit(p: StoredProblem, e: Evidence, url: string, now: number
     facts,
     quote: p.quote,
     cautions,
-    citation: `Echo community reports, "${p.title}"${where}: ${e.affected} affected, status ${status.toLowerCase()}, as of ${day(now)}. ${url}`,
+    citation: `Tornship community reports, "${p.title}"${where}: ${e.affected} affected, status ${status.toLowerCase()}, as of ${day(now)}. ${url}`,
     publishable: !p.sample,
   };
 }

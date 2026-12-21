@@ -7,7 +7,7 @@ export const ORIGIN_LABEL: Record<Origin, string> = {
   journalism: 'Journalism',
   research: 'Research',
   organization: 'Organization challenge',
-  update: 'Echo project update',
+  update: 'Tornship project update',
 };
 
 const ORIGIN_BASE: Record<Origin, number> = { direct: 15, community: 8, social: 6, journalism: 14, research: 16, organization: 14, update: 12 };
@@ -45,7 +45,7 @@ export const originText = (origin: Origin, e: Evidence) => (effectiveOrigin(orig
 export interface StopCall { stop: boolean; reason?: string }
 /** Echo recommends stopping when the evidence says so. Preventing wasted effort is a good outcome. */
 export function shouldStop(e: Evidence, s: SolutionEvidence, flags: { unsafe?: boolean; adequateExists?: boolean } = {}): StopCall {
-  if (flags.unsafe) return { stop: true, reason: 'This looks unsafe or illegal, so Echo will not support it.' };
+  if (flags.unsafe) return { stop: true, reason: 'This looks unsafe or illegal, so Tornship will not support it.' };
   if (flags.adequateExists) return { stop: true, reason: 'A good solution already exists. Help people find it instead.' };
   if (e.interviews >= 5 && e.wouldPay === 0 && e.wouldTest < 2) return { stop: true, reason: 'Five interviews and nobody would test or pay. The need is not strong enough yet.' };
   if (s.asked >= 10 && s.yes === 0) return { stop: true, reason: 'Ten people were asked and nobody said yes. Try a different idea.' };

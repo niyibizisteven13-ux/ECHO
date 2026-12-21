@@ -23,6 +23,8 @@ export interface OutMsg {
   template24h?: boolean;
   /** When Oasis planned it. */
   added: number;
+  /** Counts toward the one-nudge-a-day limit. */
+  nudge?: boolean;
 }
 
 /** A pretend contact that opted in to WhatsApp and email, so the preview shows every channel. Nothing is sent. */
@@ -76,7 +78,7 @@ export function planMessages(events: EchoEvent[], title: string, now: number, la
       out.push({
         id: `${ev.postId}:${ev.type}:${a.channel}:${a.sendAt}`, postId: ev.postId, title, channel: a.channel, template: a.template,
         text: a.channel === 'whatsapp' ? `${body}\n\n${STOP_FOOTER}` : a.channel === 'email' ? `${body}\n\nTo stop these emails, reply STOP.` : body,
-        sendAt: a.sendAt, template24h: a.needsTemplate || undefined, added: now,
+        sendAt: a.sendAt, template24h: a.needsTemplate || undefined, added: now, nudge: a.nudge || undefined,
       });
       if (a.nudge && a.channel !== 'inapp') nudgeAt = a.sendAt;
     }
@@ -115,7 +117,7 @@ export function record(events: EchoEvent[], title: string, now = Date.now()): Ou
   const fresh = msgs.filter((m) => !ids.has(m.id));
   try {
     localStorage.setItem(KEY, JSON.stringify([...fresh, ...box].slice(0, 60)));
-    const nudges = fresh.filter((m) => m.channel === 'whatsapp' && (m.template === 'nudge_no_replies' || m.template === 'weekly_numbers' || m.template === 'build_ready'));
+    const nudges = fresh.filter((m) => m.channel === 'whatsapp' && (m.nudge || m.template === 'nudge_no_replies' || m.template === 'weekly_numbers' || m.template === 'build_ready'));
     if (nudges.length) localStorage.setItem(NUDGE, String(Math.max(...nudges.map((m) => m.sendAt))));
     window.dispatchEvent(new Event('echo:change'));
   } catch { /* ignore */ }

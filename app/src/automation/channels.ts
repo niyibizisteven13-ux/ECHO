@@ -34,7 +34,7 @@ export async function send(a: Action, to: string, env: ChannelEnv, fetcher: type
       const r = await fetcher('https://api.resend.com/emails', {
         method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
         body: JSON.stringify({
-          from: env.EMAIL_FROM, to, subject: 'Echo: ' + text.split('\n')[0].slice(0, 60),
+          from: env.EMAIL_FROM, to, subject: 'Tornship: ' + text.split('\n')[0].slice(0, 60),
           text: `${text}\n\nTo stop these emails, reply STOP${unsub ? ` or unsubscribe: ${unsub}` : '.'}`,
           ...(unsub ? { headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}),
         }),

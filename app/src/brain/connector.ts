@@ -74,7 +74,7 @@ const money = (n: number) => `${n.toLocaleString('en-US')} RWF`;
 export function briefText(b: BuildBrief): string {
   const pb = playbook(b.kind);
   const lines = [
-    `Echo build brief (${pb.label}${b.community ? ', community fix' : ''})`,
+    `Tornship build brief (${pb.label}${b.community ? ', community fix' : ''})`,
     `Problem: ${b.title}${b.place ? ` (${b.place}, Rwanda)` : ' (Rwanda)'}`,
     `The fix: ${b.fix || 'start small by hand'}${b.how ? `. ${b.how}` : ''}`,
     `Name: ${b.name || 'suggest 3 short names and use the first'}`,
@@ -93,7 +93,7 @@ export function briefText(b: BuildBrief): string {
     `- Risk to handle: ${pb.risk}`,
     '- Do not publish or send anything. Give the files to the owner and say how to share them.',
     '',
-    'Then ask the owner to send the message to 5 people and tell Oasis in Echo what happened.',
+    'Then ask the owner to send the message to 5 people and tell Oasis in Tornship what happened.',
   ];
   return lines.join('\n');
 }
@@ -108,7 +108,7 @@ export function briefFromText(text: string): BuildBrief | null {
 
 /** The words the Build buttons put in Claude or ChatGPT. */
 export function buildAsk(code: string): string {
-  return `Use the Echo connector to build this: ${code}`;
+  return `Use the Tornship connector to build this: ${code}`;
 }
 
 export function buildLinks(code: string) {
