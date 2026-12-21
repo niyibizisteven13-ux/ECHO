@@ -42,25 +42,25 @@ export interface StoredProblem extends Problem {
 const ev = (o: Partial<Evidence>): Evidence => ({ ...emptyEvidence(), ...o });
 
 export const SEEDS: StoredProblem[] = [
-  { id: 'seed-print', at: 8, sample: true, origin: 'direct', by: { name: 'Aline Uwase' }, category: 'education', area: 'Huye',
+  { id: 'seed-print', at: 8, sample: true, origin: 'direct', anon: true, category: 'education', area: 'Huye',
     rating: { sum: 38, n: 9 },
     title: 'Students cannot find affordable printing near campus', body: 'Queues are long and prices change by the hour during exams.',
     quote: 'Before every deadline I walk 25 minutes and still wait an hour to print ten pages.',
     evidence: ev({ affected: 34, interviews: 8, wouldTest: 7, wouldPay: 5, frequency: 'weekly', alternative: 'Walk to town and queue, or ask a friend', lossVerified: false, sources: 1 }) },
-  { id: 'seed-pitch', at: 9, sample: true, origin: 'direct', by: { name: 'Diane Mukamana' }, category: 'education', area: 'Huye',
+  { id: 'seed-pitch', at: 9, sample: true, origin: 'direct', anon: true, category: 'education', area: 'Huye',
     title: 'Pitch: a print-order service for students, needs RWF 150,000 to start', body: 'A second-year student has a printer plan and three students ready to test. She needs a printer, paper and a month of data.',
     quote: 'I have the idea and five students who said yes. I do not have the money for a printer.',
     pitch: { ask: 150000, uses: ['Second-hand printer', 'Paper and ink for one month', 'Data for orders'], needs: ['money', 'tools', 'mentor'], proof: '5 of 8 students said they would pay' },
     evidence: ev({ affected: 8, interviews: 5, wouldTest: 6, wouldPay: 5, frequency: 'weekly', alternative: 'Walk to town and queue', sources: 1 }) },
-  { id: 'seed-tomato', at: 7, sample: true, origin: 'direct', by: { name: 'Grace Ingabire' }, category: 'food', area: 'Huye',
+  { id: 'seed-tomato', at: 7, sample: true, origin: 'direct', anon: true, category: 'food', area: 'Huye',
     rating: { sum: 17, n: 5 },
     title: 'Market sellers lose fresh produce before finding buyers', body: 'Small sellers have no cool place to keep stock, so tomatoes spoil before sunset.',
     quote: 'Every week some tomatoes remain unsold and spoil.',
     evidence: ev({ affected: 18, interviews: 5, wouldTest: 3, wouldPay: 2, frequency: 'weekly', alternative: 'Discount or discard', sources: 1 }) },
-  { id: 'seed-moto', at: 6, sample: true, origin: 'community', by: { name: 'Eric Niyonzima' }, category: 'transport', area: 'Kigali',
+  { id: 'seed-moto', at: 6, sample: true, origin: 'community', category: 'transport', area: 'Kigali',
     title: 'Moto riders overpay because fuel prices change daily', body: 'Riders fill up without knowing the price at the next station.',
     evidence: ev({ affected: 4, interviews: 1, wouldTest: 1, frequency: 'daily', alternative: 'Ask other riders', sources: 0 }) },
-  { id: 'seed-water', at: 5, sample: true, origin: 'community', by: { name: 'Claudine Uwimana' }, category: 'water', area: 'Gikondo',
+  { id: 'seed-water', at: 5, sample: true, origin: 'community', category: 'water', area: 'Gikondo',
     rating: { sum: 49, n: 11 },
     title: 'No clean water near our street in Gikondo', body: 'Women walk far every morning to fetch water.',
     evidence: ev({ affected: 11, interviews: 2, wouldTest: 4, wouldPay: 1, frequency: 'daily', alternative: 'Walk far or buy from vendors', sources: 0 }) },
@@ -76,7 +76,7 @@ export const SEEDS: StoredProblem[] = [
     title: 'Challenge: cut food loss between farm and market', body: 'An organization asks for tested ideas that reduce spoilage for small sellers.',
     source: { name: 'Partner organization (sample)' },
     evidence: ev({ affected: 9, interviews: 3, wouldTest: 3, wouldPay: 2, frequency: 'weekly', sources: 2 }) },
-  { id: 'seed-update', at: 1, sample: true, origin: 'update', by: { name: 'Aline Uwase' }, category: 'education', area: 'Huye',
+  { id: 'seed-update', at: 1, sample: true, origin: 'update', category: 'education', area: 'Huye',
     title: 'CampusPrint: three students asked to test a print-order service', body: 'Next step is to confirm a supplier can deliver tomorrow.',
     evidence: ev({ affected: 34, interviews: 8, wouldTest: 7, wouldPay: 5, frequency: 'weekly', sources: 1 }) },
 ];
@@ -89,12 +89,6 @@ export function saveMine(list: StoredProblem[]) {
   try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* ignore */ }
   emit();
 }
-/**
- * The name shown on a post: the credited source (organization, outlet), else the person who posted.
- * A post made on this phone before names were saved shows the name on this phone's profile.
- */
-export const posterName = (p: Pick<StoredProblem, 'source' | 'by'>, myName?: string): string | undefined =>
-  p.source?.name || p.by?.name || myName || undefined;
 export const allProblems = (): StoredProblem[] => [...loadMine(), ...SEEDS];
 export function findProblem(id: string): StoredProblem | undefined {
   return SEEDS.find((p) => p.id === id) ?? loadMine().find((p) => p.id === id);
