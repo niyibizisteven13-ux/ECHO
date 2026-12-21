@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 // Admin (0010_admin.sql): only the server makes an admin, only admins see numbers and decide.
 const MIG = join(__dirname, '../../../../supabase/migrations');
-const SQL = ['0001_init.sql', '0002_accounts.sql', '0005_social_links.sql', '0007_pro.sql', '0008_safety.sql', '0010_admin.sql'].map((f) => readFileSync(join(MIG, f), 'utf8')).join('\n');
+const SQL = ['0001_init.sql', '0002_accounts.sql', '0005_social_links.sql', '0007_pro.sql', '0008_safety.sql', '0010_admin.sql', '0012_owner_badge.sql'].map((f) => readFileSync(join(MIG, f), 'utf8')).join('\n');
 const OWNER = '00000000-0000-0000-0000-0000000000a1';
 const MEMBER = '00000000-0000-0000-0000-0000000000a2';
 const ORG = '00000000-0000-0000-0000-0000000000a3';
@@ -42,6 +42,12 @@ describe('admin', () => {
     expect((await db.query<{ ok: boolean }>(`select grant_admin('member@example.com') as ok`)).rows[0].ok).toBe(false);
     expect(await role(OWNER)).toBe('admin');
     expect(await role(MEMBER)).toBe('member');
+  });
+
+  it('the admin gets the blue badge and Pro; nobody else does', async () => {
+    await server();
+    const r = await db.query<{ id: string; verified: boolean; pro: boolean }>(`select id, verified, pro_since is not null as pro from profiles where id in ('${OWNER}', '${MEMBER}') order by id`);
+    expect(r.rows).toEqual([{ id: OWNER, verified: true, pro: true }, { id: MEMBER, verified: false, pro: false }]);
   });
 
   it('only admins see the numbers', async () => {

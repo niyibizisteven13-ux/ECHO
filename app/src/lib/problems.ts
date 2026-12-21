@@ -24,8 +24,10 @@ export interface StoredProblem extends Problem {
   origin?: Origin;
   /** Original words from the person, kept separate from Echo's analysis. */
   quote?: string;
-  /** Identity protected. */
+  /** Old posts only: identity protected. New posts always carry the poster's name (`by`). */
   anon?: boolean;
+  /** The person who posted, by the name on their profile. Posts are made as yourself, like Instagram. */
+  by?: { name: string; /** Checked by Tornship on the server (an admin, or a verified account). */ verified?: boolean };
   evidence?: Evidence;
   /** Credit for the original source, for social, journalism, research and organization posts. */
   source?: { name: string; url?: string; verified?: boolean; contributor?: boolean; /** Posted by an earned Pro account, under their name. */ pro?: boolean };
