@@ -62,9 +62,9 @@ if (off.includes('autoplay=1')) fail('autoplay off still asked the player to aut
 
 // Settings shows and changes it.
 await pg.goto(BASE + '/you'); await pg.waitForTimeout(600);
-await pg.getByRole('button', { name: 'Settings and privacy' }).click();
-await pg.getByText('Autoplay videos').waitFor();
-await pg.getByRole('dialog').getByRole('button', { name: 'Change' }).last().click();
+await pg.getByRole('link', { name: 'Settings and privacy' }).click();
+await pg.waitForURL(/\/settings/);
+await pg.getByRole('button', { name: /Autoplay videos/ }).click();
 if ((await pg.evaluate(() => localStorage.getItem('echo:autoplay'))) !== 'auto') fail('setting did not change');
 
 if (errs.length) fail('page errors: ' + errs.join(' | '));

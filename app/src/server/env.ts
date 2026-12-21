@@ -16,6 +16,7 @@ export function integrations() {
     scheduler: has('CRON_SECRET'),
     siteAddress: has('NEXT_PUBLIC_MAIN_URL'),
     youtubeComments: has('YOUTUBE_API_KEY'),
+    admin: has('ADMIN_EMAILS', 'NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'),
     payments: false, // Practice mode until the owner connects a licensed payment company.
   };
 }

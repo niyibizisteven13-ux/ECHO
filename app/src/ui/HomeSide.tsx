@@ -47,7 +47,7 @@ export function HomeSide() {
         </ul>
       </>)}
       <nav className="hs-foot" aria-label="About Echo">
-        <Link href="/contributors">Become a helper</Link><Link href="/discover">Discover</Link><Link href="/you">Settings</Link>
+        <Link href="/pro">Become Pro</Link><Link href="/settings">Settings</Link><Link href="/rules">Rules</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link>
         <p>Echo 2026 · Made in Rwanda</p>
       </nav>
     </aside>
