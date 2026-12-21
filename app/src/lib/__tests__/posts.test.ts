@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseDoc } from '@/lib/doc';
 import { ARTICLE_MIN, blocks, readMinutes } from '@/lib/article';
 import { addComment, checkComment, loadComments } from '@/lib/comments';
-import { readThreads, fetchYouTubeComments, YT_ID } from '@/lib/ytcomments';
+import { readThreads, fetchYouTubeComments, isCleanComment, sameWords, YT_ID } from '@/lib/ytcomments';
 import { emptyDraft, hasContent, loadDraft, saveDraft } from '@/lib/draft';
 import { loadPhotos, savePhotos, MAX_PHOTOS } from '@/lib/media';
 import { frameRatio } from '@/ui/Post';
@@ -76,6 +76,31 @@ describe('YouTube comments', () => {
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ by: 'kalisa', likes: 4 });
     expect(r[0].text).not.toMatch(/http|0788/);
+  });
+  const c = (by: string, text: string, id = by) => ({ snippet: { topLevelComment: { snippet: { authorDisplayName: '@' + by, authorChannelId: { value: id }, textOriginal: text, likeCount: 1, publishedAt: '2026-12-01T00:00:00Z' } } } });
+  it('shows each comment once and one per person', () => {
+    const r = readThreads({ items: [
+      c('aline', 'The pump in our village broke the same way.'),
+      c('eric', 'the pump in our village broke the SAME way!!'),
+      c('aline', 'Another thing from me about pumps here.'),
+      c('jean', 'We fixed ours with a local welder in Musanze.'),
+    ] });
+    expect(r.map((x) => x.by)).toEqual(['aline', 'jean']);
+  });
+  it('drops spam, bots, one-word and emoji-only comments, and removes emoji', () => {
+    for (const t of ['First!', 'nice', '🔥🔥🔥🔥', 'Sub to my channel for more videos', 'Great video, message me on WhatsApp', 'I made $500 per day with crypto trading',
+      'Who else is watching in 2026', 'hahahahahahahahaha so funny', 'good good good good good good']) {
+      expect(readThreads({ items: [c('x', t)] }), t).toEqual([]);
+    }
+    const r = readThreads({ items: [c('mugisha', 'This is the first time I see a fix this simple 🔥👏')] });
+    expect(r[0].text).toBe('This is the first time I see a fix this simple');
+    expect(isCleanComment('Very clear, thank you for showing the prices.')).toBe(true);
+    expect(sameWords('Hello,  World!')).toBe('hello world');
+  });
+  it('keeps at most 10, in YouTube order', () => {
+    const r = readThreads({ items: Array.from({ length: 30 }, (_, i) => c('p' + i, `Comment number ${i} about the water point`)) });
+    expect(r).toHaveLength(10);
+    expect(r[0].by).toBe('p0');
   });
   it('does nothing without the owner key or with a bad id', async () => {
     const f = vi.fn();
