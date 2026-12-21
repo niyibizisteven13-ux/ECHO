@@ -9,7 +9,9 @@ const WORDS: Array<[BizKind, string[]]> = [
   ['food', ['food', 'lunch', 'meal', 'restaurant', 'cook', 'breakfast', 'snack', 'bakery', 'bread', 'juice', 'milk']],
   ['farm', ['farm', 'farmer', 'harvest', 'crop', 'tomato', 'potato', 'maize', 'beans', 'banana', 'coffee', 'cow', 'chicken', 'egg', 'seed', 'fertili']],
   ['transport', ['moto', 'rider', 'bus', 'taxi', 'transport', 'ride', 'delivery', 'deliver', 'travel', 'bike']],
-  ['education', ['school', 'student', 'class', 'learn', 'teach', 'tutor', 'exam', 'english', 'course', 'skill', 'training']],
+  // Things people buy for school are a shop, not a class.
+  ['retail', ['shoes', 'clothes', 'uniform', 'boutique']],
+  ['education', ['homework', 'maths', 'math ', 'school', 'student', 'class', 'learn', 'teach', 'tutor', 'exam', 'english', 'course', 'skill', 'training']],
   ['digital', ['app', 'online', 'website', 'information', 'data', 'sms', 'whatsapp', 'internet', 'balance', 'digital', 'know the price']],
   ['retail', ['shop', 'sell', 'stock', 'clothes', 'shoes', 'phone case', 'airtime', 'boutique', 'market', 'buy']],
   ['service', ['repair', 'clean', 'salon', 'hair', 'tailor', 'print', 'laundry', 'fix', 'plumb', 'electric', 'mechanic']],
