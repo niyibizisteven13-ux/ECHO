@@ -1,30 +1,23 @@
 'use client';
-/* eslint-disable @next/next/no-img-element -- the YouTube still comes from YouTube; next/image would proxy it */
 import { useEffect, useRef, useState } from 'react';
-import { aspectOf, canPreview, staysInside, isVideo, playerCommand, playerSrc, previewSrc, PLATFORM_NAME, ratioNum, type Embed } from '@/lib/embed';
+import { aspectOf, canPreview, staysInside, isVideo, playerCommand, playerSrc, previewSrc, PLATFORM_NAME, ratioNum, readPlayerMessage, soundCommand, type Embed } from '@/lib/embed';
+import { useT } from '@/i18n';
 import { autoplayAllowed, loadAutoplay, type AutoplayPref } from '@/lib/autoplay';
 import { useLocal } from '@/lib/bus';
 import { useFeedFocus } from './useFeedFocus';
 import { Icon } from './Icon';
+import { EmbedThumb } from './EmbedStill';
 
-/** YouTube's own still for a video, so the grid and the feed show the real picture before the player loads. */
-const still = (e: Embed) => (e.platform === 'youtube' ? `https://i.ytimg.com/vi/${e.id}/hqdefault.jpg` : null);
+export { EmbedThumb, EmbedSource } from './EmbedStill';
 
 /** What a player frame may do. A player that stays inside Echo cannot open new tabs or windows. */
 const INSIDE = 'allow-scripts allow-same-origin allow-presentation allow-storage-access-by-user-activation';
 const OPEN = INSIDE + ' allow-popups allow-popups-to-escape-sandbox';
 
-/** Before the player loads: the platform's still (YouTube) or a plain card that names the platform. */
-export function EmbedThumb({ e, title }: { e: Embed; title: string }) {
-  const s = still(e);
-  return (
-    <div className="em-thumb">
-      {s && <img src={s} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(ev) => { ev.currentTarget.hidden = true; }} />}
-      <span className="em-badge"><Icon name={isVideo(e) ? 'play' : 'quote'} size={s ? 40 : 32} /><b>{PLATFORM_NAME[e.platform]}</b></span>
-      <span className="e-sr">{`${PLATFORM_NAME[e.platform]}: ${title}`}</span>
-    </div>
-  );
-}
+/** Like Instagram: once a person turns sound on, the next video in the feed plays with sound too (until the page closes). */
+let soundOn = false;
+/** If TikTok's player never says it is ready, show it anyway after this long. */
+const READY_WAIT = 8000;
 
 /**
  * The platform's official player, exactly as it shows on any website: YouTube plays in YouTube's player,
@@ -34,14 +27,19 @@ export function EmbedThumb({ e, title }: { e: Embed; title: string }) {
  * The platform's still stays under the player until it has loaded, so nothing flashes black.
  */
 export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?: boolean }) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [sound, setSound] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
   const pref = useLocal(loadAutoplay, 'off' as AutoplayPref);
   const [may, setMay] = useState(false);
   const preview = !!auto && canPreview(e);
+  const tiktok = e.platform === 'tiktok';
   const active = useFeedFocus(box, preview && may);
 
   useEffect(() => {
@@ -65,40 +63,77 @@ export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?
     if (near && !src) setSrc(preview ? previewSrc(e, active) : playerSrc(e));
   }, [near, src, preview, e, active]);
 
+  // TikTok's player says when it is ready, playing, muted, or refused. Until it is ready the still stays on top,
+  // so TikTok's own "Watch now on TikTok" screen never shows; if it refuses, Echo shows its own quiet card.
+  useEffect(() => {
+    if (!tiktok) return;
+    const on = (ev: MessageEvent) => {
+      if (!frame.current || ev.source !== frame.current.contentWindow) return;
+      const m = readPlayerMessage(ev.origin, ev.data);
+      if (!m) return;
+      if (m.type === 'ready') setReady(true);
+      else if (m.type === 'error') setFailed(true);
+      else if (m.type === 'state') { setPlaying(m.playing); if (m.playing) setReady(true); }
+      else setSound(!m.muted);
+    };
+    window.addEventListener('message', on);
+    return () => window.removeEventListener('message', on);
+  }, [tiktok]);
+
+  const loaded = () => {
+    if (!tiktok) { setReady(true); return; }
+    window.setTimeout(() => setReady(true), READY_WAIT);
+  };
+
+  const send = (cmd: { origin: string; data: string | Record<string, unknown> } | null) => {
+    const w = frame.current?.contentWindow;
+    if (w && cmd) w.postMessage(cmd.data, cmd.origin);
+  };
+
   useEffect(() => {
     const w = frame.current?.contentWindow;
-    const cmd = preview && ready ? playerCommand(e, active) : null;
+    const cmd = preview && ready && !failed ? playerCommand(e, active) : null;
     if (!w || !cmd) return;
     if (e.platform === 'youtube') w.postMessage(JSON.stringify({ event: 'listening', id: e.id }), cmd.origin);
     w.postMessage(cmd.data, cmd.origin);
-  }, [active, ready, preview, e]);
+    if (tiktok && active && soundOn) { const s = soundCommand(true); w.postMessage(s.data, s.origin); }
+  }, [active, ready, failed, preview, tiktok, e]);
 
+  // Tap the video, like Instagram: a still video starts with sound; a playing one turns its sound on or off.
+  const tap = () => {
+    const on = !playing || !sound;
+    if (!playing) send(playerCommand(e, true));
+    send(soundCommand(on));
+    soundOn = on;
+    setSound(on);
+  };
+
+  const showFrame = src && !failed;
   return (
-    <div ref={box} className={'em-box ' + e.shape + (ready ? ' ready' : '')} style={{ aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform} data-active={preview ? String(active) : undefined}>
+    <div ref={box} className={'em-box ' + e.shape + (ready && !failed ? ' ready' : '')} style={{ aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform} data-active={preview ? String(active) : undefined} data-failed={failed ? 'true' : undefined}>
       <EmbedThumb e={e} title={title} />
-      {src && (
+      {showFrame && (
         <iframe
           ref={frame}
           src={src}
           title={`${PLATFORM_NAME[e.platform]} ${isVideo(e) ? 'video' : 'post'}: ${title}`}
           loading="lazy"
-          onLoad={() => setReady(true)}
+          onLoad={loaded}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
           sandbox={staysInside(e) ? INSIDE : OPEN}
+          tabIndex={tiktok && preview ? -1 : undefined}
         />
       )}
+      {tiktok && preview && ready && !failed && (
+        <button type="button" className="em-tap" onClick={tap} aria-label={!playing ? t('video.play') : sound ? t('video.sound_off') : t('video.sound_on')}>
+          <span className="em-sound" aria-hidden="true"><Icon name={playing && sound ? 'sound' : 'muted'} size={16} /></span>
+        </button>
+      )}
+      {failed && (
+        <div className="em-fail" role="status"><Icon name="play" size={32} /><span>{t('video.cant_play')}</span></div>
+      )}
     </div>
-  );
-}
-
-/** Under the player: where it comes from, with a plain link to open it there (not for players that stay inside Echo). */
-export function EmbedSource({ e }: { e: Embed }) {
-  if (staysInside(e)) return null;
-  return (
-    <a className="em-src" href={e.url} target="_blank" rel="noopener noreferrer nofollow">
-      <Icon name="share" size={16} />Open on {PLATFORM_NAME[e.platform]}
-    </a>
   );
 }

@@ -29,6 +29,8 @@ const b = await chromium.launch();
 let problems = 0;
 for (const d of DEVICES.filter((x) => !process.env.DEVICE || x.name === process.env.DEVICE)) {
   const ctx = await b.newContext({ viewport: { width: d.width, height: d.height }, deviceScaleFactor: 1, hasTouch: d.width < 900, serviceWorkers: 'block' });
+  // Layout is what is checked here, not other apps' players: their frames stay empty so their own errors never count.
+  await ctx.route((u) => /(^|\.)(tiktok|tiktokcdn-us|youtube|youtube-nocookie|ytimg|instagram|facebook|twitter|threads)\.(com|net)$/.test(u.hostname), (r) => r.fulfill({ status: 204, body: '' }));
   const pg = await ctx.newPage();
   const errs = [];
   pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 160)));

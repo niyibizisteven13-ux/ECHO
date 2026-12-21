@@ -4,7 +4,7 @@ import { useLocal } from '@/lib/bus';
 import { PLATFORM_NAME } from '@/lib/embed';
 import { evidenceFor, loadMe, loadMine, saveMine, type StoredProblem } from '@/lib/problems';
 import { ProShell } from '@/pro/ProShell';
-import { EmbedThumb } from '@/ui/Embed';
+import { EmbedThumb } from '@/ui/EmbedStill';
 import { Icon } from '@/ui/Icon';
 import { ago } from '@/ui/usePost';
 

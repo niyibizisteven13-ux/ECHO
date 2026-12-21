@@ -5,9 +5,10 @@ import { cardInk, cardVar, loadPhoto, loadPhotos } from '@/lib/media';
 import type { Category, StoredProblem } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
 import { PostVisual } from './PostVisual';
-import { EmbedPlayer, EmbedThumb } from './Embed';
+import { EmbedHold, EmbedThumb } from './EmbedStill';
 import { ArticleCover, Carousel, DocCard, frameRatio } from './Post';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { Embed } from '@/lib/embed';
 import { Icon } from './Icon';
 import { Glyph } from '@/ui/Glyph';
 
@@ -25,7 +26,7 @@ export function Media({ p, big, live }: { p: StoredProblem; big?: boolean; live?
   }
   if (p.media?.kind === 'doc') return <DocCard doc={p.media.doc} title={p.title} still={!live} />;
   if (p.media?.kind === 'article') return <ArticleCover title={p.title} body={p.media.body} />;
-  if (p.media?.kind === 'embed') return live ? <EmbedPlayer e={p.media.embed} title={p.title} auto /> : <EmbedThumb e={p.media.embed} title={p.title} />;
+  if (p.media?.kind === 'embed') return live ? <Live e={p.media.embed} title={p.title} /> : <EmbedThumb e={p.media.embed} title={p.title} />;
   if (photo) return live ? <Photo src={photo} alt={`Photo: ${p.title}`} ratio={p.media?.kind === 'photo' ? p.media.ratio : undefined} /> : <img className="m-img" src={photo} alt={`Photo: ${p.title}`} />;
   if (p.media?.kind === 'text') {
     return <div className={'m-card' + (big ? ' big' : '')} style={{ background: cardVar(p.media.bg), color: cardInk(p.media.bg) }}><span>{p.title}</span></div>;
@@ -50,4 +51,12 @@ function Photo({ src, alt, ratio }: { src: string; alt: string; ratio?: number }
       <img className="m-img" src={src} alt={alt} onLoad={(e) => { const i = e.currentTarget; if (!ratio && i.naturalHeight) setSeen(i.naturalWidth / i.naturalHeight); }} />
     </span>
   );
+}
+
+/** The player's code loads only when a link post is on screen to play; until then its still holds the place. */
+type Player = typeof import('./Embed').EmbedPlayer;
+function Live({ e, title }: { e: Embed; title: string }) {
+  const [P, setP] = useState<Player | null>(null);
+  useEffect(() => { let on = true; import('./Embed').then((m) => { if (on) setP(() => m.EmbedPlayer); }); return () => { on = false; }; }, []);
+  return P ? <P e={e} title={title} auto /> : <EmbedHold e={e} title={title} />;
 }

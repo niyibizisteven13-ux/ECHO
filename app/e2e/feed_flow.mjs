@@ -85,6 +85,20 @@ if (sb.includes('allow-popups')) fail('TikTok player may open TikTok: ' + sb);
 const ttSrc = await ttFrame.getAttribute('src');
 if (!ttSrc.includes('loop=1') || !ttSrc.includes('description=0')) fail('TikTok player shows its end screen or caption links: ' + ttSrc);
 if (await tt.locator('a[href*="tiktok.com"]').count()) fail('TikTok post links out to TikTok');
+// Like Instagram: TikTok's own buttons are hidden; the still stays until TikTok says it is ready; then a tap turns sound on.
+if (!ttSrc.includes('controls=0')) fail('TikTok feed player shows TikTok buttons: ' + ttSrc);
+const tiktokSays = (type, value = null) => tt.evaluate((el, [type, value]) => {
+  const w = el.querySelector('iframe')?.contentWindow;
+  window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.tiktok.com', source: w, data: { 'x-tiktok-player': true, type, value } }));
+}, [type, value]);
+await tiktokSays('onPlayerReady');
+await tiktokSays('onStateChange', 1);
+await tt.getByRole('button', { name: 'Turn sound on' }).click();
+await tt.getByRole('button', { name: 'Turn sound off' }).waitFor();
+// When TikTok refuses to play (it does on localhost: "request quota exceeded"), its "Watch now" screen never shows.
+await tiktokSays('onPlayerError', { errorCode: 2005, errorType: 'rate_limited' });
+await tt.locator('.em-fail').waitFor();
+if (await tt.locator('.em-box iframe').count()) fail('TikTok refusal screen still on the page');
 const here = pg.url();
 await tt.getByRole('button', { name: /^Comments/ }).click();
 const cs = pg.getByRole('dialog', { name: 'Comments' });
@@ -118,4 +132,4 @@ await pg.keyboard.press('Escape');
 
 if (errs.length) fail('page errors: ' + errs.join(' | '));
 await b.close();
-console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected, TikTok posts and their comments stay inside Echo, YouTube comments shown once');
+console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected, TikTok posts and their comments stay inside Echo, TikTok plays Instagram-style (tap for sound) and its refusal screen never shows, YouTube comments shown once');
