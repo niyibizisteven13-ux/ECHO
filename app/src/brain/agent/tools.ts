@@ -22,13 +22,13 @@ const postId = { type: 'string', description: 'The post id from find_posts or th
 
 export const TOOLS: ToolDef[] = [
   // Read: free, run now.
-  { name: 'find_posts', change: false, description: 'Search problem posts in Echo by words, topic or place. Returns up to 5 posts with id, title, place and how many said me too.',
+  { name: 'find_posts', change: false, description: 'Search problem posts in Tornship by words, topic or place. Returns up to 5 posts with id, title, place and how many said me too.',
     input_schema: obj({ query: { type: 'string', description: 'Words to look for. Empty lists the newest.' }, topic: { type: 'string', enum: ['', ...TOPICS] }, area: { type: 'string' } }, ['query', 'topic', 'area']) },
   { name: 'read_post', change: false, description: 'Read one post in full: words, place, topic, evidence, and what this person already did on it.',
     input_schema: obj({ post_id: postId }, ['post_id']) },
   { name: 'my_projects', change: false, description: 'List this person\'s Solve projects with progress and the one next step.',
     input_schema: obj({}) },
-  { name: 'explain_echo', change: false, description: 'Explain a screen or rule of Echo (posting, Solve, paid help, money, privacy, WhatsApp, accounts).',
+  { name: 'explain_echo', change: false, description: 'Explain a screen or rule of Tornship (posting, Solve, paid help, money, privacy, WhatsApp, accounts).',
     input_schema: obj({ topic: { type: 'string' } }, ['topic']) },
   { name: 'plan_problem', change: false, description: 'Build the Oasis plan for a post, fitted to its kind of business (food, farm, transport, learning, shop, service, information, health, community): who has it, cheapest fix, a name, a price guess, a 5-person test message and the first week.',
     input_schema: obj({ post_id: postId }, ['post_id']) },
@@ -96,7 +96,7 @@ export async function runTool(name: string, input: Record<string, unknown>, snap
     case 'explain_echo': {
       const t = s('topic', 80).toLowerCase();
       const sc = SCREENS.find((x) => x.words.some((w) => t.includes(w)));
-      return { text: sc ? `${sc.name} (${sc.route}): ${sc.what}\n\n${PLATFORM}` : PLATFORM, did: 'Checked how Echo works' };
+      return { text: sc ? `${sc.name} (${sc.route}): ${sc.what}\n\n${PLATFORM}` : PLATFORM, did: 'Checked how Tornship works' };
     }
     case 'plan_problem': {
       const p = needPost(); if (!('id' in p)) return p;

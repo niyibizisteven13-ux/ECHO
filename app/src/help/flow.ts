@@ -49,8 +49,8 @@ export function checkText(text: string, min = 1): string | null {
   const t = text.trim();
   if (t.length < min) return min > 1 ? 'Say a bit more.' : 'Type a message.';
   if (t.length > 500) return 'Keep it under 500 letters.';
-  if (hasPhone(t)) return 'No phone numbers. Echo passes messages for you.';
-  if (EMAIL.test(t)) return 'No emails. Echo passes messages for you.';
+  if (hasPhone(t)) return 'No phone numbers. Tornship passes messages for you.';
+  if (EMAIL.test(t)) return 'No emails. Tornship passes messages for you.';
   if ((t.match(LINK) ?? []).some((u) => !u.toLowerCase().startsWith('https://'))) return 'Links must start with https://';
   return null;
 }

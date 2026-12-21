@@ -18,6 +18,6 @@ export const fr: Partial<Record<Key, string>> = {
   'error.title': 'Un problème est survenu',
   'error.text': 'Vos publications et brouillons sont en sécurité sur ce téléphone. Réessayez.',
   'offline.title': 'Vous êtes hors ligne',
-  'offline.text': 'Publications, brouillons et Résoudre restent sur ce téléphone. Echo se met à jour au retour du réseau.',
+  'offline.text': 'Publications, brouillons et Résoudre restent sur ce téléphone. Tornship se met à jour au retour du réseau.',
   'offline.pill': 'Hors ligne · enregistré sur ce téléphone',
 };

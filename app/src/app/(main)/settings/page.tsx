@@ -48,13 +48,13 @@ export default function Settings() {
       try { data[k] = JSON.parse(v); } catch { data[k] = v; }
     }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'Echo', saved: new Date().toISOString(), data }, null, 2)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'Tornship', saved: new Date().toISOString(), data }, null, 2)], { type: 'application/json' }));
     a.download = 'echo-my-data.json';
     a.click();
     URL.revokeObjectURL(a.href);
   };
   const clear = () => {
-    if (!window.confirm('Delete everything Echo saved on this phone?')) return;
+    if (!window.confirm('Delete everything Tornship saved on this phone?')) return;
     Object.keys(localStorage).filter((k) => k.startsWith('echo:')).forEach((k) => localStorage.removeItem(k));
     emit();
     r.push('/');
@@ -85,7 +85,7 @@ export default function Settings() {
       <section aria-labelledby="st-n">
         <h2 id="st-n" className="st-h">Messages</h2>
         <ul className="st-list">
-          <li className="st-info"><span className="st-ic" aria-hidden="true"><Icon name="bell" size={22} /></span><span className="st-l">Echo&apos;s bot</span><span className="st-v">{contact ? (contact.kind === 'whatsapp' ? 'WhatsApp' : 'Email') : 'Off'}</span></li>
+          <li className="st-info"><span className="st-ic" aria-hidden="true"><Icon name="bell" size={22} /></span><span className="st-l">Tornship&apos;s bot</span><span className="st-v">{contact ? (contact.kind === 'whatsapp' ? 'WhatsApp' : 'Email') : 'Off'}</span></li>
           <li className="st-info"><span className="st-ic" aria-hidden="true"><Icon name="moon" size={22} /></span><span className="st-l">Quiet hours</span><span className="st-v">20:00 to 07:00</span></li>
           <li className="st-info"><span className="st-ic" aria-hidden="true"><Icon name="stop" size={22} /></span><span className="st-l">Stop anytime</span><span className="st-v">Reply STOP</span></li>
         </ul>
@@ -115,12 +115,12 @@ export default function Settings() {
           <Row icon="flag" label="Community rules" href="/rules" />
           <Row icon="book" label="Terms" href="/terms" />
           <Row icon="shield" label="Privacy" href="/privacy" />
-          {mail && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(mail) && <Row icon="question" label="Contact Echo" value={mail} href={'mailto:' + mail} ext />}
+          {mail && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(mail) && <Row icon="question" label="Contact Tornship" value={mail} href={'mailto:' + mail} ext />}
         </ul>
       </section>
 
       {(account || session.userId) && <button type="button" className="st-out" onClick={() => { void signOut(); r.push('/'); }}><Icon name="logout" size={20} />Sign out</button>}
-      <p className="st-foot">Echo · made in Rwanda · terms of {LEGAL_VERSION}</p>
+      <p className="st-foot">Tornship · made in Rwanda · terms of {LEGAL_VERSION}</p>
       {edit && account && <ProfileSheet account={account} onClose={() => setEdit(false)} />}
     </div>
   );

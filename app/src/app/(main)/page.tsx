@@ -27,7 +27,7 @@ export default function Home() {
     <div className="hm-wrap">
     <div className="f-page">
       <header className="f-top">
-        <h1 className="f-brand"><EchoMark size={28} />Echo</h1>
+        <h1 className="f-brand"><EchoMark size={28} />Tornship</h1>
         <div className="f-tabs" role="group" aria-label="Feed">
           <button type="button" aria-pressed={tab === 'new'} onClick={() => setTab('new')}>For you</button>
           {canFollow && <button type="button" aria-pressed={tab === 'following'} onClick={() => setTab('following')}>Following</button>}
@@ -37,7 +37,7 @@ export default function Home() {
         </div>
       </header>
       <Stories />
-      {tab === 'pros' && <p className="f-pros"><b>Pros</b> earned it: posts, proof, answers and problems solved, checked by Echo. <Link href="/pro">How to become Pro</Link></p>}
+      {tab === 'pros' && <p className="f-pros"><b>Pros</b> earned it: posts, proof, answers and problems solved, checked by Tornship. <Link href="/pro">How to become Pro</Link></p>}
       <Feed posts={shown} />
     </div>
     <HomeSide />

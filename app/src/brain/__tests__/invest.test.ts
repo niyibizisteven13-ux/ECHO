@@ -28,10 +28,10 @@ describe('Oasis invest brief', () => {
     const dead = { ...emptyEvidence(), interviews: 6 };
     expect(investBrief({ title: 'x' }, dead, NONE).stage).toBe('Not yet');
   });
-  it('pays in parts that add up to 100 and always keeps Echo out of the money', () => {
+  it('pays in parts that add up to 100 and always keeps Tornship out of the money', () => {
     const b = investBrief(pitch, pitch.evidence!, NONE);
     expect(b.parts.reduce((a, x) => a + x.share, 0)).toBe(100);
-    expect(b.safe.join(' ')).toMatch(/Echo does not hold or move money/);
+    expect(b.safe.join(' ')).toMatch(/Tornship does not hold or move money/);
     expect(JSON.stringify(b)).not.toMatch(/you should invest|guaranteed/i);
   });
 });

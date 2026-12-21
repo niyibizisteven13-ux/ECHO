@@ -17,8 +17,8 @@ export default function Connect() {
   };
   return (
     <main className="cn">
-      <h1 className="cn-h"><Glyph e="🔗" size={28} /> Connect Echo</h1>
-      <p className="cn-p">Use it to build. Claude or ChatGPT reads your Echo plan and builds the page, form and sheet. It can&apos;t post, pay or message anyone.</p>
+      <h1 className="cn-h"><Glyph e="🔗" size={28} /> Connect Tornship</h1>
+      <p className="cn-p">Use it to build. Claude or ChatGPT reads your Tornship plan and builds the page, form and sheet. It can&apos;t post, pay or message anyone.</p>
       <div className="cn-url">
         <code>{url}</code>
         <button type="button" className="cn-copy" onClick={copy} aria-live="polite">{copied ? 'Copied' : 'Copy'}</button>
@@ -36,7 +36,7 @@ export default function Connect() {
         <ol>
           <li>Open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Plugins</a> on the web</li>
           <li>Plus, then Add custom MCP server</li>
-          <li>Name it Echo, paste the link, No authentication, then install it</li>
+          <li>Name it Tornship, paste the link, No authentication, then install it</li>
         </ol>
       </section>
       <p className="cn-p cn-small">Then in Solve, tap Build in Claude or Build in ChatGPT.</p>

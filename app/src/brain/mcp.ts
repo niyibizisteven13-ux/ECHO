@@ -6,22 +6,22 @@ import { briefFromText, briefText, decodeBrief } from './connector';
  * Build only: two read-only tools. Nothing is stored, posted, paid or sent.
  */
 export const MCP_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-export const SERVER_INFO = { name: 'echo', title: 'Echo', version: '0.2.0' };
+export const SERVER_INFO = { name: 'echo', title: 'Tornship', version: '0.2.0' };
 
 const INSTRUCTIONS =
-  'Echo helps first-time founders in Rwanda build the first version of a fix. Use it only to build. ' +
-  'When the person pastes an Echo code (starts with E1.), call echo_build with it and build exactly what the brief asks. ' +
+  'Tornship helps first-time founders in Rwanda build the first version of a fix. Use it only to build. ' +
+  'When the person pastes an Tornship code (starts with E1.), call echo_build with it and build exactly what the brief asks. ' +
   'If they describe the idea in words instead, call echo_build with the words. Keep it free to run and simple. ' +
   'Never publish, pay or message anyone for them.';
 
 export const MCP_TOOLS = [
   {
     name: 'echo_build',
-    title: 'Build from an Echo plan',
-    description: 'Get the build brief for an Echo plan: what to build (page, form, catalog, sheet), the rules, and the business playbook. Pass the Echo code from the Build button (starts with E1.), or a short description of the idea.',
+    title: 'Build from an Tornship plan',
+    description: 'Get the build brief for an Tornship plan: what to build (page, form, catalog, sheet), the rules, and the business playbook. Pass the Tornship code from the Build button (starts with E1.), or a short description of the idea.',
     inputSchema: {
       type: 'object',
-      properties: { code: { type: 'string', description: 'The Echo code (E1.…) or a short description of the idea, its place and price.' } },
+      properties: { code: { type: 'string', description: 'The Tornship code (E1.…) or a short description of the idea, its place and price.' } },
       required: ['code'],
       additionalProperties: false,
     },
@@ -29,7 +29,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'echo_playbook',
-    title: 'Echo business playbook',
+    title: 'Tornship business playbook',
     description: `How a kind of business starts, tests, prices and builds in Rwanda. Kinds: ${BIZ_KINDS.join(', ')}.`,
     inputSchema: {
       type: 'object',
@@ -53,7 +53,7 @@ export function callTool(name: string, args: Record<string, unknown>) {
   if (name === 'echo_build') {
     const code = String(args.code ?? '').slice(0, 3000);
     const b = decodeBrief(code) ?? (/E1\./.test(code) ? null : briefFromText(code));
-    if (!b) return text('That Echo code could not be read. Ask the person to tap Build again in Echo, or describe the idea in a few words.', true);
+    if (!b) return text('That Tornship code could not be read. Ask the person to tap Build again in Tornship, or describe the idea in a few words.', true);
     return text(briefText(b));
   }
   if (name === 'echo_playbook') {

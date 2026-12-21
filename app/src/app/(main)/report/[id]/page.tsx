@@ -101,7 +101,7 @@ function Report({ p }: { p: StoredProblem }) {
       </div>
 
       {done && <p className="rp-done"><Icon name="check" size={16} />Marked as reported to {office.name}</p>}
-      <p className="rp-note">Echo does not send this letter or share your details. Offices checked {OFFICES_CHECKED}; confirm with the office before you go.</p>
+      <p className="rp-note">Tornship does not send this letter or share your details. Offices checked {OFFICES_CHECKED}; confirm with the office before you go.</p>
 
       {oasis && <OasisSheet screen={'/report/' + p.id} auto={`I am reporting "${p.title}"${p.area ? ` in ${p.area}` : ''} to ${office.name}. What should the letter ask for, and what proof should I bring?`} onClose={() => setOasis(false)} />}
       {pick && (

@@ -23,7 +23,7 @@ await pg.evaluate(() => {
 });
 await pg.goto(BASE + '/post/s-copy'); await pg.waitForTimeout(800);
 const card = pg.locator('.pd-one article');
-if (!(await card.locator('.f-record').innerText()).includes('Echo keeps this date')) fail('pitch has no dated record');
+if (!(await card.locator('.f-record').innerText()).includes('Tornship keeps this date')) fail('pitch has no dated record');
 
 // Copied my idea -> pick my older post.
 await card.getByRole('button', { name: 'More', exact: true }).click();

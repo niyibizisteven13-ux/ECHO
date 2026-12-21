@@ -57,7 +57,7 @@ export function verificationSteps(c: Contributor | null, review: Review) {
   return [
     { label: 'Profile created', done: !!c },
     { label: 'Documents sent for review', done: review === 'requested' || !!c?.verified },
-    { label: 'Reviewed by a person at Echo', done: !!c?.verified },
+    { label: 'Reviewed by a person at Tornship', done: !!c?.verified },
     { label: 'Blue tick', done: !!c?.verified },
   ];
 }

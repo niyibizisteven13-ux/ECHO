@@ -93,7 +93,7 @@ export default function ProPage() {
           {weakest && DO[weakest] && !ready && <Link href={DO[weakest]![0]} className="px-claim px-go">{DO[weakest]![1]}<Icon name="chev" size={18} /></Link>}
           {err && <p className="c-err" role="alert">{err}</p>}
           <button type="button" className={'px-claim' + (ready ? '' : ' quiet')} disabled={!ready} onClick={claim}>{ready ? 'Become Pro' : `Become Pro · ${pct}%`}</button>
-          <p className="px-fine">Echo checks these numbers on its server. Nobody can buy or ask for Pro. {PRO_BAR.days} days on Echo is part of it.</p>
+          <p className="px-fine">Tornship checks these numbers on its server. Nobody can buy or ask for Pro. {PRO_BAR.days} days on Tornship is part of it.</p>
         </div>
       )}
     </div>

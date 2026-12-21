@@ -24,12 +24,12 @@ export function askFor(s: SolveState): Ask {
 export function autopilotLines(s: SolveState): string[] {
   const k = s.done ? 'done' : kind(s);
   const lines: string[] = [];
-  if (k === 'auto' || k === 'test' || k === 'test2') lines.push('If nobody replies in 24 hours, Echo nudges you on WhatsApp.');
-  if (k === 'test' || k === 'test2') lines.push(`Echo counts the answers (${yesTalks(s)} YES so far) and decides for you.`);
-  if (k === 'build' || k === 'test') lines.push('When it is a go, Echo sends you a ready build prompt for Claude.');
-  if (k === 'sell' || k === 'sell2') lines.push('Echo asks each new customer what to fix.');
+  if (k === 'auto' || k === 'test' || k === 'test2') lines.push('If nobody replies in 24 hours, Tornship nudges you on WhatsApp.');
+  if (k === 'test' || k === 'test2') lines.push(`Tornship counts the answers (${yesTalks(s)} YES so far) and decides for you.`);
+  if (k === 'build' || k === 'test') lines.push('When it is a go, Tornship sends you a ready build prompt for Claude.');
+  if (k === 'sell' || k === 'sell2') lines.push('Tornship asks each new customer what to fix.');
   if (k === 'grow' || k === 'done') lines.push('Every Monday: sales, money left and one action, by WhatsApp and email.');
-  if (k === 'pivot') lines.push('If you get stuck twice, Echo sends your plan to a mentor.');
+  if (k === 'pivot') lines.push('If you get stuck twice, Tornship sends your plan to a mentor.');
   lines.push('Never between 20:00 and 07:00. Reply STOP any time.');
   return lines;
 }

@@ -23,7 +23,7 @@ export function checkComment(raw: string): CommentCheck {
   const text = raw.trim().replace(/\s+/g, ' ');
   if (!text) return { ok: false, message: 'Write something first.' };
   if (text.length > COMMENT_MAX) return { ok: false, message: `Keep it under ${COMMENT_MAX} letters.` };
-  if (hasPhone(text) || EMAIL.test(text)) return { ok: false, message: 'Remove phone numbers and emails. Echo never shows them.' };
+  if (hasPhone(text) || EMAIL.test(text)) return { ok: false, message: 'Remove phone numbers and emails. Tornship never shows them.' };
   const a = autoCheck(text);
   if (!a.ok) return a;
   return { ok: true, text };

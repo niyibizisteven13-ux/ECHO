@@ -18,7 +18,7 @@ const TEXT: Record<ProKey, [string, string]> = {
   proven: ['Proven', `Posts with ${PROVEN_METOO} or more me too`],
   answers: ['Answers', 'Comments on other people’s posts'],
   solved: ['Solved', 'Your problems taken to a sale or a fix'],
-  days: ['Days', 'Time on Echo'],
+  days: ['Days', 'Time on Tornship'],
 };
 
 export function proItems(s: ProStats): ProItem[] {
@@ -49,6 +49,6 @@ export function nextStep(s: ProStats): string | null {
     case 'proven': return `Get ${left} more ${left === 1 ? 'post' : 'posts'} to ${PROVEN_METOO} me too.`;
     case 'answers': return `Answer ${left} more ${left === 1 ? 'question' : 'questions'}.`;
     case 'solved': return `Take ${left} more ${left === 1 ? 'problem' : 'problems'} to a sale or a fix.`;
-    case 'days': return `${left} more ${left === 1 ? 'day' : 'days'} on Echo.`;
+    case 'days': return `${left} more ${left === 1 ? 'day' : 'days'} on Tornship.`;
   }
 }

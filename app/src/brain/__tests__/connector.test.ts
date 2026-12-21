@@ -28,12 +28,12 @@ describe('business playbooks', () => {
   });
 });
 
-describe('Echo connector code', () => {
+describe('Tornship connector code', () => {
   const b = normBrief({ title: 'Lunch for workers in Remera', fix: 'Take lunch orders the day before', name: 'Lunchwise', price: 1500, place: 'Remera' })!;
   it('round-trips the public plan', () => {
     const code = encodeBrief(b);
     expect(code).toMatch(/^E1\.[A-Za-z0-9_-]+$/);
-    expect(decodeBrief('Use the Echo connector to build this: ' + code)).toEqual(b);
+    expect(decodeBrief('Use the Tornship connector to build this: ' + code)).toEqual(b);
   });
   it('never carries phone numbers or emails', () => {
     const x = normBrief({ title: 'Call me on +250 788 123 456 or a@b.rw for lunch', how: 'mail x@y.com' })!;
@@ -60,7 +60,7 @@ describe('Echo connector code', () => {
   });
 });
 
-describe('Echo MCP server', () => {
+describe('Tornship MCP server', () => {
   it('initializes with a protocol version it supports', () => {
     const r = handleRpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }) as { result: { protocolVersion: string; serverInfo: { name: string } } };
     expect(r.result.protocolVersion).toBe('2025-06-18');

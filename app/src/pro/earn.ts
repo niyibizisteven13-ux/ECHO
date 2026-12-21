@@ -61,7 +61,7 @@ export function claimPro(account: Account | null, stats: ProStats, now = Date.no
   const status: ProStatus = { since: loadPro()?.since ?? now, practice: true };
   try { localStorage.setItem(KEY, JSON.stringify(status)); } catch { return { ok: false, message: 'This phone is full.' }; }
   if (!loadMyProfile()) {
-    saveMyProfile({ id: 'me', name: account.org || account.name, headline: account.bio?.slice(0, 80) || 'Echo Pro', location: account.area ?? '',
+    saveMyProfile({ id: 'me', name: account.org || account.name, headline: account.bio?.slice(0, 80) || 'Tornship Pro', location: account.area ?? '',
       roles: [], skills: [], languages: [], availability: 'now', about: '', verified: false, completed: 0, outcomes: 0 });
   }
   emit();

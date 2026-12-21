@@ -25,7 +25,7 @@ export function ProShell({ children, wide }: { children: React.ReactNode; wide?:
       <span className="j-ic" aria-hidden="true"><Icon name="handshake" size={64} /></span>
       <h1 className="n-title">Helper desk</h1>
       <Link href="/contributors" className="n-post"><Icon name="plus" size={20} />Join as helper</Link>
-      <p className="n-note"><Icon name="lock" size={16} />Only contributors can post to the Echo feed.</p>
+      <p className="n-note"><Icon name="lock" size={16} />Only contributors can post to the Tornship feed.</p>
     </main>
   );
   return (

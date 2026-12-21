@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next';
 /** Lets people add Echo to their home screen like an app (Android and iPhone). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Echo',
-    short_name: 'Echo',
+    name: 'Tornship',
+    short_name: 'Tornship',
     description: 'Real problems, confirmed by real people, turned into businesses.',
     start_url: '/',
     scope: '/',
