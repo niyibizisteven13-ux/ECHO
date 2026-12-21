@@ -9,6 +9,10 @@ import { useAccount } from './hooks';
 import { Sheet } from './Sheet';
 import { Verified } from './Verified';
 import { Icon } from './Icon';
+import dynamic from 'next/dynamic';
+
+// Loaded only when a video's comments open, so the feed stays light.
+const ViewersSay = dynamic(() => import('./VideoRead').then((m) => m.ViewersSay), { ssr: false });
 
 /** How many comments a post has on Echo (for the count next to the comment button). */
 export const useCommentCount = (id: string) => useLocal(() => loadComments(id).length, 0, [id]);
@@ -67,6 +71,7 @@ export function CommentsSheet({ p, onClose }: { p: StoredProblem; onClose: () =>
       {fromYt.length > 0 && (
         <>
           <h3 className="cm-h">From YouTube</h3>
+          {embed && <ViewersSay id={p.id} url={embed.url} />}
           <ul className="cm-list" aria-label="Comments on YouTube">
             {fromYt.map((c, i) => (
               <li key={i}><span className="cm-by">{c.by}<small>{[ago(Date.parse(c.at) || 0), c.likes > 0 ? `${c.likes} likes` : ''].filter(Boolean).join(' · ')}</small></span><p>{c.text}</p></li>

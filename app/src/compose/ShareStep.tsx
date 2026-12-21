@@ -103,6 +103,8 @@ export function ShareStep({ d, set, onBack, onDone }: {
       : base;
     saveMine([p, ...loadMine()]);
     record(postEvents(p.id, p, p.at), p.title, p.at);
+    // Oasis starts at once, on the server: reads the video, researches it and plans Solve. The person does not wait.
+    void import('@/lib/postPlan').then((m) => m.planOnPost(p));
     // Once: where Echo's bot sends replies and updates about this post.
     onDone(p.id, !loadContact());
   };

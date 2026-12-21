@@ -1240,3 +1240,17 @@ a.px-claim{display:flex;align-items:center;justify-content:center;text-decoratio
 .oa-sh .oa-head h2{font-family:var(--font-serif);font-weight:400;font-size:var(--text-2xl);letter-spacing:-.01em}
 .oc-hello p{margin:0;font-family:var(--font-serif);font-size:var(--text-2xl);line-height:1.2;letter-spacing:-.01em}
 .oc-hello a{font-size:var(--text-sm);color:var(--color-text-muted);text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);display:inline-flex;align-items:center}
+/* Oasis read this video (at posting): one line, details on tap. */
+.vr{margin:var(--space-3) 0;border-top:1px solid var(--color-line);border-bottom:1px solid var(--color-line);padding:var(--space-2) 0}
+.vr .oasis-loader{min-height:var(--tap);display:flex;align-items:center;gap:var(--space-2);color:var(--color-text-muted);font-size:var(--text-sm)}
+.vr-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--space-3);width:100%;min-height:var(--tap);text-align:left;font-size:var(--text-sm);color:var(--color-text);background:none;border:0;padding:0;cursor:pointer}
+.vr-head span:not(.vr-chev){overflow-wrap:anywhere}
+.vr-chev{display:grid;place-items:center;transform:rotate(90deg);color:var(--color-text-muted)}.vr-chev.on{transform:rotate(-90deg)}
+.vr-rows{margin:var(--space-2) 0 0;display:grid;gap:var(--space-2)}
+.vr-rows div{display:grid;grid-template-columns:5.5em 1fr;gap:var(--space-2);font-size:var(--text-sm)}
+.vr-rows dt{color:var(--color-text-muted);font-weight:var(--weight-bold)}.vr-rows dd{margin:0;grid-column:2;overflow-wrap:anywhere}
+.vr-src{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid}
+.vr-src a{min-height:var(--tap);display:flex;align-items:center;color:var(--color-link);font-size:var(--text-sm);overflow-wrap:anywhere}
+.vr-note{margin:var(--space-2) 0 0;font-size:var(--text-xs);color:var(--color-text-muted)}
+.vr-says{display:grid;grid-template-columns:auto 1fr;gap:var(--space-3);align-items:start;padding:var(--space-3) 0;border-bottom:1px solid var(--color-line);font-size:var(--text-sm)}
+.vr-says p{margin:0;overflow-wrap:anywhere}.vr-says small{display:block;margin-top:var(--space-1);font-size:var(--text-xs);color:var(--color-text-muted)}

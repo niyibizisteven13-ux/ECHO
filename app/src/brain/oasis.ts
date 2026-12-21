@@ -16,12 +16,15 @@ export function publicContext(p: Problem) {
   return { country: 'Rwanda', problem: p.title, details: (p.body ?? '').slice(0, 600), category: p.category ?? '', place: p.area ?? '' };
 }
 
-/** Build the Oasis plan. If the model is missing or fails, return the starter plan. */
-export async function buildKit(p: Problem, model: JsonModel | null): Promise<Kit> {
+/** Extra rule when Oasis has already read the post's video: use what it found. */
+export const VIDEO_RULE = 'The person posted a video. <video> holds what Oasis read about it (public facts only). Use it: who is in it, what it shows, what viewers said and what the research found (who already sells a fix, prices, rules), so the plan fits this exact problem and beats what exists. Set the price against the prices found. Never copy a claim that <video> marks as unchecked as if it were true.';
+
+/** Build the Oasis plan. If the model is missing or fails, return the starter plan. `video` is what Oasis read from a posted video. */
+export async function buildKit(p: Problem, model: JsonModel | null, video?: string): Promise<Kit> {
   const m = problemModel(p);
   if (!model) return kitFallback(p, m);
   try {
-    const raw = await model.json(`${KIT_TASK}\n\n<playbook>${playbookText(playbookFor(p))}</playbook>\n<data>${JSON.stringify(publicContext(p))}</data>`);
+    const raw = await model.json(`${KIT_TASK}${video ? ' ' + VIDEO_RULE : ''}\n\n<playbook>${playbookText(playbookFor(p))}</playbook>\n<data>${JSON.stringify(publicContext(p))}</data>${video ? `\n<video>${video.slice(0, 4000)}</video>` : ''}`);
     if (!raw || typeof raw !== 'object') return kitFallback(p, m);
     // Every AI plan is checked; anything broken (price far off, markdown, a promise, a phone) is replaced from the starter plan.
     return repairKit(kitNorm(raw, p, m), p, m).kit;
