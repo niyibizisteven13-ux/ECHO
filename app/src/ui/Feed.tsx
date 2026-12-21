@@ -7,7 +7,7 @@ import { toolsOf } from '@/accounts/types';
 import { effectiveOrigin } from '@/evidence/score';
 import { useLocal } from '@/lib/bus';
 import { loadOffers, OFFER_LABEL, PITCH_WARNING } from '@/lib/offers';
-import { loadMe, saveMe, type Category, type StoredProblem } from '@/lib/problems';
+import { loadMe, loadMine, posterName, saveMe, type Category, type StoredProblem } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
 import { useAccount, useActive, useProblems } from './hooks';
 import { Verified } from './Verified';
@@ -72,6 +72,8 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const [oasis, setOasis] = useState(false);
   const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
   const account = useAccount();
+  const isMine = useLocal(() => !p.sample && loadMine().some((x) => x.id === p.id), false, [p.id]);
+  const name = posterName(p, isMine ? account?.name : undefined);
   const tools = toolsOf(account);
   const adopted = useLocal(() => loadAdoptions(p.id), [], [p.id]);
   const analyses = useLocal(() => loadAnalyses(p.id), [], [p.id]);
@@ -112,8 +114,8 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
       <header className="f-head">
         <span className="f-av" aria-hidden="true"><Glyph e={emojiOf(p)} size={22} /></span>
         <span className="f-who">
-          <b>{p.source ? <span className="f-by">{p.source.name}{p.source.verified && <Verified size={14} />}</span> : <>{p.anon === false ? 'Neighbour' : 'Someone'} in {p.area || 'Rwanda'}</>}</b>
-          <small>{[p.source?.pro ? 'Pro' : '', p.source ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
+          <b>{name ? <span className="f-by">{name}{p.source?.verified && <Verified size={14} />}</span> : <>Someone in {p.area || 'Rwanda'}</>}</b>
+          <small>{[p.source?.pro ? 'Pro' : '', name ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
         <button type="button" className="f-solve" data-k="act" aria-pressed={main.id === 'respond' ? mineOn : main.id === 'follow' ? mine.saved : undefined} onClick={() => run(main)}><Icon name={mainLabel === main.label ? main.icon : 'check'} size={18} />{mainLabel}</button>
         <button type="button" className="f-more-btn" aria-label="More" onClick={() => setSheet('ways')}><Icon name="more" size={22} /></button>
