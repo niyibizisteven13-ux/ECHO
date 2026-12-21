@@ -2,26 +2,24 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { Coach } from '@/brain/coach';
-import type { Kit, Problem } from '@/brain/types';
 import { record, solveEvents } from '@/automation/outbox';
 import { OasisButton, OasisSheet } from '@/ui/Oasis';
 import { OasisLoader } from '@/ui/OasisLoader';
-import { back, coachContext, initState, kind, money, pct, SOLVE_KEY, type SolveState } from './engine';
-import { fetchPostPlan, loadRead } from '@/lib/postPlan';
-import { useLocal } from '@/lib/bus';
+import { back, coachContext, initState, kind, pct, SOLVE_KEY, type SolveState } from './engine';
+import { fetchPostPlan } from '@/lib/postPlan';
+import type { StoredProblem } from '@/lib/problems';
 import dynamic from 'next/dynamic';
-
-// Only a video post's plan shows what Oasis read, so it loads when needed.
-const ReadDetails = dynamic(() => import('@/ui/VideoRead').then((m) => m.ReadDetails), { ssr: false });
 import { answer, applyResult, autoPlan, oneStep, quiet, type Action } from './one';
 import { parseResult, resultText } from '@/brain/agent/parse';
 import { hasPhone } from '@/lib/privacy';
 import { useRouter } from 'next/navigation';
 import { loadTeam, saveTeam } from '@/contributors/data';
 import { isPublicIssue } from '@/lib/actions';
-import { teamPlan } from '@/contributors/plan';
 import { Icon } from '@/ui/Icon';
 import { Glyph } from '@/ui/Glyph';
+
+// Oasis's analysis shows once per post, so it loads only then.
+const PostRead = dynamic(() => import('./PostRead').then((m) => m.PostRead), { ssr: false });
 
 const KEY = SOLVE_KEY;
 const WA = (t: string) => 'https://wa.me/?text=' + encodeURIComponent(t);
@@ -48,24 +46,6 @@ function Panel({ title, onClose, children }: { title: string; onClose: () => voi
         {children}
       </div>
     </div>
-  );
-}
-
-function PlanView({ k, id }: { k: Kit; id: string }) {
-  const read = useLocal(() => loadRead(id)?.read ?? null, null, [id]);
-  const rows: Array<[string, string, string | undefined]> = [
-    ['👥', 'Who', k.who],
-    ['💡', 'Fix', k.idea.title],
-    ['🏷️', 'Name', k.name],
-    ['💵', 'Price', k.price ? money(k.price) : undefined],
-    ['⚠️', 'Risk', k.risk],
-  ];
-  return (
-    <>
-      <ul className="o1plan">{rows.filter((r) => r[2]).map(([i, a, b]) => <li key={a}><span aria-hidden="true"><Glyph e={i} size={20} /></span><small>{a}</small><b>{b}</b></li>)}</ul>
-      {read ? <><h3 className="oa-h">From the video</h3><p>{read.summary}</p><ReadDetails r={read} /></>
-        : <p className="cnote">{k.fallback ? 'Starter plan. ' : ''}Oasis is AI and can be wrong.</p>}
-    </>
   );
 }
 
@@ -114,10 +94,15 @@ function TellOasis({ onResult }: { onResult: (text: string) => string | null }) 
  * The Solve path, one thing per screen. Oasis plans, writes, counts and decides.
  * The person taps one button, then taps what happened.
  */
-export function OneThing({ problem, id, onClose }: { problem: Problem; id: string; onClose: () => void }) {
+/** Oasis's analysis shows once, the first time someone taps Solve on a post; after that it is the Plan tick. */
+const READ_KEY = (id: string) => `echo:solve-read:${id}`;
+
+export function OneThing({ problem, id, onClose }: { problem: StoredProblem; id: string; onClose: () => void }) {
   const router = useRouter();
   const [s, setS] = useState<SolveState | null>(null);
   const [sheet, setSheet] = useState<'plan' | 'coach' | 'msg' | null>(null);
+  // 'first': before the first step; 'again': opened from the Plan tick.
+  const [intro, setIntro] = useState<'first' | 'again' | null>(null);
   const [coach, setCoach] = useState<Coach | null>(null);
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
@@ -128,6 +113,10 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
     try { const raw = localStorage.getItem(KEY(id)); if (raw) st = JSON.parse(raw); } catch { /* ignore */ }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setS(st ?? initState(problem));
+    let seen = false;
+    try { seen = localStorage.getItem(READ_KEY(id)) === '1'; } catch { /* ignore */ }
+    // Planned at posting moves past the first (automatic) step, so 1 still counts as not started.
+    if (!seen && !st?.done && (st?.pi ?? 0) <= 1) setIntro('first');
   }, [id, problem]);
   useEffect(() => { if (s) { try { localStorage.setItem(KEY(id), JSON.stringify(s)); } catch { /* ignore */ } } }, [s, id]);
 
@@ -150,6 +139,10 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
   }, [needKit, problem, id]);
 
   if (!s) return null;
+  if (intro) {
+    const begin = () => { try { localStorage.setItem(READ_KEY(id), '1'); } catch { /* ignore */ } setIntro(null); };
+    return <PostRead p={problem} kit={s.kit} offline={offline} again={intro === 'again'} onBegin={begin} onClose={onClose} />;
+  }
   const k = kind(s);
   const tell = (text: string) => {
     const r = parseResult(text);
@@ -195,7 +188,7 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
         {!s.done && !st.wait && <TellOasis onResult={tell} />}
         {!s.done && (
           <nav className="o1help" aria-label="Get help">
-            <button type="button" onClick={() => { const t = loadTeam(id); if (!t || t.mode !== 'team') saveTeam(id, teamPlan(problem, 'team')); router.push('/team/' + id); }}><Icon name="users" size={16} />Team</button>
+            <button type="button" onClick={async () => { const t = loadTeam(id); if (!t || t.mode !== 'team') { const { teamPlan } = await import('@/contributors/plan'); saveTeam(id, teamPlan(problem, 'team')); } router.push('/team/' + id); }}><Icon name="users" size={16} />Team</button>
             <button type="button" onClick={() => router.push('/help/ask/' + id)}><Icon name="handshake" size={16} />Pay a helper</button>
             {isPublicIssue(problem) && <button type="button" onClick={() => router.push('/report/' + id)}><Icon name="building" size={16} />Report</button>}
           </nav>
@@ -210,13 +203,12 @@ export function OneThing({ problem, id, onClose }: { problem: Problem; id: strin
             {st.oasis.map((d) => d.href
               ? <a key={d.label} className="o1tick" href={d.href} target="_blank" rel="noopener noreferrer"><span aria-hidden="true"><Glyph e={d.icon} size={16} /></span>{d.label}</a>
               : d.sheet
-              ? <button key={d.label} type="button" className="o1tick" onClick={() => setSheet(d.sheet!)}><span aria-hidden="true"><Glyph e={d.icon} size={16} /></span>{d.label}</button>
+              ? <button key={d.label} type="button" className="o1tick" onClick={() => (d.sheet === 'plan' ? setIntro('again') : setSheet(d.sheet!))}><span aria-hidden="true"><Glyph e={d.icon} size={16} /></span>{d.label}</button>
               : <span key={d.label} className="o1tick"><span aria-hidden="true"><Glyph e={d.icon} size={16} /></span>{d.label}</span>)}
           </div>
         )}
       </footer>
 
-      {sheet === 'plan' && s.kit && <Panel title="Oasis plan" onClose={() => setSheet(null)}><PlanView k={s.kit} id={id} /></Panel>}
       {sheet === 'coach' && <OasisSheet onClose={() => setSheet(null)}><h3 className="oa-h">Next</h3><CoachView coach={coach} busy={busy} /></OasisSheet>}
       {sheet === 'msg' && st.action && <Panel title="Message by Oasis" onClose={() => setSheet(null)}><p className="o1msg">{st.action.text}</p><p className="cnote">Oasis is AI and can be wrong.</p></Panel>}
     </div>

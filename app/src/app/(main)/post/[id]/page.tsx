@@ -3,9 +3,12 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Card, Feed } from '@/ui/Feed';
 import { Tile } from '@/ui/Tile';
-import { VideoRead } from '@/ui/VideoRead';
+import dynamic from 'next/dynamic';
 import { Empty, TopBar } from '@/ui/TopBar';
 import { useProblems } from '@/ui/hooks';
+
+// Only a video post shows what Oasis read, so it loads when needed.
+const VideoRead = dynamic(() => import('@/ui/VideoRead').then((m) => m.VideoRead), { ssr: false });
 
 /** One post, like Instagram: the post on top, more posts under it. */
 export default function PostPage() {

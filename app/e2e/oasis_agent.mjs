@@ -104,6 +104,7 @@ if (await pg.locator('.oa-sh .oa-list').count()) fail('post Oasis should not sho
 if (SHOTS) { await pg.waitForTimeout(700); await pg.screenshot({ path: SHOTS + '/5-oasis-on-post.png' }); }
 await first.getByRole('button', { name: /Start Solve|Continue Solve/ }).click();
 await pg.waitForURL(/\/solve\/seed-water/); await pg.waitForTimeout(1500);
+await pg.getByRole('button', { name: 'Begin' }).click(); await pg.waitForTimeout(400);
 if (SHOTS) await pg.screenshot({ path: SHOTS + '/6-solve-one-screen.png' });
 if (!(await pg.getByLabel('Tell Oasis what happened').count())) fail('no Tell Oasis box on Solve');
 if (!(await pg.getByRole('button', { name: 'Pay a helper' }).count())) fail('no Pay a helper on Solve');

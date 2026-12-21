@@ -20,6 +20,13 @@ import type { Draft } from '@/lib/draft';
 import { useAccount } from '@/ui/hooks';
 import { Icon } from '@/ui/Icon';
 import { Glyph } from '@/ui/Glyph';
+import { ACTIONS, GOALS, type Goal } from '@/lib/actions';
+import { badMentions, parseMentions } from '@/lib/mentions';
+import { parseDoc } from '@/lib/doc';
+import { useT } from '@/i18n';
+
+/** How many document links a post can carry. */
+const DOC_MAX = 3;
 
 /** Step 3, like Instagram's last screen: caption, location, topic, then Share. */
 export function ShareStep({ d, set, onBack, onDone }: {
@@ -64,6 +71,20 @@ export function ShareStep({ d, set, onBack, onDone }: {
   const label = CATEGORIES.find((c) => c.id === cat)?.label ?? 'Other';
   const known = d.topic !== '' || d.text.trim().length > 3;
   const { needs } = d;
+  const t = useT();
+  const goal = d.goal ?? '';
+  const docs = d.docs ?? [];
+  const [docIn, setDocIn] = useState('');
+  const [docErr, setDocErr] = useState('');
+  const bad = badMentions(d.mentions ?? '');
+  const pickGoal = (g: Goal) => set(goal === g ? { goal: '', pitch: false } : { goal: g, pitch: g === 'invest' });
+  const addDoc = () => {
+    const doc = parseDoc(docIn);
+    if (!doc) { setDocErr(t('post.doc_bad')); return; }
+    if (docs.includes(doc.url)) { setDocIn(''); return; }
+    set({ docs: [...docs, doc.url].slice(0, DOC_MAX) });
+    setDocIn(''); setDocErr('');
+  };
 
   const post = async (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -80,6 +101,7 @@ export function ShareStep({ d, set, onBack, onDone }: {
     if (photo && !final) { setErr('One moment, the photo is still being made.'); return; }
     if (d.mode === 'article' && d.body.trim().length < ARTICLE_MIN) { setErr('Write a little more in the article.'); return; }
     if (d.mode === 'article' && (hasPhone(d.body) || /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(d.body))) { setErr('Remove phone numbers and emails from the article. Tornship never shows them.'); return; }
+    if (docIn.trim()) { setErr(t('post.doc_unadded')); return; }
     if (d.mode === 'link' && !link?.embed && !link?.doc) { setErr('Use one public video or post link, or a document link.'); return; }
     const pitched = d.pitch ? {
       ask: needs.includes('money') ? Math.min(50000000, Math.max(0, Math.round(+d.ask.replace(/\D/g, '') || 0))) : 0,
@@ -96,7 +118,14 @@ export function ShareStep({ d, set, onBack, onDone }: {
     if (link?.embed) media = { kind: 'embed', embed: RATIOS.some(([x]) => x === d.ratio) ? { ...link.embed, ratio: d.ratio } : { ...link.embed, ratio: undefined } };
     if (link?.doc) media = { kind: 'doc', doc: link.doc };
     if (d.mode === 'article') media = { kind: 'article', body: d.body.trim() };
-    const base = { ...res.post, category: cat, media, pitch: pitched };
+    const mentions = parseMentions(d.mentions ?? '', d.text);
+    const attached = docs.map(parseDoc).filter((x) => x !== null).slice(0, DOC_MAX);
+    const base = {
+      ...res.post, category: cat, media, pitch: pitched,
+      goal: goal && (goal !== 'invest' || pitched) ? goal : undefined,
+      mentions: mentions.length ? mentions : undefined,
+      docs: attached.length ? attached : undefined,
+    };
     const p = credit && account
       ? { ...base, anon: false, origin: creditOrigin(account), source: { name: creditName(account), url: url || undefined, pro: asPro || undefined } }
       : asPro && account ? { ...base, anon: false, source: { name: creditName(account), pro: true } }
@@ -125,6 +154,17 @@ export function ShareStep({ d, set, onBack, onDone }: {
         <textarea className="c-text" value={d.text} maxLength={400} rows={5} autoFocus aria-label="Write a caption"
           placeholder={d.mode === 'article' ? 'Title' : 'Write a caption: what is the problem?'} onChange={(e) => { set({ text: e.target.value }); setErr(''); }} />
       </div>
+      <fieldset className="c-goal">
+        <legend>{t('post.goal')}</legend>
+        <div className="c-goals">
+          {GOALS.map((g) => (
+            <button key={g} type="button" className={'c-gl' + (goal === g ? ' on' : '')} aria-pressed={goal === g} onClick={() => { pickGoal(g); setErr(''); }}>
+              <Icon name={ACTIONS[g].icon} size={22} /><b>{ACTIONS[g].label}</b>
+            </button>
+          ))}
+        </div>
+        <p className="c-hint">{goal === 'invest' ? t('post.goal_invest') : goal ? ACTIONS[goal].hint : t('post.goal_none')}</p>
+      </fieldset>
       <ul className="c-list">
         <li><label className="c-opt"><span aria-hidden="true"><Icon name="pin" size={22} /></span><input value={d.area} maxLength={40} aria-label="Add location" placeholder="Add location" onChange={(e) => set({ area: e.target.value })} /></label></li>
         <li>
@@ -154,7 +194,28 @@ export function ShareStep({ d, set, onBack, onDone }: {
         {d.credit && canCredit && (
           <li><label className="c-opt"><span aria-hidden="true"><Icon name="link" size={22} /></span><input value={d.link} maxLength={300} inputMode="url" aria-label="Source link" placeholder="Source link (https://…)" onChange={(e) => { set({ link: e.target.value }); setErr(''); }} /></label></li>
         )}
-        <li><button type="button" className={'c-opt' + (d.pitch ? ' on' : '')} aria-pressed={d.pitch} onClick={() => set({ pitch: !d.pitch })}><span aria-hidden="true"><Icon name="bulb" size={22} /></span>Pitch an idea: I need backing</button></li>
+        <li><label className="c-opt"><span aria-hidden="true"><Icon name="users" size={22} /></span><input value={d.mentions ?? ''} maxLength={160} autoCapitalize="none" autoCorrect="off" spellCheck={false}
+          aria-label={t('post.tag')} placeholder={t('post.tag_ph')} onChange={(e) => { set({ mentions: e.target.value }); setErr(''); }} /></label>
+          {bad.length > 0 && <p className="c-hint" role="status">{t('post.tag_bad', { w: bad[0] })}</p>}
+        </li>
+        <li className="c-docs">
+          <div className="c-opt"><span aria-hidden="true"><Icon name="evidence" size={22} /></span>
+            <input value={docIn} maxLength={400} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={docs.length >= DOC_MAX}
+              aria-label={t('post.doc')} placeholder={docs.length >= DOC_MAX ? t('post.doc_full') : t('post.doc_ph')}
+              onChange={(e) => { setDocIn(e.target.value); setDocErr(''); setErr(''); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addDoc(); } }} />
+            {docIn.trim() && <button type="button" className="c-add" onClick={addDoc}>{t('post.doc_add')}</button>}
+          </div>
+          {docErr && <p className="c-hint err" role="alert">{docErr}</p>}
+          {docs.length > 0 && (
+            <ul className="c-doclist" aria-label={t('post.docs')}>
+              {docs.map((u) => { const x = parseDoc(u); return x && (
+                <li key={u}><Icon name="evidence" size={18} /><span><b>{x.name}</b><small>{x.type} · {x.host}</small></span>
+                  <button type="button" className="c-ib" aria-label={t('post.doc_remove', { name: x.name })} onClick={() => set({ docs: docs.filter((y) => y !== u) })}><Icon name="close" size={18} /></button></li>
+              ); })}
+            </ul>
+          )}
+        </li>
         {d.pitch && <>
           <li><div className="c-opt pe-wrap-row" role="group" aria-label="What do you need?">
             {(Object.keys(OFFER_LABEL) as OfferKind[]).map((k) => <button key={k} type="button" className={'e-btn sm' + (needs.includes(k) ? ' on' : '')} aria-pressed={needs.includes(k)} onClick={() => set({ needs: needs.includes(k) ? needs.filter((x) => x !== k) : [...needs, k] })}>{OFFER_LABEL[k]}</button>)}

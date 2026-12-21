@@ -34,9 +34,25 @@ if (!(await pg.locator('.pe-count').innerText()).includes('3')) fail('collection
 await pg.getByRole('button', { name: 'Next' }).click();
 await pg.waitForURL(/step=share/);
 await pg.getByLabel('Write a caption').fill('Three stalls at Nyabugogo with no shade at noon');
+// What the poster wants, people to tag and a document that explains it.
+await pg.getByRole('button', { name: 'Report', exact: true }).click();
+if ((await pg.getByRole('button', { name: 'Report', exact: true }).getAttribute('aria-pressed')) !== 'true') fail('goal not chosen');
+await pg.getByLabel('Tag people').fill('@Nyabugogo_Market 0788123456');
+if (!(await pg.getByText('“0788123456” is not a name').count())) fail('a phone number passed as a tag');
+await pg.getByLabel('Tag people').fill('@Nyabugogo_Market');
+await pg.getByLabel('Add a document link').fill('https://example.org/shade-plan.pdf');
+await pg.getByRole('button', { name: 'Add', exact: true }).click();
+if ((await pg.locator('.c-doclist li').count()) !== 1) fail('document not attached');
 await pg.waitForTimeout(400);
 await pg.getByRole('button', { name: 'Share', exact: true }).click();
 await pg.waitForURL(/\/post\//);
+{
+  const card = pg.locator('.f-card').first();
+  if ((await card.locator('.f-solve').innerText()).trim() !== 'Report') fail('poster chose Report but the card says ' + (await card.locator('.f-solve').innerText()));
+  if (!(await card.locator('.f-tags').innerText()).includes('@Nyabugogo_Market')) fail('tag not shown on the post');
+  if ((await card.locator('.f-docs a').getAttribute('href')) !== 'https://example.org/shade-plan.pdf') fail('document not on the post');
+}
+const goalPost = pg.url().split('/post/')[1];
 const cr = pg.locator('.cr').first();
 await cr.waitFor();
 if ((await pg.locator('.cr-slide').count()) !== 3) fail('carousel does not have 3 photos');
@@ -132,6 +148,23 @@ await sheet.getByText('Same at Rubavu').waitFor();
 if (pg.url() !== url) fail('comments left the feed');
 await pg.keyboard.press('Escape');
 if (!(await art.getByRole('button', { name: 'Comments, 1' }).count())) fail('comment count not shown');
+
+// Solve opens with what Oasis read: verdict, the poster's goal, the plan, documents and tags. Begin goes to the first step.
+await pg.goto(BASE + '/solve/' + goalPost); await pg.waitForTimeout(800);
+if ((await pg.locator('h1').innerText()) !== 'Oasis analysis') fail('Solve did not open with the analysis');
+await pg.locator('.pr .oi-list li').first().waitFor({ timeout: 15000 });
+if (!(await pg.locator('.pr-wants').innerText()).includes('Report')) fail('analysis does not say what the poster wants');
+if ((await pg.locator('.pr-docs a').count()) !== 1 || !(await pg.locator('.pr-tags').innerText()).includes('@Nyabugogo_Market')) fail('analysis misses the documents or tags');
+if (!(await pg.getByText(/Oasis can be wrong\./).count())) fail('analysis does not say it can be wrong');
+await pg.getByRole('button', { name: 'Begin' }).click(); await pg.waitForTimeout(400);
+if ((await pg.locator('h1').innerText()) === 'Oasis analysis') fail('Begin did not start Solve');
+await pg.reload(); await pg.waitForTimeout(800);
+if ((await pg.locator('h1').innerText()) === 'Oasis analysis') fail('analysis showed twice');
+await pg.getByRole('button', { name: /^Plan/ }).click(); await pg.waitForTimeout(300);
+if ((await pg.locator('h1').innerText()) !== 'Oasis analysis') fail('Plan tick does not reopen the analysis');
+await pg.getByRole('button', { name: 'Close' }).last().click(); await pg.waitForTimeout(300);
+console.log('PASS: goal, tags and a document at posting; Solve opens with Oasis analysis once');
+await pg.goto(BASE + '/'); await pg.waitForTimeout(800);
 
 // No sideways scroll anywhere on the feed with these posts.
 for (const w of [320, 768, 1280, 1920]) {

@@ -1288,3 +1288,53 @@ a.px-claim{display:flex;align-items:center;justify-content:center;text-decoratio
 .pi.in .pi-std li:nth-child(5){animation-delay:calc(var(--dur-fast) * 4)}
 @media(min-width:700px){.pi{border:1px solid var(--color-line);border-radius:var(--radius-lg);margin:0 0 var(--space-4);padding:var(--space-6) var(--space-6) var(--space-8)}.pi-top{margin-right:calc(var(--space-3) * -1)}.pi-h{font-size:var(--text-display)}}
 @media(max-width:360px){.pi-std b{font-size:var(--text-xl)}.pi-std li{padding-left:var(--space-1)}}
+/* Share step: what the poster wants, tags, documents (owner, Dec 2026). */
+.c-goal{margin:0;padding:0;border:0;min-width:0}
+.c-goal legend{padding:0;margin-bottom:var(--space-2);font-weight:var(--weight-bold)}
+.c-goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2)}
+.c-gl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-1);min-height:var(--tap-lg);padding:var(--space-2) var(--space-1);border:1px solid var(--color-line-strong);border-radius:var(--radius-md);background:none;color:var(--color-text);font:inherit;font-size:var(--text-sm);cursor:pointer;min-width:0}
+.c-gl b{overflow-wrap:anywhere}
+.c-gl.on{background:var(--color-text);border-color:var(--color-text);color:var(--color-bg)}
+.c-gl:focus-visible{outline:2px solid var(--color-text);outline-offset:2px}
+.c-hint{margin:var(--space-2) 0 0;font-size:var(--text-sm);color:var(--color-text-muted)}
+.c-docs .c-hint,.c-list .c-hint{margin:0 0 var(--space-3) var(--space-1)}
+.c-hint.err{color:var(--color-danger-text);font-weight:var(--weight-bold)}
+.c-add{flex:none;min-height:var(--tap);min-width:var(--tap);padding:0 var(--space-4);border:0;border-radius:var(--radius-full);background:var(--color-text);color:var(--color-bg);font:inherit;font-weight:var(--weight-bold);cursor:pointer}
+.c-doclist{list-style:none;margin:0 0 var(--space-3);padding:0;display:grid;gap:var(--space-2)}
+.c-doclist li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--space-3);padding:var(--space-2) 0 var(--space-2) var(--space-3);border:1px solid var(--color-line);border-radius:var(--radius-md)}
+.c-doclist span,.f-docs span,.pr-docs span{display:flex;flex-direction:column;min-width:0}
+.c-doclist b,.f-docs b,.pr-docs b{overflow-wrap:anywhere;font-size:var(--text-sm)}
+.c-doclist small,.f-docs small,.pr-docs small{color:var(--color-text-muted);font-size:var(--text-xs)}
+/* On a post: who is tagged and the documents that explain it. */
+.f-tags,.pr-tags{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-2);margin:var(--space-2) 0 0;font-size:var(--text-sm)}
+.f-tags span,.pr-tags span{color:var(--color-text-muted)}
+.f-tags b,.pr-tags b{font-weight:var(--weight-bold);overflow-wrap:anywhere}
+.f-docs,.pr-docs{list-style:none;margin:var(--space-3) 0 0;padding:0;border-top:1px solid var(--color-line)}
+.f-docs li,.pr-docs li{border-bottom:1px solid var(--color-line)}
+.f-docs a,.pr-docs a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--space-3);min-height:var(--tap-lg);color:var(--color-text);text-decoration:none}
+.f-docs a:hover b,.pr-docs a:hover b{text-decoration:underline;text-underline-offset:3px}
+/* Solve opens with Oasis's analysis: Oasis paper, serif, numbers and hairlines; one green Begin. */
+.pr{position:fixed;inset:0;z-index:var(--z-modal);overflow-y:auto;max-width:none;background:var(--color-bg);color:var(--color-text);padding-bottom:calc(var(--space-16) * 2)}
+.pr>*{max-width:640px;margin-left:auto;margin-right:auto}
+.pr-hero{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);padding:var(--space-5) 0 var(--space-6)}
+.pr-h{margin:var(--space-2) 0 0;font-family:var(--font-serif);font-weight:400;font-size:var(--text-3xl);line-height:1;letter-spacing:-.02em}
+.pr-lede{margin:0;max-width:40ch;font-family:var(--font-serif);font-size:var(--text-xl);line-height:1.35;overflow-wrap:anywhere}
+.pr-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));margin:0 auto;border-top:1px solid var(--color-line-strong)}
+.pr-nums div{padding:var(--space-4) var(--space-4) var(--space-4) 0}
+.pr-nums div+div{border-left:1px solid var(--color-line);padding-left:var(--space-4)}
+.pr-nums dt{font-size:var(--text-xs);letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-muted)}
+.pr-nums dd{margin:var(--space-1) 0 0;font-family:var(--font-serif);font-size:var(--text-display);line-height:1;font-variant-numeric:tabular-nums}
+.pr-nums dd small{font-size:var(--text-md);color:var(--color-text-muted)}
+.pr-wants{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 var(--space-3);margin:0 auto;padding:var(--space-4) 0;border-top:1px solid var(--color-line)}
+.pr-wants span{font-size:var(--text-xs);letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-muted)}
+.pr-wants b{font-size:var(--text-lg)}
+.pr-wants small{grid-column:1/-1;margin-top:var(--space-1);color:var(--color-text-muted);font-size:var(--text-sm)}
+.pr-sec{padding:var(--space-6) 0}
+.oi-list .pr-b{color:var(--color-text);font-size:var(--text-md)}
+.pr-wait{display:flex;align-items:center;min-height:var(--tap-lg);color:var(--color-text-muted)}
+.pr-small{margin:var(--space-3) 0 0;font-size:var(--text-sm);color:var(--color-text-muted)}
+.pr-tags{padding:var(--space-4) 0;border-top:1px solid var(--color-line)}
+.pr-foot{margin-top:var(--space-4)}
+.pr-go{position:fixed;left:0;right:0;bottom:0;max-width:none;display:flex;justify-content:center;padding:var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--color-bg) 70%,transparent)}
+.pr-go .o1act{box-shadow:none}
+.pr .px-back{background:none;border:0;cursor:pointer}
