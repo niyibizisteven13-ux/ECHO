@@ -60,7 +60,7 @@ const SCAM = [
 const SHORT = /\b(?:bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|cutt\.ly|rb\.gy|shorturl\.at)\//i;
 export type Check = { ok: true } | { ok: false; message: string };
 export function autoCheck(text: string): Check {
-  if (SCAM.some((r) => r.test(text))) return { ok: false, message: 'This looks like a scam (money first, prizes, guaranteed profit). Echo does not allow it.' };
+  if (SCAM.some((r) => r.test(text))) return { ok: false, message: 'This looks like a scam (money first, prizes, guaranteed profit). Tornship does not allow it.' };
   if (SHORT.test(text)) return { ok: false, message: 'Short links hide where they go. Paste the full https link.' };
   if (/\bhttp:\/\//i.test(text)) return { ok: false, message: 'Links must start with https://' };
   return { ok: true };
@@ -68,4 +68,4 @@ export function autoCheck(text: string): Check {
 
 /** Echo's dated record of when an idea was first posted, shown on pitches. */
 export const recordLine = (at: number) =>
-  `Posted ${new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kigali' })}. Echo keeps this date as proof the idea was yours first.`;
+  `Posted ${new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kigali' })}. Tornship keeps this date as proof the idea was yours first.`;

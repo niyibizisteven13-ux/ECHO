@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { Icon } from './Icon';
+import { useSwipeClose } from './useSwipeClose';
 
-/** Bottom sheet on phones, centred dialog on desktop. Esc and outside tap close it. */
+/** Bottom sheet on phones, centred dialog on desktop. Esc, outside tap and a pull down (phones) close it. */
 export function Sheet({ title, sub, onClose, children }: { title: string; sub?: string; onClose: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  useSwipeClose(ref, onClose);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';

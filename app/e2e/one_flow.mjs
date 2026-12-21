@@ -46,7 +46,8 @@ if (!(await row.locator('.oa-text').innerText()).includes('Reply STOP to end.'))
 await pg.getByLabel('Ask Oasis', { exact: true }).fill('How much should I charge for printing?');
 await pg.getByRole('button', { name: 'Send', exact: true }).click();
 await pg.locator('.oc-turn.oasis').waitFor();
-if (!(await pg.locator('.oc-turn.oasis small').innerText()).includes('can be wrong')) fail('answer has no AI note');
+if (!(await pg.locator('.oc-hint').innerText()).includes('can be wrong')) fail('no AI note under the composer');
+if (await pg.locator('.oc-turn.oasis small').count()) fail('AI note repeated under an answer');
 if (await pg.locator('.oc-chip, [data-sample]').count()) fail('sample prompts shown');
 await pg.keyboard.press('Escape');
 if ((await pg.locator('svg[viewBox="0 0 240 240"]').count()) < 1) fail('no Oasis logo');
@@ -106,6 +107,11 @@ console.log('PASS: gallery -> filter + crop -> back keeps edits -> draft survive
 await pg.goto(BASE + '/join');
 await pg.fill('input[aria-label="Your name"]', 'Aline');
 await pg.getByRole('button', { name: /^Next/ }).click();
+// A number or email is asked once; it was already given when posting, or is given here.
+if (await pg.locator('input[aria-label="WhatsApp number or email"]').count()) {
+  await pg.fill('input[aria-label="WhatsApp number or email"]', 'aline@example.com');
+  await pg.getByRole('button', { name: /^Next/ }).click();
+}
 await pg.getByRole('button', { name: /Water/ }).click();
 await pg.getByRole('button', { name: /^Done/ }).click();
 await pg.waitForURL(/\/you/); await pg.waitForTimeout(400);
@@ -143,17 +149,17 @@ await pg.getByLabel('Tell Oasis what happened').fill('2 said yes');
 await pg.keyboard.press('Enter'); await pg.waitForTimeout(400);
 if ((await title()) !== 'Make 1 sale') fail('3 yes did not move on to Sell: ' + (await title()));
 // Build is not a step any more: Build in Claude / ChatGPT sit in the ticks and build only through the Echo connector.
-if (!(await pg.locator('a.o1tick[href^="https://claude.ai/new?q=Use%20the%20Echo%20connector"]').count())) fail('no Build in Claude');
-if (!(await pg.locator('a.o1tick[href^="https://chatgpt.com/?q=Use%20the%20Echo%20connector"]').count())) fail('no Build in ChatGPT');
+if (!(await pg.locator('a.o1tick[href^="https://claude.ai/new?q=Use%20the%20Tornship%20connector"]').count())) fail('no Build in Claude');
+if (!(await pg.locator('a.o1tick[href^="https://chatgpt.com/?q=Use%20the%20Tornship%20connector"]').count())) fail('no Build in ChatGPT');
 {
   const r = await fetch(BASE + '/api/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });
   const j = await r.json();
-  if (j.result?.tools?.[0]?.name !== 'echo_build') fail('Echo connector has no echo_build');
+  if (j.result?.tools?.[0]?.name !== 'echo_build') fail('Tornship connector has no echo_build');
 }
 await tap('Sold');
 if ((await title()) !== 'Bring 1 more each') fail('sale did not move on');
 await tap('Done');
 if ((await title()) !== 'All done') fail('not done');
 if (errs.length) fail(errs.join('\n'));
-console.log('PASS: Solve in one go: plan by Oasis -> send -> yes taps + "2 said yes" in words -> sale (Build in Claude / ChatGPT via the Echo connector) -> grow -> done');
+console.log('PASS: Solve in one go: plan by Oasis -> send -> yes taps + "2 said yes" in words -> sale (Build in Claude / ChatGPT via the Tornship connector) -> grow -> done');
 await b.close();

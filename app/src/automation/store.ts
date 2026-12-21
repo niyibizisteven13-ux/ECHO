@@ -19,6 +19,8 @@ export interface Store {
   saveThread(t: Thread): Promise<void>;
   /** The open chat a person is in, so their next WhatsApp reply goes there. */
   openThreadFor(contactId: string): Promise<string | null>;
+  /** Recent messages sent to one person, newest first (so a short reply can answer the bot's last question). */
+  sentTo(contactId: string): Promise<QueuedAction[]>;
 }
 
 export interface Thread {
@@ -43,6 +45,7 @@ export class MemoryStore implements Store {
   async markDone(id: number, r: SendResult) { const x = this.q.find((y) => y.id === id); if (x) { x.done = true; x.result = r; } }
   async reschedule(id: number, at: number) { const x = this.q.find((y) => y.id === id); if (x) x.sendAt = at; }
   async log(postId?: string) { return this.q.filter((x) => !postId || x.postId === postId); }
+  async sentTo(contactId: string) { return this.q.filter((x) => x.contactId === contactId && x.done).reverse().slice(0, 20); }
   private threads = new Map<string, Thread>();
   async thread(id: string) { return this.threads.get(id) ?? null; }
   async saveThread(t: Thread) { this.threads.set(t.requestId, t); }

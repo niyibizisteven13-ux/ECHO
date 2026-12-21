@@ -6,7 +6,7 @@ import type { Evidence, Frequency, Origin } from '@/evidence/types';
 import { loadMe, saveMe, type StoredProblem } from '@/lib/problems';
 import { hasPhone } from '@/lib/privacy';
 import { Ladder, Meters } from './Meters';
-import { addOffer, OFFER_LABEL, type OfferKind } from '@/lib/offers';
+import { addOffer, OFFER_LABEL, type Offer, type OfferKind } from '@/lib/offers';
 import { Sheet } from './Sheet';
 import { usePost } from './usePost';
 import { Em, Glyph } from '@/ui/Glyph';
@@ -115,8 +115,8 @@ export function TickSheet({ onClose }: { onClose: () => void }) {
   const row = (t: string, d: string) => <div className="e-row" style={{ display: 'block', padding: '12px 0' }}><b style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Tick size={18} />{t}</b><p className="e-p" style={{ marginTop: 4 }}>{d}</p></div>;
   return (
     <Sheet title="What the blue tick means" onClose={onClose}>
-      {row('Verified person', 'A person at Echo checked their documents against their profile. Contributors cannot give themselves the tick.')}
-      {row('Verified source', 'Echo confirmed who runs this organization, publication or account.')}
+      {row('Verified person', 'A person at Tornship checked their documents against their profile. Contributors cannot give themselves the tick.')}
+      {row('Verified source', 'Tornship confirmed who runs this organization, publication or account.')}
       {row('Verified problem', 'Many affected people confirmed it and the evidence is strong. It is not about popularity.')}
       <p className="e-p" style={{ marginTop: 10, fontSize: 13 }}>Posts marked Sample are examples. No sample carries a real verification.</p>
     </Sheet>
@@ -124,14 +124,20 @@ export function TickSheet({ onClose }: { onClose: () => void }) {
 }
 
 /** The offer to back an idea: what kind of help, roughly how much, a note. Saved on this phone. */
+/** "Money, RWF 200,000: can start in March" */
+export const offerText = (o: Offer) => `${OFFER_LABEL[o.kind]}${o.amount ? ', RWF ' + o.amount.toLocaleString('en-US') : ''}${o.note ? ': ' + o.note : ''}`;
+
 export function OfferForm({ p, onDone }: { p: StoredProblem; onDone: () => void }) {
   const [kind, setKind] = useState<OfferKind>('skills');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [err, setErr] = useState('');
   const submit = () => {
-    if (hasPhone(note) || /\S+@\S+\.\S+/.test(note)) { setErr('Please remove phone numbers and emails. Echo never stores them.'); return; }
-    addOffer(p.id, { kind, amount: kind === 'money' ? Math.min(50000000, +amount || 0) || undefined : undefined, note: note.trim().slice(0, 200) || undefined, at: Date.now() });
+    if (hasPhone(note) || /\S+@\S+\.\S+/.test(note)) { setErr('Please remove phone numbers and emails. Tornship never stores them.'); return; }
+    const o = { kind, amount: kind === 'money' ? Math.min(50000000, +amount || 0) || undefined : undefined, note: note.trim().slice(0, 200) || undefined, at: Date.now() };
+    addOffer(p.id, o);
+    // Echo's bot tells the founder and checks back with the backer. Neither side needs the other's number.
+    void import('@/automation/reach').then((m) => m.record(m.investEvents(p.id, p.title, offerText(o), o.at), p.title, o.at));
     onDone();
   };
   return (

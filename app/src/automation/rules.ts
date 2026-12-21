@@ -25,6 +25,12 @@ const RULES: Record<EchoEvent['type'], Array<{ template: Template; delayH: numbe
   'help.message': [{ template: 'help_relay', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
   // Oasis answering a message the person just sent, on the channel they used. Never a nudge.
   'oasis.reply': [{ template: 'oasis_reply', delayH: 0, nudge: false, channels: ['whatsapp', 'email'] }],
+  // Echo's bot reaches out, never the person: 2 hours after a Me too it asks the person how the problem affects them.
+  'metoo.added': [{ template: 'metoo_checkin', delayH: 2, nudge: true, channels: ['whatsapp', 'email', 'inapp'] }],
+  // An offer on a pitch: the bot tells the founder (payload.to = founder), so the backer never needs their number.
+  'invest.offer': [{ template: 'invest_offer', delayH: 0, nudge: false, channels: ['whatsapp', 'email', 'inapp'] }],
+  // Three days later the bot asks the backer (payload.to = backer) if the founder answered.
+  'invest.check': [{ template: 'invest_check', delayH: 72, nudge: true, channels: ['whatsapp', 'email', 'inapp'] }],
 };
 
 const str = (x: unknown) => (x === undefined || x === null ? '' : String(x));

@@ -13,7 +13,8 @@ const WHO: Array<[string, string]> = [
 export function problemModel(p: Problem): ProblemModel {
   const t = `${p.title} ${p.body ?? ''} ${p.category ?? ''}`.toLowerCase();
   const community = has(t, ['water', 'road', 'toilet', 'sanitation', 'waste', 'garbage', 'drainage', 'electric', 'flood', 'pollution', 'public', 'street']);
-  const selling = has(t, ['sell', 'shop', 'business', 'customer', 'buy', 'market', 'price']);
+  // Buying water from a jerrycan seller is still a public problem: only selling words make it a business.
+  const selling = has(t, ['sell', 'shop', 'business', 'customer', 'market']);
   const digital = has(t, ['app', 'online', 'website', 'phone', 'mobile', 'platform', 'data', 'information', 'balance', 'digital', 'internet', 'sms', 'ussd', 'whatsapp', 'record', 'track', 'know', 'price', 'daily', 'check', 'cannot see']);
   const connect = has(t, ['find', 'meet', 'job', 'match', 'ride', 'transport', 'connect', 'book', 'hire', 'buyers', 'sellers']);
   const near = has(t, ['far', 'walk', 'distance', 'deliver', 'stock', 'supply', 'farm', 'shortage', 'run out', 'available']);

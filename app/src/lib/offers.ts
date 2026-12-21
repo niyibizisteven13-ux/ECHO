@@ -17,4 +17,4 @@ export function addOffer(id: string, o: Offer) {
   emit();
 }
 
-export const PITCH_WARNING = 'Echo does not hold or move money, check returns or promise anything. Agree terms in writing first, and never send money to someone you have not met.';
+export const PITCH_WARNING = 'Tornship does not hold or move money, check returns or promise anything. Agree terms in writing first, and never send money to someone you have not met.';

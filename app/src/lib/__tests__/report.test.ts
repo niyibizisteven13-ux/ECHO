@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { guessCategory, makeReport } from '../report';
+import { makeReport } from '../makeReport';
+import { guessCategory } from '../report';
 import { cardVar, fitSize } from '@/lib/media';
 
 describe('report in one step', () => {

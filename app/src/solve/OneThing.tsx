@@ -9,7 +9,10 @@ import { OasisLoader } from '@/ui/OasisLoader';
 import { back, coachContext, initState, kind, money, pct, SOLVE_KEY, type SolveState } from './engine';
 import { fetchPostPlan, loadRead } from '@/lib/postPlan';
 import { useLocal } from '@/lib/bus';
-import { ReadDetails } from '@/ui/VideoRead';
+import dynamic from 'next/dynamic';
+
+// Only a video post's plan shows what Oasis read, so it loads when needed.
+const ReadDetails = dynamic(() => import('@/ui/VideoRead').then((m) => m.ReadDetails), { ssr: false });
 import { answer, applyResult, autoPlan, oneStep, quiet, type Action } from './one';
 import { parseResult, resultText } from '@/brain/agent/parse';
 import { hasPhone } from '@/lib/privacy';

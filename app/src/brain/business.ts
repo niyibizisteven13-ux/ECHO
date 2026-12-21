@@ -110,7 +110,7 @@ const P: Record<BizKind, Playbook> = {
     where: 'health centres, community health workers and parents',
     build: ['a page listing licensed places with hours and what they offer', 'a request form: what help, which area', 'a follow-up sheet'],
     needs: ['Partner', 'Phone'],
-    risk: 'Health needs a licensed professional; Echo only connects. In an emergency call 112.',
+    risk: 'Health needs a licensed professional; Tornship only connects. In an emergency call 112.',
     count: 'people helped to reach care',
   },
   community: {

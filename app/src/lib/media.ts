@@ -58,6 +58,28 @@ export async function shrinkPhoto(file: File): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
+/**
+ * A profile picture or cover: centre-cropped to exactly w × h, redrawn as a JPEG (no EXIF, no GPS). Browser only.
+ * Pure part (where to crop) is `coverCrop`, so it can be tested.
+ */
+export function coverCrop(sw: number, sh: number, w: number, h: number): { x: number; y: number; cw: number; ch: number } {
+  const k = Math.max(w / sw, h / sh);
+  const cw = Math.round(w / k), ch = Math.round(h / k);
+  return { x: Math.round((sw - cw) / 2), y: Math.round((sh - ch) / 2), cw, ch };
+}
+export async function cropPhoto(file: File, w: number, h: number): Promise<string> {
+  if (!file.type.startsWith('image/')) throw new Error('Pick a photo.');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error('Could not read the photo.')); i.src = url; });
+    const { x, y, cw, ch } = coverCrop(img.naturalWidth, img.naturalHeight, w, h);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d')!.drawImage(img, x, y, cw, ch, 0, 0, w, h);
+    return c.toDataURL('image/jpeg', 0.8);
+  } finally { URL.revokeObjectURL(url); }
+}
+
 export function savePhoto(id: string, dataUrl: string): boolean {
   try { localStorage.setItem(KEY(id), dataUrl); return true; } catch { return false; }
 }

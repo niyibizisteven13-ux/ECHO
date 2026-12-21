@@ -13,6 +13,7 @@ import { useOutbox } from './OasisFab';
 export { OasisButton, OasisFab, useOutbox } from './OasisFab';
 import { OasisLoader } from './OasisLoader';
 import { Glyph } from '@/ui/Glyph';
+import { useSwipeClose } from './useSwipeClose';
 
 const CH: Record<OutMsg['channel'], [string, string]> = {
   whatsapp: ['💬', 'WhatsApp'], email: ['✉️', 'Email'], telegram: ['✈️', 'Telegram'], inapp: ['🔔', 'In app'],
@@ -21,7 +22,7 @@ const CH: Record<OutMsg['channel'], [string, string]> = {
 type Turn = { id: number; who: 'me' | 'oasis'; text: string; note?: string; reply?: AgentReply };
 
 const ACT_ICON: Record<Action['kind'], IconName> = {
-  open: 'chev', metoo: 'metoo', save: 'bookmark', draft_post: 'edit', start_solve: 'bolt', ask_helper: 'users', record: 'check',
+  open: 'chev', metoo: 'metoo', save: 'bookmark', draft_post: 'edit', start_solve: 'bolt', ask_helper: 'users', record: 'check', remember: 'bulb', copy: 'receipt',
 };
 
 /** Under an Oasis answer: small ticks for what it did, one button per change (nothing changes until a tap), then sources. */
@@ -67,9 +68,10 @@ export function Composer({ onClose, screen, auto }: { onClose?: () => void; scre
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [turns, busy]);
   const grow = () => { const t = box.current; if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 160) + 'px'; } };
   const act = (a: Action) => {
+    if (a.kind === 'copy') { void navigator.clipboard?.writeText(a.copy ?? '').catch(() => {}); setDone((d) => new Set(d).add(a.id)); return; }
     const to = runAction(a);
     setDone((d) => new Set(d).add(a.id));
-    if (a.kind !== 'metoo' && a.kind !== 'save' && a.kind !== 'record') { onClose?.(); router.push(to); }
+    if (a.kind !== 'metoo' && a.kind !== 'save' && a.kind !== 'record' && a.kind !== 'remember') { onClose?.(); router.push(to); }
   };
   const send = () => {
     const q = text.trim();
@@ -103,6 +105,12 @@ export function Composer({ onClose, screen, auto }: { onClose?: () => void; scre
   }, [auto]);
   return (
     <div className="oc">
+      {!turns.length && !busy && !auto && (
+        <div className="oc-hello">
+          <p>What are you working on?</p>
+          <Link href="/oasis" onClick={() => onClose?.()}>What Oasis can do</Link>
+        </div>
+      )}
       {turns.length > 0 && (
         <ol className="oc-log" aria-label="Conversation with Oasis">
           {turns.map((t) => (
@@ -111,7 +119,6 @@ export function Composer({ onClose, screen, auto }: { onClose?: () => void; scre
               <div>
                 <p>{t.text}</p>
                 {t.reply && <ReplyParts reply={t.reply} onAct={act} done={done} />}
-                {t.note && <small>{t.note}</small>}
               </div>
             </li>
           ))}
@@ -126,6 +133,7 @@ export function Composer({ onClose, screen, auto }: { onClose?: () => void; scre
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
         <button type="submit" className="oc-send" aria-label="Send" disabled={!text.trim() || busy}><Icon name="arrowUp" size={20} /></button>
       </form>
+      <p className="oc-hint">Oasis is AI and can be wrong. Check before you act.</p>
     </div>
   );
 }
@@ -164,6 +172,7 @@ export function Outbox() {
 /** The Oasis panel: optional help for this screen on top, then what Oasis will send. */
 export function OasisSheet({ onClose, children, screen, auto }: { onClose: () => void; children?: React.ReactNode; screen?: string; auto?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  useSwipeClose(ref, onClose);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; }, [onClose]);
   useEffect(() => {
@@ -183,7 +192,6 @@ export function OasisSheet({ onClose, children, screen, auto }: { onClose: () =>
         {children}
         {!screen && <Outbox />}
         <Composer onClose={onClose} screen={screen} auto={auto} />
-        <p className="oa-note">Oasis is AI and can be wrong.</p>
       </div>
     </div>
   );

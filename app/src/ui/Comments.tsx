@@ -58,7 +58,7 @@ export function CommentsSheet({ p, onClose }: { p: StoredProblem; onClose: () =>
       {err && <p id="cm-err" className="c-err" role="alert">{err}</p>}
       {list.length === 0 && !outside?.length && <p className="cm-empty">No comments yet. Start the talk.</p>}
       {list.length > 0 && (
-        <ul className="cm-list" aria-label="Comments on Echo">
+        <ul className="cm-list" aria-label="Comments on Tornship">
           {list.map((c) => (
             <li key={c.id}><span className="cm-by">{c.by}{c.verified && <Verified size={14} />}<small>{ago(c.at)}</small></span><p>{c.text}</p></li>
           ))}

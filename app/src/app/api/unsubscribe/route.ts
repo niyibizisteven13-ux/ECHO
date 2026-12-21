@@ -14,7 +14,7 @@ async function stop(req: Request) {
     if (!contact.channels.whatsapp?.optedIn) contact.optedOut = true;
     await store.saveContact(contact);
   }
-  return new NextResponse('You are unsubscribed. Echo will not email you again. You can close this page.', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  return new NextResponse('You are unsubscribed. Tornship will not email you again. You can close this page.', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }
 export const GET = stop;
 export const POST = stop;

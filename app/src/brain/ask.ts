@@ -1,5 +1,6 @@
 import { coachRules, type CoachContext } from './coach';
 import type { JsonModel } from './oasis';
+import { PROMISE } from './quality';
 import { AI_NOTE, hasPhone, plain } from './safe';
 import type { MissionKind } from './types';
 
@@ -10,7 +11,7 @@ export type AskResult = { ok: true; answer: Answer } | { ok: false; message: str
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 
 export const ASK_TASK =
-  'You are Oasis, a coach inside Echo, an app where people in Rwanda post problems and turn them into small businesses or community fixes. Answer the question for a first-time founder: concrete, cheap, kind, short (at most 120 words), plain text, no markdown. Never suggest taking payments inside Echo or messaging anyone\'s contacts for them. Never put phone numbers in the answer. Reply as JSON only: {"answer":"..."}';
+  'You are Oasis, a coach inside Tornship, an app where people in Rwanda post problems and turn them into small businesses or community fixes. Answer the question for a first-time founder: concrete, cheap, kind, short (at most 120 words), plain text, no markdown. Never suggest taking payments inside Tornship or messaging anyone\'s contacts for them. Never put phone numbers in the answer. Reply as JSON only: {"answer":"..."}';
 
 /** Which coach step a question is about, so the rule-based answer fits. */
 export function stepFor(q: string): MissionKind {
@@ -33,6 +34,11 @@ export function askRules(q: string): Answer {
   return { text, note: AI_NOTE, fallback: true };
 }
 
+/** Plain text only: drop markdown marks (headings, bold, links) but keep the words. */
+export function unmark(t: string): string {
+  return t.replace(/^#{1,6}\s+/gm, '').replace(/(\*\*|__)(.*?)\1/g, '$2').replace(/\[([^\]]+)\]\((https:[^)]+)\)/g, '$1 $2');
+}
+
 /** Answer a question. Phone numbers and emails never go to the model. */
 export async function ask(question: string, model: JsonModel | null): Promise<AskResult> {
   const q = question.trim().slice(0, 500);
@@ -41,8 +47,10 @@ export async function ask(question: string, model: JsonModel | null): Promise<As
   if (!model) return { ok: true, answer: askRules(q) };
   try {
     const raw = await model.json(`${ASK_TASK}\n\n<question>${q}</question>`);
-    const text = plain((raw as { answer?: unknown } | null)?.answer, 900).trim();
-    return { ok: true, answer: text ? { text, note: AI_NOTE } : askRules(q) };
+    const text = unmark(plain((raw as { answer?: unknown } | null)?.answer, 900)).trim();
+    // An answer that promises money or links to an unsafe page is not shown; the rules answer is.
+    if (!text || PROMISE.test(text) || /\bhttp:\/\//i.test(text)) return { ok: true, answer: askRules(q) };
+    return { ok: true, answer: { text, note: AI_NOTE } };
   } catch {
     return { ok: true, answer: askRules(q) };
   }

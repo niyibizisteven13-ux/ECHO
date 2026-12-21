@@ -1,5 +1,5 @@
 /**
- * Oasis's video readings, kept on the server (Postgres: 0009_video_reads.sql) and shared by every post of the
+ * Oasis's video readings, kept on the server (Postgres: 0011_video_reads.sql) and shared by every post of the
  * same video. A video is read once, then kept fresh: after a day the old reading is served at once and a new one
  * is made in the background. Two posts of the same video at the same time share one reading.
  * Server only.

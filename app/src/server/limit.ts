@@ -11,6 +11,7 @@ export const RULES: Rule[] = [
   { prefix: '/api/mcp', perMinute: 60 },
   { prefix: '/api/embed', perMinute: 60 },
   { prefix: '/api/comments', perMinute: 60 },
+  { prefix: '/api/admin/', perMinute: 10 },
 ];
 
 /** Largest request body any limited route accepts. */

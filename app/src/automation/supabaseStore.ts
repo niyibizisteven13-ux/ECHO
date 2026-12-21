@@ -39,6 +39,10 @@ export class SupabaseStore implements Store {
     if (postId) q = q.eq('post_id', postId);
     return (must(await q) as Row[]).map(toQ);
   }
+  async sentTo(contactId: string) {
+    const rows = must(await this.db.from('bot_queue').select('id, contact_id, action, send_at, done, result').eq('contact_id', contactId).eq('done', true).order('id', { ascending: false }).limit(20));
+    return (rows as Row[]).map(toQ);
+  }
   async thread(requestId: string) {
     const d = must(await this.db.from('bot_threads').select('data').eq('request_id', requestId).maybeSingle());
     return (d?.data as Thread | undefined) ?? null;

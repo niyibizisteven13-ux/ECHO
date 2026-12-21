@@ -17,7 +17,7 @@ await pg.route(/youtube|ytimg|tiktok|instagram|facebook|twitter|threads/, (r) =>
 await pg.goto(BASE + '/contributors/desk/post');
 await pg.evaluate(() => localStorage.clear());
 await pg.reload(); await pg.waitForTimeout(600);
-if (!(await pg.getByText('Only contributors can post to the Echo feed.').count())) fail('non-contributor was not stopped at the door');
+if (!(await pg.getByText('Only contributors can post to the Tornship feed.').count())) fail('non-contributor was not stopped at the door');
 await pg.evaluate(() => localStorage.setItem('echo:contributor:me', JSON.stringify({ id: 'me', name: 'Kamali B', headline: 'Code', location: 'Huye', roles: ['developer'], skills: [], languages: [], availability: 'now', about: '', verified: true, completed: 0, outcomes: 0 })));
 await pg.reload(); await pg.waitForTimeout(600);
 await pg.getByRole('heading', { name: 'Pro dashboard' }).waitFor();

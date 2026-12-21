@@ -33,7 +33,7 @@ export async function POST(req: Request) {
 
 // No server-to-client stream: this server only answers requests.
 export function GET() {
-  return new Response('Echo connector. Add this URL as a custom connector in Claude or ChatGPT.', { status: 405, headers: { Allow: 'POST', ...CORS } });
+  return new Response('Tornship connector. Add this URL as a custom connector in Claude or ChatGPT.', { status: 405, headers: { Allow: 'POST', ...CORS } });
 }
 
 export function OPTIONS() {

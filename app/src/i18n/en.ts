@@ -21,8 +21,25 @@ export const en = {
   'error.title': 'Something went wrong',
   'error.text': 'Your posts and drafts are safe on this phone. Try again.',
   'offline.title': "You're offline",
-  'offline.text': "Posts, drafts and Solve stay saved on this phone. Echo catches up when you're back.",
+  'offline.text': "Posts, drafts and Solve stay saved on this phone. Tornship catches up when you're back.",
   'offline.pill': 'Offline · saved on this phone',
+
+  'keys.title': 'Keyboard shortcuts',
+  'keys.next': 'Next post',
+  'keys.prev': 'Previous post',
+  'keys.metoo': 'Me too',
+  'keys.comments': 'Comments',
+  'keys.save': 'Save',
+  'keys.oasis': 'Ask Oasis',
+  'keys.act': 'Main action',
+  'keys.new': 'New post',
+  'keys.search': 'Search',
+  'keys.home': 'Home',
+  'keys.discover': 'Discover',
+  'keys.solve': 'Solve',
+  'keys.you': 'You',
+  'keys.help': 'This list',
+  'keys.then': 'then',
 } as const;
 
 export type Key = keyof typeof en;

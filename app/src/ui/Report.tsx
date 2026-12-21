@@ -25,7 +25,7 @@ export function ReportSheet({ p, onClose }: { p: StoredProblem; onClose: () => v
       <Sheet title="Thanks for telling us" onClose={() => { hideReported(p.id); onClose(); }}>
         <ul className="rp-done">
           <li><Icon name="eye" size={20} /><span>Hidden from your feed.</span></li>
-          <li><Icon name="shield" size={20} /><span>Echo reviews every report. When {HIDE_AT} people report a post, it is hidden for everyone until a reviewer decides.</span></li>
+          <li><Icon name="shield" size={20} /><span>Tornship reviews every report. When {HIDE_AT} people report a post, it is hidden for everyone until a reviewer decides.</span></li>
           <li><Icon name="flag" size={20} /><span>The person is not told who reported.</span></li>
         </ul>
         <button type="button" className="e-btn wide" onClick={() => { undoReport(p.id); onClose(); }}>Undo</button>
@@ -36,7 +36,7 @@ export function ReportSheet({ p, onClose }: { p: StoredProblem; onClose: () => v
 
   if (why === 'copied_idea') {
     return (
-      <Sheet title="Which post was yours?" sub="Echo dates every post. Your post must be older than this one." onClose={onClose}>
+      <Sheet title="Which post was yours?" sub="Tornship dates every post. Your post must be older than this one." onClose={onClose}>
         {older.length ? (
           <ul className="rp-list">
             {older.map((o) => (
@@ -45,7 +45,7 @@ export function ReportSheet({ p, onClose }: { p: StoredProblem; onClose: () => v
               </button></li>
             ))}
           </ul>
-        ) : <p className="e-p">You have no post older than this one on this phone, so Echo cannot show the idea was yours first.</p>}
+        ) : <p className="e-p">You have no post older than this one on this phone, so Tornship cannot show the idea was yours first.</p>}
         {err && <p className="c-err" role="alert">{err}</p>}
         <button type="button" className="e-btn ghost wide" onClick={() => setWhy(null)}><Icon name="back" size={18} />Other reasons</button>
       </Sheet>

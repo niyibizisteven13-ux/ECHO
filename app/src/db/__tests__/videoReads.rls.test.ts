@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-// Oasis's video readings (0009): anyone may read them, only the server writes, keys and links are checked.
+// Oasis's video readings (0011): anyone may read them, only the server writes, keys and links are checked.
 const MIG = join(__dirname, '../../../../supabase/migrations');
-const SQL = ['0001_init.sql', '0002_accounts.sql', '0003_grants.sql', '0009_video_reads.sql'].map((f) => readFileSync(join(MIG, f), 'utf8')).join('\n');
+const SQL = ['0001_init.sql', '0002_accounts.sql', '0003_grants.sql', '0011_video_reads.sql'].map((f) => readFileSync(join(MIG, f), 'utf8')).join('\n');
 let db: PGlite;
 
 beforeAll(async () => {

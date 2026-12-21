@@ -18,7 +18,7 @@ export function AssignmentCard({ w, problems, hasProfile, compact = false }: { w
   const a = w.a, isMine = mine(w);
   const set = (patch: Parameters<typeof updateAssignment>[2]) => { if (p) updateAssignment(p, a.id, patch); setMode(null); setText(''); };
   const send = (kind: 'submit' | 'change') => {
-    if (hasPhone(text)) { setErr('Please remove phone numbers. Echo never stores them.'); return; }
+    if (hasPhone(text)) { setErr('Please remove phone numbers. Tornship never stores them.'); return; }
     set(kind === 'submit' ? { status: 'submitted', note: text.trim().slice(0, 500) } : { note: 'Change requested: ' + text.trim().slice(0, 300) });
   };
   return (
