@@ -12,7 +12,10 @@ export interface SnapPost {
   mine: { metoo: boolean; saved: boolean; solving: boolean };
 }
 
-export interface SnapProject { id: string; title: string; pct: number; next: string }
+/** A project's own counts, from the phone. */
+export interface SnapNumbers { mode: 'business' | 'community'; yes: number; maybe: number; no: number; sales: number[]; price: number; cost: number; spent: number }
+
+export interface SnapProject { id: string; title: string; pct: number; next: string; name?: string; numbers?: SnapNumbers }
 
 export interface Snapshot {
   /** The screen the person has open, like "/post/seed-water". */
@@ -20,10 +23,12 @@ export interface Snapshot {
   posts: SnapPost[];
   projects: SnapProject[];
   signedIn: boolean;
+  /** What the person asked Oasis to remember (their own words, kept on the phone). */
+  notes?: string[];
 }
 
 /** Changes need one tap from the person. Oasis only proposes them. */
-export type ActionKind = 'open' | 'metoo' | 'save' | 'draft_post' | 'start_solve' | 'ask_helper' | 'record';
+export type ActionKind = 'open' | 'metoo' | 'save' | 'draft_post' | 'start_solve' | 'ask_helper' | 'record' | 'remember' | 'copy';
 
 export interface Action {
   id: string;
@@ -37,6 +42,10 @@ export interface Action {
   draft?: { text: string; area: string; topic: string };
   /** For record: what happened in the Solve path, to add to the project on this phone. */
   result?: { yes: number; maybe: number; no: number; sold: number; price: number };
+  /** For remember: the note to keep on the phone. */
+  note?: string;
+  /** For copy: words the person pastes into their own WhatsApp. Tornship never sends them. */
+  copy?: string;
 }
 
 /** A link back to what Oasis read, shown under the answer. Internal routes only. */

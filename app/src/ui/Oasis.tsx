@@ -22,7 +22,7 @@ const CH: Record<OutMsg['channel'], [string, string]> = {
 type Turn = { id: number; who: 'me' | 'oasis'; text: string; note?: string; reply?: AgentReply };
 
 const ACT_ICON: Record<Action['kind'], IconName> = {
-  open: 'chev', metoo: 'metoo', save: 'bookmark', draft_post: 'edit', start_solve: 'bolt', ask_helper: 'users', record: 'check',
+  open: 'chev', metoo: 'metoo', save: 'bookmark', draft_post: 'edit', start_solve: 'bolt', ask_helper: 'users', record: 'check', remember: 'bulb', copy: 'receipt',
 };
 
 /** Under an Oasis answer: small ticks for what it did, one button per change (nothing changes until a tap), then sources. */
@@ -68,9 +68,10 @@ export function Composer({ onClose, screen, auto }: { onClose?: () => void; scre
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [turns, busy]);
   const grow = () => { const t = box.current; if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 160) + 'px'; } };
   const act = (a: Action) => {
+    if (a.kind === 'copy') { void navigator.clipboard?.writeText(a.copy ?? '').catch(() => {}); setDone((d) => new Set(d).add(a.id)); return; }
     const to = runAction(a);
     setDone((d) => new Set(d).add(a.id));
-    if (a.kind !== 'metoo' && a.kind !== 'save' && a.kind !== 'record') { onClose?.(); router.push(to); }
+    if (a.kind !== 'metoo' && a.kind !== 'save' && a.kind !== 'record' && a.kind !== 'remember') { onClose?.(); router.push(to); }
   };
   const send = () => {
     const q = text.trim();

@@ -13,6 +13,8 @@ import { askFor } from '@/solve/dashboard';
 import type { Pay, SolveState } from '@/solve/engine';
 import { emit } from '@/lib/bus';
 import { metooEvents, planned, record } from '@/automation/reach';
+import { addNote, loadNotes } from '@/lib/oasisNotes';
+import { problemModel } from '@/brain/model';
 
 const solveOf = (id: string): SolveState | null => {
   try { return JSON.parse(localStorage.getItem('echo:solve:' + id) || 'null') as SolveState | null; } catch { return null; }
@@ -31,9 +33,15 @@ export function snapshot(screen: string): Snapshot {
     const s = solveOf(p.id);
     if (!s) return [];
     const pct = s.done ? 100 : Math.round((100 * (s.pi + 1)) / s.plan.length);
-    return [{ id: p.id, title: stripPhones(p.title), pct, next: askFor(s).text }];
+    const count = (k: Pay) => s.talks.filter((x) => x === k).length;
+    const numbers = {
+      mode: problemModel(p).mode,
+      yes: count('yes'), maybe: count('maybe'), no: count('no'), sales: s.sales.slice(-200),
+      price: s.venture.price, cost: s.venture.cost, spent: s.expenses.reduce((a, b) => a + b, 0),
+    };
+    return [{ id: p.id, title: stripPhones(p.title), pct, next: askFor(s).text, name: s.venture.name, numbers }];
   });
-  return { screen, posts, projects, signedIn: !!loadAccount() };
+  return { screen, posts, projects, signedIn: !!loadAccount(), notes: loadNotes().map((n) => n.text) };
 }
 
 /** Do the change behind a button, then return where to go. Nothing here moves money or sends a message. */
@@ -58,6 +66,7 @@ export function runAction(a: Action): string {
       emit();
     }
   }
+  if (a.kind === 'remember' && a.note) addNote(a.note, Date.now());
   if (a.kind === 'draft_post' && a.draft) {
     // Never write over a draft the person already started: keep their words and add Oasis's under them.
     const old = loadDraft();

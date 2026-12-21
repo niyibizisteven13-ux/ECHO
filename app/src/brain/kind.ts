@@ -11,6 +11,8 @@ const WORDS: Array<[BizKind, string[]]> = [
   ['transport', ['moto', 'rider', 'bus', 'taxi', 'transport', 'ride', 'delivery', 'deliver', 'travel', 'bike']],
   // Things people buy for school are a shop, not a class.
   ['retail', ['shoes', 'clothes', 'uniform', 'boutique']],
+  // A print shop near a campus is a service, not a class.
+  ['service', ['printing', 'photocop']],
   ['education', ['homework', 'maths', 'math ', 'school', 'student', 'class', 'learn', 'teach', 'tutor', 'exam', 'english', 'course', 'skill', 'training']],
   ['digital', ['app', 'online', 'website', 'information', 'data', 'sms', 'whatsapp', 'internet', 'balance', 'digital', 'know the price']],
   ['retail', ['shop', 'sell', 'stock', 'clothes', 'shoes', 'phone case', 'airtime', 'boutique', 'market', 'buy']],
