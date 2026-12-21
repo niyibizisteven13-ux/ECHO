@@ -12,7 +12,7 @@ import { useLocal } from '@/lib/bus';
 import { autoCheck } from '@/lib/safety';
 import { bakePhoto, loadImage } from '@/lib/photoEdit';
 import { CATEGORIES, loadMine, saveMine, type Category } from '@/lib/problems';
-import { CAT_EMOJI, guessCategory, makeReport } from '@/lib/report';
+import { CAT_EMOJI, guessCategory } from '@/lib/report';
 import { loadContact } from '@/lib/contact';
 import { OFFER_LABEL, PITCH_WARNING, type OfferKind } from '@/lib/offers';
 import { hasPhone } from '@/lib/privacy';
@@ -65,10 +65,12 @@ export function ShareStep({ d, set, onBack, onDone }: {
   const known = d.topic !== '' || d.text.trim().length > 3;
   const { needs } = d;
 
-  const post = (ev: React.FormEvent) => {
+  const post = async (ev: React.FormEvent) => {
     ev.preventDefault();
     const auto = autoCheck(`${d.text} ${d.body ?? ''} ${d.uses} ${d.proof}`);
     if (!auto.ok) { setErr(auto.message); return; }
+    // The post checks (phone, danger, too short) load on Share, so Post opens fast.
+    const { makeReport } = await import('@/lib/makeReport');
     const res = makeReport({ text: d.text, area: d.area, saw: d.saw });
     if (!res.ok) { setErr(res.message); return; }
     const url = d.link.trim();
