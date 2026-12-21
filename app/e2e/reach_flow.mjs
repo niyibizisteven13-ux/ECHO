@@ -42,7 +42,7 @@ const errs = [];
   await pg.waitForFunction(() => JSON.parse(localStorage.getItem('echo:outbox') || '[]').some((m) => m.template === 'metoo_checkin'));
   const n = await pg.evaluate(() => JSON.parse(localStorage.getItem('echo:outbox') || '[]').filter((m) => m.template === 'metoo_checkin' && m.channel === 'inapp').length);
   if (n !== 1) fail('Me too follow-up planned ' + n + ' times');
-  console.log('PASS: Me too -> Echo bot plans one follow-up (practice)');
+  console.log('PASS: Me too -> Tornship bot plans one follow-up (practice)');
 
   // 4. Pull a sheet down to close it
   await pg.locator('.f-card').first().locator('[data-k="comments"]').click();

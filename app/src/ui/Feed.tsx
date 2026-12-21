@@ -53,7 +53,7 @@ const emojiOf = (p: StoredProblem) => CAT_EMOJI[(p.category as Category) ?? 'oth
 function share(p: StoredProblem) {
   const url = `${location.origin}/post/${p.id}`;
   const text = `${p.title} — do you have this problem too?`;
-  if (navigator.share) { navigator.share({ title: 'Echo', text, url }).catch(() => {}); return; }
+  if (navigator.share) { navigator.share({ title: 'Tornship', text, url }).catch(() => {}); return; }
   window.open('https://wa.me/?text=' + encodeURIComponent(`${text} ${url}`), '_blank', 'noopener,noreferrer');
 }
 

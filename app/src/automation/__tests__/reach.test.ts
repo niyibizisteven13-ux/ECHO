@@ -7,7 +7,7 @@ import { shouldClose } from '@/ui/swipe';
 const NOON = Date.UTC(2026, 11, 16, 8, 0); // 10:00 Kigali
 const EVENING = Date.UTC(2026, 11, 16, 17, 0); // 19:00 Kigali
 
-describe('Echo bot reaches out, never the person', () => {
+describe('Tornship bot reaches out, never the person', () => {
   it('Me too: the bot asks how it affects them, 2 hours later, with STOP', () => {
     const m = planMessages(metooEvents('p1', 'Water cuts in Kicukiro', NOON), 'Water cuts', NOON);
     const wa = m.find((x) => x.channel === 'whatsapp')!;

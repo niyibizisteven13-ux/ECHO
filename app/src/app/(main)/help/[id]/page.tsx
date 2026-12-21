@@ -52,7 +52,7 @@ function Split({ price }: { price: number }) {
   return (
     <details>
       <summary className="n-note">How it splits</summary>
-      <dl className="h-split"><dt>Helper gets</dt><dd>{rwf(s.payout)}</dd><dt>Echo fee</dt><dd>{rwf(s.fee)}</dd><dt>You pay</dt><dd>{rwf(s.price)}</dd></dl>
+      <dl className="h-split"><dt>Helper gets</dt><dd>{rwf(s.payout)}</dd><dt>Tornship fee</dt><dd>{rwf(s.fee)}</dd><dt>You pay</dt><dd>{rwf(s.price)}</dd></dl>
     </details>
   );
 }
@@ -79,7 +79,7 @@ function State({ r, side, run }: { r: HelpRequest; side: Side; run: (s: ReturnTy
         <Practice />
       </Big>
     );
-    if (r.status === 'paid') return <Big icon="wrench" title="Work started"><p className="n-note"><Icon name="lock" size={16} />Echo holds {rwf(r.price!)} until you confirm.</p></Big>;
+    if (r.status === 'paid') return <Big icon="wrench" title="Work started"><p className="n-note"><Icon name="lock" size={16} />Tornship holds {rwf(r.price!)} until you confirm.</p></Big>;
     return (
       <Big icon="check" title="Work done?">
         <button type="button" className="n-post" onClick={() => run(confirm(r, now()))}><Icon name="check" size={20} />Confirm</button>
@@ -92,7 +92,7 @@ function State({ r, side, run }: { r: HelpRequest; side: Side; run: (s: ReturnTy
     <Big icon="tag" title="Set your price">
       <p className="n-note">{r.ask}</p>
       <input className="n-text h-price" inputMode="numeric" value={price} aria-label="Price in RWF" onChange={(e) => setP(e.target.value.replace(/\D/g, '').slice(0, 6))} />
-      {n > 0 && <p className="n-note">You get {rwf(split(n).payout)} · Echo fee {rwf(split(n).fee)}</p>}
+      {n > 0 && <p className="n-note">You get {rwf(split(n).payout)} · Tornship fee {rwf(split(n).fee)}</p>}
       <button type="button" className="n-post" disabled={!n} onClick={() => run(setPrice(r, n, now()))}><Icon name="send" size={20} />Send price</button>
       <button type="button" className="j-back" onClick={() => run(decline(r, now()))}>Decline</button>
     </Big>
@@ -132,7 +132,7 @@ function Chat({ r, side }: { r: HelpRequest; side: Side }) {
         </form>
       )}
       {err && <p className="n-err" role="alert">{err}</p>}
-      <p className="n-note"><Icon name="chat" size={16} />Echo&apos;s bot passes messages by WhatsApp or email. Numbers stay hidden.</p>
+      <p className="n-note"><Icon name="chat" size={16} />Tornship&apos;s bot passes messages by WhatsApp or email. Numbers stay hidden.</p>
     </section>
   );
 }

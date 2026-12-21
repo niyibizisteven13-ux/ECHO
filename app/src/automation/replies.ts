@@ -24,11 +24,11 @@ export function quickReply(text: string, ask: QueuedAction | null, appUrl?: stri
   const base = appUrl && /^https:\/\//.test(appUrl) ? appUrl.replace(/\/$/, '') : '';
   if (ask.template === 'metoo_checkin') {
     if (/^[1-5]$/.test(t)) return `Thank you: ${t} of 5 for "${title}". Want to back a fix? Reply INVEST.`;
-    if (t === 'invest') return `Good. Open "${title}" in Echo and tap Invest${base ? `: ${base}/invest/${ask.postId}` : '.'} Agree terms in writing before any money moves.`;
+    if (t === 'invest') return `Good. Open "${title}" in Tornship and tap Invest${base ? `: ${base}/invest/${ask.postId}` : '.'} Agree terms in writing before any money moves.`;
   }
   if (ask.template === 'invest_check') {
     if (t === 'yes') return 'Good. Agree terms in writing, meet in person, and pay in parts as work is done.';
-    if (t === 'no') return `Thanks for telling us. Founders can be slow. Other pitches are on Echo${base ? `: ${base}/discover` : '.'}`;
+    if (t === 'no') return `Thanks for telling us. Founders can be slow. Other pitches are on Tornship${base ? `: ${base}/discover` : '.'}`;
     if (t === 'help') return 'Ask your question here and Oasis will answer. Never send money before you meet and agree in writing.';
   }
   return null;

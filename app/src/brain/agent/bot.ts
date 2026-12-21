@@ -15,7 +15,7 @@ export async function botAnswer(text: string, model: AgentModel | null, kit: Jso
   const r = parseResult(text);
   if (r) {
     // Solve progress lives in the app for now, so the bot counts it and links back to add it with one tap.
-    return [`Got it: ${resultText(r)}.`, base ? `Add it to your project here: ${base}/solve` : 'Open Echo and tell Oasis the same words to add it.', 'Oasis is AI and can be wrong.'].join('\n');
+    return [`Got it: ${resultText(r)}.`, base ? `Add it to your project here: ${base}/solve` : 'Open Tornship and tell Oasis the same words to add it.', 'Oasis is AI and can be wrong.'].join('\n');
   }
   const res = await runAgent([{ role: 'user', text }], EMPTY, model, kit);
   if (!res.ok) return res.message;

@@ -3,7 +3,7 @@
  * once the solver confirms the work. Whole Rwandan francs only (RWF has no cents).
  * Practice until the owner connects a licensed payment company: no money moves.
  */
-export const FEE_RATE = 0.1; // Echo's share. Owner decision; change here and in 0004_paid_help.sql.
+export const FEE_RATE = 0.1; // Tornship's share. Owner decision; change here and in 0004_paid_help.sql.
 export const MIN_PRICE = 500;
 export const MAX_PRICE = 500_000;
 

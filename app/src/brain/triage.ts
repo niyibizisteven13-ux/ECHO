@@ -43,10 +43,10 @@ export function triage(input: Problem): Triage {
   const base = { path, model, problem };
 
   if (EMERGENCY.test(raw)) {
-    return { ...base, ok: false, block: 'emergency', message: 'This sounds urgent. If someone is in danger, call 112 (Rwanda emergency) now. Echo is not an emergency service.' };
+    return { ...base, ok: false, block: 'emergency', message: 'This sounds urgent. If someone is in danger, call 112 (Rwanda emergency) now. Tornship is not an emergency service.' };
   }
   if (hasPhone(raw)) {
-    return { ...base, ok: false, block: 'phone', message: 'Please remove the phone number. Echo never stores phone numbers.' };
+    return { ...base, ok: false, block: 'phone', message: 'Please remove the phone number. Tornship never stores phone numbers.' };
   }
   if (problem.title.length < 5 || problem.title.split(/\s+/).length < 2) {
     return { ...base, ok: false, block: 'too_short', message: 'Say a little more: who has the problem, and what happens?' };

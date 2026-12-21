@@ -43,7 +43,7 @@ describe('one thing per screen', () => {
   it('no replies adds one more group to post in', () => {
     expect(kind(quiet(start()))).toBe('share2');
   });
-  it('Sell carries Build in Claude and ChatGPT, which build only through the Echo connector', () => {
+  it('Sell carries Build in Claude and ChatGPT, which build only through the Tornship connector', () => {
     let s = start();
     for (let i = 0; i < 3; i++) s = answer(s, 'yes');
     const st = oneStep(s, p);
@@ -53,7 +53,7 @@ describe('one thing per screen', () => {
     expect(c?.href).toMatch(/^https:\/\/claude\.ai\/new\?q=/);
     expect(g?.href).toMatch(/^https:\/\/chatgpt\.com\/\?q=/);
     const ask = decodeURIComponent(c!.href!.split('q=')[1]);
-    expect(ask).toMatch(/^Use the Echo connector to build this: E1\./);
+    expect(ask).toMatch(/^Use the Tornship connector to build this: E1\./);
     const b = decodeBrief(ask);
     expect(b?.title).toBe(p.title);
   });

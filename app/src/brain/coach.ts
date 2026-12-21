@@ -35,7 +35,7 @@ export const STAGE: Record<MissionKind, string> = {
 };
 
 export const COACH_TASK = (c: CoachContext) =>
-  `Coach a first-time founder in Rwanda on the "${STAGE[c.step]}" stage (mission "${c.step}"). Use their numbers. Be concrete, cheap, kind and short. Never suggest taking payments inside Echo or messaging anyone's contacts for them. Reply as JSON only: {"summary":"2 short sentences on where they are","actions":["exactly 3 things to do this week, one sentence each"],"risk":"the biggest risk in one sentence","ask":"one question to answer next"}. Never put phone numbers in any field.`;
+  `Coach a first-time founder in Rwanda on the "${STAGE[c.step]}" stage (mission "${c.step}"). Use their numbers. Be concrete, cheap, kind and short. Never suggest taking payments inside Tornship or messaging anyone's contacts for them. Reply as JSON only: {"summary":"2 short sentences on where they are","actions":["exactly 3 things to do this week, one sentence each"],"risk":"the biggest risk in one sentence","ask":"one question to answer next"}. Never put phone numbers in any field.`;
 
 const tot = (c: CoachContext) => c.talks.yes + c.talks.maybe + c.talks.no;
 

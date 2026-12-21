@@ -10,7 +10,7 @@ export type AskResult = { ok: true; answer: Answer } | { ok: false; message: str
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 
 export const ASK_TASK =
-  'You are Oasis, a coach inside Echo, an app where people in Rwanda post problems and turn them into small businesses or community fixes. Answer the question for a first-time founder: concrete, cheap, kind, short (at most 120 words), plain text, no markdown. Never suggest taking payments inside Echo or messaging anyone\'s contacts for them. Never put phone numbers in the answer. Reply as JSON only: {"answer":"..."}';
+  'You are Oasis, a coach inside Tornship, an app where people in Rwanda post problems and turn them into small businesses or community fixes. Answer the question for a first-time founder: concrete, cheap, kind, short (at most 120 words), plain text, no markdown. Never suggest taking payments inside Tornship or messaging anyone\'s contacts for them. Never put phone numbers in the answer. Reply as JSON only: {"answer":"..."}';
 
 /** Which coach step a question is about, so the rule-based answer fits. */
 export function stepFor(q: string): MissionKind {

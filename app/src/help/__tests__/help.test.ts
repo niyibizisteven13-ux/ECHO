@@ -94,11 +94,11 @@ describe('bot messages', () => {
 
 describe('relay', () => {
   it('reply addresses round-trip', () => {
-    expect(parseReplyTo('Echo <' + replyAddress('h-abc123', 'echo.rw') + '>')).toBe('h-abc123');
+    expect(parseReplyTo('Tornship <' + replyAddress('h-abc123', 'echo.rw') + '>')).toBe('h-abc123');
     expect(parseReplyTo('someone@echo.rw')).toBeNull();
   });
   it('keeps only the new words of an email reply', () => {
-    expect(cleanReply('Yes, Tuesday works.\n\nOn Mon, 1 Dec 2026, Echo wrote:\n> old text')).toBe('Yes, Tuesday works.');
+    expect(cleanReply('Yes, Tuesday works.\n\nOn Mon, 1 Dec 2026, Tornship wrote:\n> old text')).toBe('Yes, Tuesday works.');
     expect(cleanReply('ok\n> quoted\nthanks')).toBe('ok\nthanks');
   });
   it('routes WhatsApp: STOP, open chat, or new problem', () => {

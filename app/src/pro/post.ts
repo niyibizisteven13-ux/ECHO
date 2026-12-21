@@ -40,7 +40,7 @@ export function makeLinkPost(d: LinkDraft, by: Poster, now = Date.now()): LinkPo
   if (title.length > TITLE_MAX) return { ok: false, message: `Keep the title under ${TITLE_MAX} letters.`, field: 'title' };
   if (text.length > TEXT_MAX) return { ok: false, message: `Keep the words under ${TEXT_MAX} letters.`, field: 'text' };
   for (const [field, v] of [['title', title], ['text', text], ['area', area]] as const) {
-    if (hasPhone(v) || EMAIL.test(v)) return { ok: false, message: 'Remove phone numbers and emails. Echo never shows them.', field };
+    if (hasPhone(v) || EMAIL.test(v)) return { ok: false, message: 'Remove phone numbers and emails. Tornship never shows them.', field };
   }
   const auto = autoCheck(`${title} ${text}`);
   if (!auto.ok) return { ok: false, message: auto.message, field: 'text' };

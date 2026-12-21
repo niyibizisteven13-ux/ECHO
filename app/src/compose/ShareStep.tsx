@@ -74,10 +74,10 @@ export function ShareStep({ d, set, onBack, onDone }: {
     const url = d.link.trim();
     const credit = d.credit && canCredit;
     if (credit && url && !/^https:\/\/[^\s]+$/.test(url)) { setErr('Link must start with https://'); return; }
-    if (d.pitch && hasPhone(`${d.uses} ${d.proof}`)) { setErr('Please remove phone numbers. Echo never stores them.'); return; }
+    if (d.pitch && hasPhone(`${d.uses} ${d.proof}`)) { setErr('Please remove phone numbers. Tornship never stores them.'); return; }
     if (photo && !final) { setErr('One moment, the photo is still being made.'); return; }
     if (d.mode === 'article' && d.body.trim().length < ARTICLE_MIN) { setErr('Write a little more in the article.'); return; }
-    if (d.mode === 'article' && (hasPhone(d.body) || /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(d.body))) { setErr('Remove phone numbers and emails from the article. Echo never shows them.'); return; }
+    if (d.mode === 'article' && (hasPhone(d.body) || /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(d.body))) { setErr('Remove phone numbers and emails from the article. Tornship never shows them.'); return; }
     if (d.mode === 'link' && !link?.embed && !link?.doc) { setErr('Use one public video or post link, or a document link.'); return; }
     const pitched = d.pitch ? {
       ask: needs.includes('money') ? Math.min(50000000, Math.max(0, Math.round(+d.ask.replace(/\D/g, '') || 0))) : 0,

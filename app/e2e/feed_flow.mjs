@@ -51,7 +51,7 @@ if (!cmds.some((c) => c.startsWith('playVideo bbbbbbbbbb2'))) fail('second video
 const ph = pg.locator('.m-ph').first();
 await ph.scrollIntoViewIfNeeded();
 const box = await ph.boundingBox();
-if (Math.abs(box.width / box.height - 1.91) > 0.05) fail('wide photo not shown at 1.91:1 (the widest Echo shows): ' + box.width / box.height);
+if (Math.abs(box.width / box.height - 1.91) > 0.05) fail('wide photo not shown at 1.91:1 (the widest Tornship shows): ' + box.width / box.height);
 
 // Autoplay Off: nothing plays.
 await pg.evaluate(() => localStorage.setItem('echo:autoplay', 'off'));

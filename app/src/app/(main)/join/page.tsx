@@ -81,7 +81,7 @@ export default function Join() {
           {err && <p className="n-err" role="alert">{err}</p>}
           <button type="submit" className="n-post" disabled={!reach.trim()}>{onlyReach ? <><Icon name="check" size={20} />Save</> : <>Next<Icon name="chev" size={20} /></>}</button>
           {!onlyReach && <button type="button" className="j-back" onClick={() => { setErr(''); setStep('name'); }}><Icon name="back" size={18} />Back</button>}
-          <p className="n-note" id="j-why"><Icon name="shield" size={16} />Only Echo&apos;s bot uses it, to tell you about replies and offers. Never shown. Reply STOP to end.</p>
+          <p className="n-note" id="j-why"><Icon name="shield" size={16} />Only Tornship&apos;s bot uses it, to tell you about replies and offers. Never shown. Reply STOP to end.</p>
         </form>
       )}
       {step === 'follow' && (

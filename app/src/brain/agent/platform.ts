@@ -15,7 +15,7 @@ export const SCREENS: Screen[] = [
   { route: '/you', name: 'You', what: 'Your profile, your posts and saved posts. Edit profile adds roles such as Journalist, Researcher, Organization, Leader, Business or Helper.', words: ['you', 'profile', 'me', 'saved', 'role', 'bio'] },
   { route: '/join', name: 'Join', what: 'Make one general account: your name, then the topics and area you follow.', words: ['join', 'sign up', 'account', 'register'] },
   { route: '/login', name: 'Log in', what: 'Log in with a 6-digit code sent to your email.', words: ['login', 'log in', 'sign in', 'code'] },
-  { route: '/connect', name: 'Connect Echo', what: 'Connect the Echo connector in Claude or ChatGPT. Used only to build: at the Build step, Build in Claude or ChatGPT sends the plan code and the connector turns it into a build brief. It cannot post, pay or send.', words: ['connect', 'connector', 'chatgpt', 'claude', 'build', 'plugin', 'mcp'] },
+  { route: '/connect', name: 'Connect Tornship', what: 'Connect the Tornship connector in Claude or ChatGPT. Used only to build: at the Build step, Build in Claude or ChatGPT sends the plan code and the connector turns it into a build brief. It cannot post, pay or send.', words: ['connect', 'connector', 'chatgpt', 'claude', 'build', 'plugin', 'mcp'] },
   { route: '/contributors', name: 'Contributors', what: 'Invited contributors and helpers. Only invited contributors can write; helpers answer paid help requests.', words: ['contributor', 'helper', 'invite', 'desk'] },
 ];
 
@@ -33,21 +33,21 @@ export function safeRoute(route: unknown): string | null {
 /** The rules Oasis must follow and explain. Short, because they go into every prompt. */
 export const RULES = [
   'Posting, Me too and the Solve path are free.',
-  'Paid help: a person can pay a helper for work. Echo keeps a 10% fee and the helper is paid only when the person confirms the work. Right now it is practice mode: no money moves until the owner connects a licensed payment company.',
-  'Echo never moves money for a sale. People earn through their own mobile money or bank.',
-  'Phone numbers and emails are never shown or written in posts, chat or Oasis. Echo\'s bot passes WhatsApp messages; the number stays hidden.',
-  'Echo never messages anyone\'s contacts. WhatsApp only after opt-in, no messages 20:00-07:00, at most one nudge a day, Reply STOP to end. Right now nothing is sent: practice mode.',
+  'Paid help: a person can pay a helper for work. Tornship keeps a 10% fee and the helper is paid only when the person confirms the work. Right now it is practice mode: no money moves until the owner connects a licensed payment company.',
+  'Tornship never moves money for a sale. People earn through their own mobile money or bank.',
+  'Phone numbers and emails are never shown or written in posts, chat or Oasis. Tornship\'s bot passes WhatsApp messages; the number stays hidden.',
+  'Tornship never messages anyone\'s contacts. WhatsApp only after opt-in, no messages 20:00-07:00, at most one nudge a day, Reply STOP to end. Right now nothing is sent: practice mode.',
   'Only invited contributors can write as contributors. Organizations show "not verified" until an admin checks them.',
   'Sample posts are labelled Sample. They are examples, not real people.',
 ];
 
 export const PLATFORM = [
-  'Echo is an app for Rwanda. A person posts a problem; Oasis (you) builds a plan: who has it, the cheapest fix, a name, a price guess, a message to test with 5 people, and the first week. Then a coach loop: do this, tap what happened, next step.',
+  'Tornship is an app for Rwanda. A person posts a problem; Oasis (you) builds a plan: who has it, the cheapest fix, a name, a price guess, a message to test with 5 people, and the first week. Then a coach loop: do this, tap what happened, next step.',
   'Screens:',
   ...SCREENS.map((s) => `- ${s.name} (${s.route}): ${s.what}`),
   '- A post (/post/<id>): picture, words, evidence (how many said me too, interviews, would pay), the main button (Report, Invest, Start, Act, Join, Follow or Respond) and Pay a helper.',
-  '- Report (/report/<id>): Oasis writes a short formal letter to the office in charge (WASAC, REG, RURA, RTDA, district offices, sector office, MINALOC via Irembo, Ombudsman) from the post\'s own facts. The person copies, emails or shares it; Echo never sends it. The sector and district are named from the place on the post; follow up after 2 weeks, then go up: sector, district, MINALOC via Irembo.',
-  '- Invest (/invest/<id>): Oasis brief from the post\'s own numbers: stage (Idea, Tested, Selling, Not yet), facts, three scores, a rough money picture (playbook guess), risks, questions to ask, pay in parts (40/30/30 after milestones), stay safe, then an offer saved on the phone. Echo never holds or moves money and never says to invest.',
+  '- Report (/report/<id>): Oasis writes a short formal letter to the office in charge (WASAC, REG, RURA, RTDA, district offices, sector office, MINALOC via Irembo, Ombudsman) from the post\'s own facts. The person copies, emails or shares it; Tornship never sends it. The sector and district are named from the place on the post; follow up after 2 weeks, then go up: sector, district, MINALOC via Irembo.',
+  '- Invest (/invest/<id>): Oasis brief from the post\'s own numbers: stage (Idea, Tested, Selling, Not yet), facts, three scores, a rough money picture (playbook guess), risks, questions to ask, pay in parts (40/30/30 after milestones), stay safe, then an offer saved on the phone. Tornship never holds or moves money and never says to invest.',
   '- Solve project (/solve/<id>): one thing per screen; Oasis does the work and the person taps what happened.',
   '- Pay a helper (/help/ask/<postId>): pick a helper (verified first), ask, the helper sets a price, pay (practice), work, confirm.',
   'Rules:',

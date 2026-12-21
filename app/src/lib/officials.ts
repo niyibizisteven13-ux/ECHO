@@ -92,7 +92,7 @@ export function buildLetter(p: StoredProblem, office: Office, ev: Evidence, send
   const copy = office.id !== 'sector' && pl.sector ? `The Executive Secretary, ${pl.sector} Sector` : office.id !== 'district' && office.id !== 'sector' && pl.district ? `The Executive Secretary, ${pl.district} District` : '';
   const subject = `Request for action: ${p.title.replace(/[.!]+$/, '')}`;
   const facts: string[] = [];
-  if (ev.affected > 0) facts.push(`${ev.affected} ${ev.affected === 1 ? 'person has' : 'people have'} confirmed they face this problem on Echo.`);
+  if (ev.affected > 0) facts.push(`${ev.affected} ${ev.affected === 1 ? 'person has' : 'people have'} confirmed they face this problem on Tornship.`);
   const often = FREQ[ev.frequency];
   if (often) facts.push(`It happens ${often}.`);
   if (ev.alternative) facts.push(`What people do now: ${ev.alternative.replace(/\.$/, '')}.`);

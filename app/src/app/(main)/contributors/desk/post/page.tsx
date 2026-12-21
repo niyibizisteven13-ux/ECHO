@@ -162,8 +162,8 @@ export default function ProPost() {
 function Shared({ p, onAgain }: { p: StoredProblem; onAgain: () => void }) {
   const url = typeof location === 'undefined' ? '' : `${location.origin}/post/${p.id}`;
   const out = () => {
-    const text = `${p.title} — on Echo`;
-    if (navigator.share) { navigator.share({ title: 'Echo', text, url }).catch(() => {}); return; }
+    const text = `${p.title} — on Tornship`;
+    if (navigator.share) { navigator.share({ title: 'Tornship', text, url }).catch(() => {}); return; }
     window.open('https://wa.me/?text=' + encodeURIComponent(`${text} ${url}`), '_blank', 'noopener,noreferrer');
   };
   return (

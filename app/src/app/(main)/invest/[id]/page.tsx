@@ -61,7 +61,7 @@ function Invest({ p }: { p: StoredProblem }) {
         <h2 id="iv-know">What we know</h2>
         <ul className="iv-list">{b.facts.map((f) => <li key={f}>{f}</li>)}</ul>
         <div className="iv-scores">{score('Problem is real', b.scores.problem)}{score('People would pay', b.scores.business)}{score('Fix works', b.scores.solution)}</div>
-        <p className="iv-muted">Source: this post&apos;s own numbers on Echo.</p>
+        <p className="iv-muted">Source: this post&apos;s own numbers on Tornship.</p>
       </section>
 
       {b.money && (
@@ -95,12 +95,12 @@ function Invest({ p }: { p: StoredProblem }) {
       <section className="iv-sec iv-offer" aria-labelledby="iv-off">
         <h2 id="iv-off">Make an offer</h2>
         {saved ? (
-          <ul className="iv-ticks" aria-label="What Echo does next">
+          <ul className="iv-ticks" aria-label="What Tornship does next">
             <li><Icon name="check" size={16} />Offer saved</li>
-            <li><Icon name="check" size={16} />Echo&apos;s bot tells the founder</li>
+            <li><Icon name="check" size={16} />Tornship&apos;s bot tells the founder</li>
             <li><Icon name="check" size={16} />Bot checks with you in 3 days</li>
             {!contact && <li><Link href="/join">Add WhatsApp or email for replies</Link></li>}
-            <li className="iv-muted">Practice: nothing is sent until Echo&apos;s WhatsApp and email are live.</li>
+            <li className="iv-muted">Practice: nothing is sent until Tornship&apos;s WhatsApp and email are live.</li>
           </ul>
         ) : <OfferForm p={p} onDone={() => setSaved(true)} />}
         {offers.length > 0 && <p className="iv-muted">{offers.length} {offers.length === 1 ? 'offer' : 'offers'} from this phone</p>}

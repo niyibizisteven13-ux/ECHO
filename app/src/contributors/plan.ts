@@ -6,7 +6,7 @@ interface Tpl { role: RoleId; title: string; task: (p: Problem, who: string) => 
 
 const T: Record<RoleId, Tpl> = {
   researcher: { role: 'researcher', title: 'Customer research', task: (_p, who) => `Find where ${who.toLowerCase()} are and what they do today about this problem`, deliverable: 'One page: who, where, what they do now', days: 4, hours: 4 },
-  interviewer: { role: 'interviewer', title: 'Five interviews', task: (_p, who) => `Interview five of the ${who.toLowerCase()} who have this problem`, deliverable: 'Five short interviews using Echo questions', days: 5, hours: 6 },
+  interviewer: { role: 'interviewer', title: 'Five interviews', task: (_p, who) => `Interview five of the ${who.toLowerCase()} who have this problem`, deliverable: 'Five short interviews using Tornship questions', days: 5, hours: 6 },
   business: { role: 'business', title: 'Price and cost check', task: () => 'Check what customers pay today and what it costs to serve them', deliverable: 'A price, a cost and a one-line verdict', days: 5, hours: 3 },
   sector: { role: 'sector', title: 'Sector review', task: (p) => `Say what already exists for "${p.title.slice(0, 60)}" and what is missing`, deliverable: 'List of existing options and gaps', days: 4, hours: 3 },
   designer: { role: 'designer', title: 'Name and look', task: () => 'Make a simple name, logo and one order screen', deliverable: 'Logo and one screen as images', days: 5, hours: 5 },

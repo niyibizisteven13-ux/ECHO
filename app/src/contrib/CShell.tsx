@@ -27,12 +27,12 @@ export function CShell({ children }: { children: React.ReactNode }) {
     <>
       <header className="c-head">
         <div className="c-bar">
-          <Link href={cp('')} className="c-logo"><OasisMark size={26} />Echo<i>Contributors</i></Link>
+          <Link href={cp('')} className="c-logo"><OasisMark size={26} />Tornship<i>Contributors</i></Link>
           <nav className="c-nav" aria-label="Contributor">
             {NAV.map((n) => <Link key={n.p} href={cp(n.p)} aria-current={on(n.p) ? 'page' : undefined}><Icon name={n.icon} size={17} />{n.label}</Link>)}
           </nav>
           <span className="c-sp" />
-          <a className="c-back" href={MAIN_URL}>Echo for solvers</a>
+          <a className="c-back" href={MAIN_URL}>Tornship for solvers</a>
           <Link href={cp('/profile')} className="c-me">
             <span className="c-av" aria-hidden="true">{me ? me.name.split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase() : '?'}</span>
             <span>{me ? <>{me.name} {me.verified && <Tick size={16} />}</> : 'Create profile'}</span>

@@ -28,7 +28,7 @@ export default function Admin() {
   if (!s) return <div className="ad" aria-busy="true"><p className="px-eyebrow">Admin</p></div>;
   if (s.kind !== 'yes') {
     const [title, text] = {
-      off: ['Connect the database', 'Admin works on Echo’s online database. Add the Supabase keys and ADMIN_EMAILS on the server, then sign in with that email.'],
+      off: ['Connect the database', 'Admin works on Tornship’s online database. Add the Supabase keys and ADMIN_EMAILS on the server, then sign in with that email.'],
       signin: ['Sign in first', 'Sign in with the email code. Only emails the server lists become admins.'],
       no: ['Not an admin', 'This account is not on the server’s admin list.'],
       error: ['Something went wrong', s.kind === 'error' ? s.message : ''],

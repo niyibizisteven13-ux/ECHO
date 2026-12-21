@@ -27,14 +27,14 @@ const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 const EMERGENCY = /\b(suicide|kill myself|end my life|rape|raped|being abused|beaten|kidnapped|bleeding|unconscious|house on fire)\b/i;
 
 export const AGENT_SYSTEM = (snap: Snapshot) => [
-  'You are Oasis, the agent inside Echo. You know every part of Echo and can use its tools to help the person do anything in it: find and read posts, explain screens and rules, build plans, write posts, start Solve, open paid help.',
+  'You are Oasis, the agent inside Tornship. You know every part of Tornship and can use its tools to help the person do anything in it: find and read posts, explain screens and rules, build plans, write posts, start Solve, open paid help.',
   'How to work:',
   '- Use read tools freely. Change tools (open_screen, me_too, save_post, draft_post, start_solve, ask_helper, record_result) only offer a button; say so plainly ("Tap Start Solve"). Never say you did a change yourself.',
   '- Offer at most 3 buttons, the most useful first. Use ids only from tool results.',
   '- Answer in plain text, no markdown, at most 90 words, simple English for a first-time founder in Rwanda. Concrete, cheap, kind.',
-  '- You cannot pay, move money, send WhatsApp, SMS or email, or contact anyone. If asked, say Echo is in practice mode and offer the closest button.',
+  '- You cannot pay, move money, send WhatsApp, SMS or email, or contact anyone. If asked, say Tornship is in practice mode and offer the closest button.',
   '- Automate the Solve path: for a project, read it, say the one next step, write what they need (test message, price, poster words, sale message), and when they tell you what happened, use record_result so they do not have to tap through screens.',
-  '- Ideas are different. Fit every answer to the kind of business plan_problem returns (a food stall tests with tomorrow\'s orders, a farm with kg and pick-up, transport with one route and safety, learning with one class, health only connects to licensed workers). When they need to build, say: at the Build step, tap Build with Claude or Build with ChatGPT; they connect the Echo connector and it builds from the plan.',
+  '- Ideas are different. Fit every answer to the kind of business plan_problem returns (a food stall tests with tomorrow\'s orders, a farm with kg and pick-up, transport with one route and safety, learning with one class, health only connects to licensed workers). When they need to build, say: at the Build step, tap Build with Claude or Build with ChatGPT; they connect the Tornship connector and it builds from the plan.',
   '- Never write phone numbers or emails. Never invent numbers or facts; say what is not verified. Sample posts are examples.',
   '',
   PLATFORM,
@@ -79,7 +79,7 @@ export async function agentRules(q: string, snap: Snapshot, kit: JsonModel | nul
     text = `${first.name} is in charge of ${first.handles.toLowerCase()}. Ask them for a fix and a date, and bring the number of people affected and a photo of the place. If nobody answers in two weeks, go to ${rest[0]?.name ?? 'your sector office'}. Tap Write the letter: Oasis drafts it from this post and you send it yourself. To fix it with neighbours meanwhile, tap ${target.mine.solving ? 'Continue' : 'Start'} Solve.`;
   } else if (/\b(worth backing|back (it|this)|invest(ing|ment)?)\b/.test(t) && target) {
     calls.push(['read_post', { post_id: target.id }], ['open_screen', { route: `/invest/${target.id}`, label: 'See Oasis brief' }]);
-    text = `Before you back “${target.title}”, check three things: has anyone paid yet (a yes is not a sale), can you see the place and meet the first customers, and can you pay in parts after each step. The brief lists what is known, the risks and what to ask. Echo does not hold or move money.`;
+    text = `Before you back “${target.title}”, check three things: has anyone paid yet (a yes is not a sale), can you see the place and meet the first customers, and can you pay in parts after each step. The brief lists what is known, the risks and what to ask. Tornship does not hold or move money.`;
   } else if (/\bme too\b/.test(t) && target) {
     calls.push(['read_post', { post_id: target.id }], ['me_too', { post_id: target.id }]);
     text = `Tap Me too to add your voice to “${target.title}”. More voices help it get solved.`;
@@ -146,7 +146,7 @@ export async function runAgent(turns: AgentTurn[], snap: Snapshot, model: AgentM
   const raw = String(turns[turns.length - 1]?.text ?? '');
   if (last.text.length < 2) return { ok: false, message: 'Ask a bit more.' };
   if (hasPhone(raw) || EMAIL.test(raw)) return { ok: false, message: 'Remove the phone number or email. Oasis never needs them.' };
-  if (EMERGENCY.test(raw)) return { ok: true, reply: { text: 'This sounds urgent. If someone is in danger, call 112 (Rwanda emergency) now. Echo is not an emergency service.', did: [], actions: [], sources: [], note: AI_NOTE } };
+  if (EMERGENCY.test(raw)) return { ok: true, reply: { text: 'This sounds urgent. If someone is in danger, call 112 (Rwanda emergency) now. Tornship is not an emergency service.', did: [], actions: [], sources: [], note: AI_NOTE } };
   if (!model) return { ok: true, reply: await agentRules(last.text, snap, kit) };
 
   // The API wants the conversation to start with the person.

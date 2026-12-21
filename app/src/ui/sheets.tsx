@@ -115,8 +115,8 @@ export function TickSheet({ onClose }: { onClose: () => void }) {
   const row = (t: string, d: string) => <div className="e-row" style={{ display: 'block', padding: '12px 0' }}><b style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Tick size={18} />{t}</b><p className="e-p" style={{ marginTop: 4 }}>{d}</p></div>;
   return (
     <Sheet title="What the blue tick means" onClose={onClose}>
-      {row('Verified person', 'A person at Echo checked their documents against their profile. Contributors cannot give themselves the tick.')}
-      {row('Verified source', 'Echo confirmed who runs this organization, publication or account.')}
+      {row('Verified person', 'A person at Tornship checked their documents against their profile. Contributors cannot give themselves the tick.')}
+      {row('Verified source', 'Tornship confirmed who runs this organization, publication or account.')}
       {row('Verified problem', 'Many affected people confirmed it and the evidence is strong. It is not about popularity.')}
       <p className="e-p" style={{ marginTop: 10, fontSize: 13 }}>Posts marked Sample are examples. No sample carries a real verification.</p>
     </Sheet>
@@ -133,7 +133,7 @@ export function OfferForm({ p, onDone }: { p: StoredProblem; onDone: () => void 
   const [note, setNote] = useState('');
   const [err, setErr] = useState('');
   const submit = () => {
-    if (hasPhone(note) || /\S+@\S+\.\S+/.test(note)) { setErr('Please remove phone numbers and emails. Echo never stores them.'); return; }
+    if (hasPhone(note) || /\S+@\S+\.\S+/.test(note)) { setErr('Please remove phone numbers and emails. Tornship never stores them.'); return; }
     const o = { kind, amount: kind === 'money' ? Math.min(50000000, +amount || 0) || undefined : undefined, note: note.trim().slice(0, 200) || undefined, at: Date.now() };
     addOffer(p.id, o);
     // Echo's bot tells the founder and checks back with the backer. Neither side needs the other's number.

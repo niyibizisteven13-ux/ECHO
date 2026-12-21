@@ -74,7 +74,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="e-app">
       <OfflineNote />
       <aside className="e-rail" aria-label={t('nav.main')}>
-        <Link href="/" className="e-brand"><EchoMark size={30} /><span className="e-rlt">Echo</span></Link>
+        <Link href="/" className="e-brand"><EchoMark size={30} /><span className="e-rlt">Tornship</span></Link>
         {TABS.map((tab) => (
           <Link key={tab.href} href={tab.href} className={'e-rl' + (tab.plus ? ' plus' : '')} title={t(tab.label)} aria-current={isOn(path, tab.href) ? 'page' : undefined}><Icon name={tab.icon} size={24} /><span className="e-rlt">{t(tab.label)}</span></Link>
         ))}

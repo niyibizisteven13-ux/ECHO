@@ -59,7 +59,7 @@ export default function AskHelper() {
       {err && <p className="n-err" role="alert">{err}</p>}
       <button type="submit" className="n-post" disabled={ask.trim().length < 8}><Icon name="send" size={20} />Send</button>
       <button type="button" className="j-back" onClick={() => setWho(null)}><Icon name="back" size={18} />Back</button>
-      <p className="n-note"><Icon name="money" size={16} />Price comes next. Echo holds the money until you confirm.</p>
+      <p className="n-note"><Icon name="money" size={16} />Price comes next. Tornship holds the money until you confirm.</p>
     </form>
   );
 }
