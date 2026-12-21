@@ -4,9 +4,12 @@ import { parseLink, PLATFORM_NAME } from '@/lib/embed';
 import { parseDoc } from '@/lib/doc';
 import { ARTICLE_MAX, ARTICLE_MIN, readMinutes } from '@/lib/article';
 import type { Draft } from '@/lib/draft';
-import { EmbedPlayer } from '@/ui/Embed';
+import dynamic from 'next/dynamic';
 import { DocCard } from '@/ui/Post';
 import { Icon } from '@/ui/Icon';
+
+/** The player loads only once a link is pasted. */
+const EmbedPlayer = dynamic(() => import('@/ui/Embed').then((m) => m.EmbedPlayer), { ssr: false });
 
 /** What a pasted link is: a video or post from another app, a document, or nothing Echo can show. */
 export function readLink(url: string, ratio?: number) {

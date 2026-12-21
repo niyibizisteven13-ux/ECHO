@@ -16,7 +16,7 @@ import dynamic from 'next/dynamic';
 import { OasisMark } from '@/solve/OasisMark';
 import { Icon } from './Icon';
 import { Media } from './Media';
-import { EmbedSource } from './Embed';
+import { EmbedSource } from './EmbedStill';
 import { ArticleBody } from './Post';
 import { CommentsSheet, useCommentCount } from './Comments';
 import { recordLine, reportedIds } from '@/lib/safety';

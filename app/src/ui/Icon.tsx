@@ -76,6 +76,8 @@ const PATHS: Record<string, ReactNode> = {
   stop: <><circle cx="12" cy="12" r="9" /><path d="M8 8l8 8" /></>,
   copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></>,
   send: P('M4 12 20 4l-6 16-3-7z'),
+  sound: P('M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'),
+  muted: P('M4 9v6h4l5 4V5L8 9zM16 9.5l5 5M21 9.5l-5 5'),
   play: <><circle cx="12" cy="12" r="9" /><path d="M10 8.5v7l6-3.5z" /></>,
   quote: P('M5 6h14v10H9l-4 4zM9 10h6M9 13h4'),
   alert: <><path d="M12 3 2 20h20z" /><path d="M12 10v4M12 17.5v.01" /></>,
