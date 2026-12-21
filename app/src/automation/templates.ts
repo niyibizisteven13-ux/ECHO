@@ -20,6 +20,9 @@ const T: Record<Template, string> = {
   help_payout: 'Confirmed. {payout} is on its way to you.',
   help_relay: '{from}: {text}\n\nReply here to answer.',
   oasis_reply: '{text}',
+  metoo_checkin: 'You said Me too on "{title}". How much does it affect you? Reply 1 (a little) to 5 (a lot). Want to back a fix? Reply INVEST.',
+  invest_offer: 'New offer on your pitch "{title}": {offer}. Reply here to answer. Echo passes it on; numbers stay private.',
+  invest_check: 'Did the founder of "{title}" answer your offer? Reply YES, NO or HELP. Agree terms in writing first.',
 };
 
 export function render(t: Template, vars: Record<string, string | number>): string {

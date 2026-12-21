@@ -7,11 +7,14 @@ import { Icon, type IconName } from './Icon';
 import dynamic from 'next/dynamic';
 import { OasisFab } from './OasisFab';
 import { OfflineNote } from './Offline';
+import { useLocal } from '@/lib/bus';
 import { useT } from '@/i18n';
 import type { Key } from '@/i18n/en';
 
 /** Oasis's panel downloads only when someone opens it, so every screen starts lighter. */
 const OasisSheet = dynamic(() => import('./Oasis').then((m) => m.OasisSheet), { ssr: false });
+/** Keyboard shortcuts download only on screens with a keyboard and mouse, never on a phone. */
+const Shortcuts = dynamic(() => import('./Shortcuts').then((m) => m.Shortcuts), { ssr: false });
 
 type Tab = { href: string; label: Key; icon: IconName; plus?: boolean };
 const TABS: Tab[] = [
@@ -56,6 +59,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [oasis, setOasis] = useState(false);
   const hideFab = useScrollingDown();
   const t = useT();
+  const keys = useLocal(() => window.matchMedia('(hover: hover) and (pointer: fine)').matches, false);
   if (/^\/solve\/[^/]+/.test(path) || path === '/new') return <><OfflineNote />{children}</>;
   if (isFocused(path)) return (
     <div className="e-focus">
@@ -78,6 +82,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <main className="e-main">{children}</main>
       <OasisFab away={hideFab} onOpen={() => setOasis(true)} />
       {oasis && <OasisSheet onClose={() => setOasis(false)} />}
+      {keys && <Shortcuts />}
       <nav className="e-nav" aria-label={t('nav.main')}>
         {TABS.map((tab) => tab.plus
           ? <Link key={tab.href} href={tab.href} className="e-plus" aria-label={t('tab.post_label')} aria-current={isOn(path, tab.href) ? 'page' : undefined}><span><Icon name="plus" size={26} /></span></Link>

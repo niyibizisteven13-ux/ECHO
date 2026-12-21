@@ -18,7 +18,7 @@ import { Glyph } from '@/ui/Glyph';
 import { Impact } from '@/ui/Impact';
 import { Verified } from '@/ui/Verified';
 import { loadHelp } from '@/help/store';
-import { loadContact, maskContact, saveContact } from '@/lib/contact';
+import { loadContact, maskContact } from '@/lib/contact';
 import type { HelpRequest } from '@/help/flow';
 import { loadPro, localStats } from '@/pro/earn';
 import { AUTOPLAY_LABEL, loadAutoplay, nextAutoplay, saveAutoplay, type AutoplayPref } from '@/lib/autoplay';
@@ -132,12 +132,13 @@ export default function You() {
       {settings && (
         <Sheet title="Settings and privacy" onClose={() => setSettings(false)}>
           <ul className="p-rows">
-            <li><span aria-hidden="true"><Icon name="chat" size={20} /></span><small>Replies</small><b>{contact ? maskContact(contact) : 'Not set'}</b>{contact && <button type="button" className="e-btn sm" onClick={() => saveContact(null)}>Remove</button>}</li>
+            <li><span aria-hidden="true"><Icon name="chat" size={20} /></span><small>Replies</small><b>{contact ? maskContact(contact) : 'Not set'}</b><Link href="/join?reach" className="e-btn sm">{contact ? 'Change' : 'Add'}</Link></li>
             <li><span aria-hidden="true"><Glyph e="📵" /></span><small>Phone</small><b>Hidden from everyone</b></li>
             <li><span aria-hidden="true"><Icon name="play" size={20} /></span><small>Autoplay videos</small><b>{AUTOPLAY_LABEL[autoplay]}</b><button type="button" className="e-btn sm" onClick={() => saveAutoplay(nextAutoplay(autoplay))}>Change</button></li>
             <li><span aria-hidden="true"><Glyph e="📱" /></span><small>Data</small><b>{session.userId ? 'Profile saved to your account' : 'On this phone only'}</b></li>
             {session.email && <li><span aria-hidden="true"><Icon name="mail" size={20} /></span><small>Signed in</small><b>{maskEmail(session.email)}</b></li>}
           </ul>
+          <button type="button" className="e-btn wide y-keys" onClick={() => { setSettings(false); window.setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' })), 0); }}><Icon name="grid" size={18} />Keyboard shortcuts</button>
           <Link href="/rules" className="rp-rules">Community rules</Link>
           {(account || session.userId) && <button className="e-btn wide" style={{ marginTop: 14 }} onClick={() => { void signOut(); setSettings(false); }}><Icon name="logout" size={18} />Sign out</button>}
           <button className="e-btn wide" style={{ marginTop: 14 }} onClick={clear}><Icon name="trash" size={18} />Delete my data</button>

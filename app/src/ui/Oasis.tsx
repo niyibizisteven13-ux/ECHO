@@ -13,6 +13,7 @@ import { useOutbox } from './OasisFab';
 export { OasisButton, OasisFab, useOutbox } from './OasisFab';
 import { OasisLoader } from './OasisLoader';
 import { Glyph } from '@/ui/Glyph';
+import { useSwipeClose } from './useSwipeClose';
 
 const CH: Record<OutMsg['channel'], [string, string]> = {
   whatsapp: ['💬', 'WhatsApp'], email: ['✉️', 'Email'], telegram: ['✈️', 'Telegram'], inapp: ['🔔', 'In app'],
@@ -164,6 +165,7 @@ export function Outbox() {
 /** The Oasis panel: optional help for this screen on top, then what Oasis will send. */
 export function OasisSheet({ onClose, children, screen, auto }: { onClose: () => void; children?: React.ReactNode; screen?: string; auto?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  useSwipeClose(ref, onClose);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; }, [onClose]);
   useEffect(() => {

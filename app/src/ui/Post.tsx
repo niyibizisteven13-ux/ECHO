@@ -37,7 +37,7 @@ export function Carousel({ photos, ratio, title }: { photos: string[]; ratio: nu
   const onScroll = () => { const el = track.current; if (el && el.clientWidth) setAt(Math.round(el.scrollLeft / el.clientWidth)); };
   return (
     <div className="cr" style={{ aspectRatio: frameRatio(ratio) }} role="group" aria-roledescription="carousel" aria-label={`${photos.length} photos: ${title}`}>
-      <div className="cr-track" ref={track} onScroll={onScroll} tabIndex={0} aria-label="Photos, use arrow keys to move"
+      <div className="cr-track" data-noswipe ref={track} onScroll={onScroll} tabIndex={0} aria-label="Photos, use arrow keys to move"
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } }}>
         {photos.map((p, i) => (
           <div className="cr-slide" key={i} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${photos.length}`}>

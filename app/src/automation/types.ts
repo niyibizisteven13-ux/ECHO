@@ -4,7 +4,8 @@ export type EventType =
   | 'problem.sent' | 'plan.accepted' | 'test.noreplies' | 'test.go' | 'test.more' | 'test.pivot'
   | 'build.ready' | 'sale.first' | 'stuck' | 'weekly'
   | 'help.asked' | 'help.priced' | 'help.paid' | 'help.delivered' | 'help.done' | 'help.message'
-  | 'oasis.reply';
+  | 'oasis.reply'
+  | 'metoo.added' | 'invest.offer' | 'invest.check';
 
 export interface EchoEvent {
   type: EventType;
@@ -17,7 +18,8 @@ export type Template =
   | 'plan_ready' | 'test_message' | 'nudge_no_replies' | 'go_build' | 'ask_more' | 'pivot_questions'
   | 'build_ready' | 'first_sale' | 'customer_fix_question' | 'mentor_handoff' | 'weekly_numbers'
   | 'help_asked' | 'help_priced' | 'help_paid' | 'help_delivered' | 'help_payout' | 'help_relay'
-  | 'oasis_reply';
+  | 'oasis_reply'
+  | 'metoo_checkin' | 'invest_offer' | 'invest_check';
 
 export interface Contact {
   /** Salted hash of the phone number. The number itself is never stored. */
