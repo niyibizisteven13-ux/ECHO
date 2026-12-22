@@ -12,7 +12,7 @@ const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
 const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));
 // A fake player that tells the page every command it gets.
 await pg.route(/youtube-nocookie\.com\/embed/, (r) => r.fulfill({ contentType: 'text/html', body: '<html><body style="margin:0;background:#222"><script>addEventListener("message",(e)=>{try{const d=JSON.parse(e.data);if(d.func)parent.postMessage({fake:d.func,src:location.pathname},"*")}catch{}})</script></body></html>' }));
-await pg.route(/ytimg|tiktok|instagram/, (r) => r.fulfill({ status: 204, body: '' }));
+await pg.context().route(/ytimg|tiktok|instagram/, (r) => r.fulfill({ status: 204, body: '' }));
 await pg.addInitScript(() => { window.__cmds = []; addEventListener('message', (e) => { if (e.data && e.data.fake) window.__cmds.push(e.data.fake + ' ' + e.data.src.split('/').pop()); }); });
 
 await pg.goto(BASE + '/');
@@ -145,7 +145,8 @@ await pg.waitForURL(/\/post\//);
 await pg.goto(BASE + '/');
 
 // YouTube comments show inside Echo, each once: one already posted on Echo word for word is not shown again.
-await pg.route(/\/api\/comments\?v=/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ comments: [
+// Through the context: the service worker answers /api/comments, and only context routes see its requests.
+await pg.context().route(/\/api\/comments\?v=/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ comments: [
   { by: 'kalisa', text: 'We had the same pump problem in Nyagatare.', likes: 3, at: '2026-12-01T00:00:00Z' },
   { by: 'uwase', text: 'Ask the sector office, they fixed ours in a week.', likes: 0, at: '' },
 ] }) }));
