@@ -104,6 +104,13 @@ export const en = {
   'read.wrong': 'Oasis can be wrong.',
   'read.begin': 'Begin',
   'read.business': 'Business chance',
+  'read.research': 'What Oasis found',
+  'read.r_rivals': 'Already',
+  'read.r_rules': 'Rules',
+  'read.r_found': 'Facts',
+  'read.r_ideas': 'Elsewhere',
+  'read.r_better': 'Do better',
+  'read.based_web': 'Based on the post’s words, web research ({sources} sources), {metoo} me too and {pay} who would pay.',
 } as const;
 
 export type Key = keyof typeof en;

@@ -7,6 +7,8 @@ import { playbookFor } from '../business';
  */
 import { buildKit, type JsonModel } from '../oasis';
 import { plain } from '../safe';
+import { improveProject, researchLines, researchQuestion, type Research } from '../research';
+import type { ResearchModel } from '../video';
 import { resultText } from './parse';
 import { verdict } from './progress';
 import { WRITE_KINDS, WRITE_LABEL, writeFor, type WriteKind } from './write';
@@ -37,6 +39,10 @@ export const TOOLS: ToolDef[] = [
   { name: 'write_words', change: false, description: 'Write ready words for a post or project, fitted to its kind of business: test (ask 5 people), sell (to the ones who said yes), poster, followup, thanks. Returns the words and a Copy button; the person sends them from their own WhatsApp.',
     input_schema: obj({ post_id: postId, what: { type: 'string', enum: [...WRITE_KINDS] } }, ['post_id', 'what']) },
   { name: 'plan_problem', change: false, description: 'Build the Oasis plan for a post, fitted to its kind of business (food, farm, transport, learning, shop, service, information, health, community): who has it, cheapest fix, a name, a price guess, a 5-person test message and the first week.',
+    input_schema: obj({ post_id: postId }, ['post_id']) },
+  { name: 'research', change: false, description: 'Research a question on the web for Rwanda: who already sells or runs a fix and at what price, rules and permits, facts, what worked elsewhere, and one way to do better. Returns facts with https sources. Use only public words: never a person\'s name, phone or email.',
+    input_schema: obj({ question: { type: 'string', description: 'Public words only, e.g. "price of a school lunch in Kigali".' } }, ['question']) },
+  { name: 'improve_project', change: false, description: 'Make one of the person\'s Solve projects better: reads where it stands from its counts, researches what others do and charge, and returns the one change to make, with sources.',
     input_schema: obj({ post_id: postId }, ['post_id']) },
   // Change: become a button the person taps.
   { name: 'open_screen', change: true, description: 'Offer a button that opens a screen: /, /discover, /new, /solve, /you, /join, /login, /contributors, /post/<id>, /solve/<id>.',
@@ -83,8 +89,11 @@ let seq = 0;
 const act = (kind: ActionKind, label: string, route: string, extra: Partial<Action> = {}): Action =>
   ({ id: `a${Date.now().toString(36)}${(seq++).toString(36)}`, kind, label: short(label, 32), route, ...extra });
 
+const webSources = (r: Research): Source[] => r.sources.slice(0, 3).map((x) => ({ title: x.title, route: x.url }));
+const researchOut = (r: Research) => ({ facts: researchLines(r, 6), better: r.better, web: !r.fallback, note: r.fallback ? 'No web research right now; this is advice from the playbook.' : undefined });
+
 /** Run one tool. Never throws: a bad call comes back as an error the model can read. */
-export async function runTool(name: string, input: Record<string, unknown>, snap: Snapshot, model: JsonModel | null): Promise<ToolOut> {
+export async function runTool(name: string, input: Record<string, unknown>, snap: Snapshot, model: JsonModel | null, research: ResearchModel | null = null): Promise<ToolOut> {
   const s = (k: string, n = 200) => plain(input[k], n).trim();
   const post = (id: string) => snap.posts.find((p) => p.id === id);
   const needPost = (): SnapPost | ToolOut => post(s('post_id', 60)) ?? { text: 'No post with that id. Use find_posts first.', error: true };
@@ -113,6 +122,19 @@ export async function runTool(name: string, input: Record<string, unknown>, snap
       if (!pr.numbers) return { text: JSON.stringify({ title: pr.title, pct: pr.pct, next: pr.next }), did: `Checked “${short(pr.title, 28)}”` };
       const v = verdict(pr.numbers);
       return { text: JSON.stringify({ title: pr.title, counts: pr.numbers, ...v }), did: `Checked the numbers of “${short(pr.title, 24)}”`, sources: [{ title: pr.title, route: `/solve/${pr.id}` }] };
+    }
+    case 'research': {
+      const r = await researchQuestion(s('question', 300), research);
+      if (!r) return { text: 'Use public words only: no names, phone numbers or emails.', error: true };
+      return { text: JSON.stringify(researchOut(r)), did: r.fallback ? 'Checked the playbook' : `Researched ${r.sources.length} source${r.sources.length === 1 ? '' : 's'}`, sources: webSources(r) };
+    }
+    case 'improve_project': {
+      const id = s('post_id', 60);
+      const pr = snap.projects.find((x) => x.id === id);
+      const p = post(id);
+      if (!pr && !p) return { text: 'No Solve project with that id. Use my_projects first.', error: true };
+      const { verdict: v, research: r } = await improveProject({ title: pr?.title ?? p!.title, area: p?.area, topic: p?.category, numbers: pr?.numbers }, research);
+      return { text: JSON.stringify({ where: v?.line, next: v?.next, warn: v?.warn, ...researchOut(r) }), did: r.fallback ? 'Looked for a better way' : 'Researched a better way', sources: webSources(r) };
     }
     case 'write_words': {
       const id = s('post_id', 60);

@@ -4,12 +4,13 @@
  * accounts move it to the database, so Solve opens with the plan ready and the post shows what Oasis read.
  */
 import type { PostPlan, VideoFacts, VideoRead } from '@/brain/video';
+import type { Research } from '@/brain/research';
 import type { Kit } from '@/brain/types';
 import { acceptKit, initState, SOLVE_KEY, type SolveState } from '@/solve/engine';
 import { emit } from './bus';
 import type { StoredProblem } from './problems';
 
-export interface SavedRead { read: VideoRead | null; video: VideoFacts | null; at: number; pending?: boolean }
+export interface SavedRead { read: VideoRead | null; video: VideoFacts | null; at: number; pending?: boolean; /** Web research for a post without a video. */ research?: Research | null }
 
 const KEY = (id: string) => `echo:read:${id}`;
 
@@ -36,6 +37,7 @@ export async function fetchPostPlan(p: StoredProblem): Promise<{ kit: Kit; read:
     if (!r.ok) throw new Error(String(r.status));
     const j = (await r.json()) as PostPlan;
     if (url) saveRead(p.id, { read: j.read, video: j.video, at: Date.now() });
+    else if (j.research && !j.research.fallback) saveRead(p.id, { read: null, video: null, research: j.research, at: Date.now() });
     return { kit: j.kit, read: j.read };
   } catch {
     if (url && loadRead(p.id)?.pending) saveRead(p.id, null);

@@ -6,6 +6,7 @@
 import { officesFor } from '@/lib/officials';
 import { askRules } from '../ask';
 import type { JsonModel } from '../oasis';
+import type { ResearchModel } from '../video';
 import { PROMISE } from '../quality';
 import { AI_NOTE, hasPhone, plain } from '../safe';
 import { EMERGENCY } from '../triage';
@@ -36,6 +37,7 @@ export const AGENT_SYSTEM = (snap: Snapshot) => [
   '- Offer at most 3 buttons, the most useful first. Use ids only from tool results.',
   '- Answer in plain text, no markdown, at most 90 words, simple English for a first-time founder in Rwanda. Concrete, cheap, kind.',
   '- You cannot pay, move money, send WhatsApp, SMS or email, or contact anyone. If asked, say Tornship is in practice mode and offer the closest button.',
+  '- Research before you advise: use research for prices, who already sells a fix, rules and what worked elsewhere, and improve_project to make a project better. Say what you found with its source; if research found nothing, say so. Search only public words.',
   '- Automate the Solve path: for a project, read it, say the one next step, write what they need (test message, price, poster words, sale message), and when they tell you what happened, use record_result so they do not have to tap through screens.',
   '- Ideas are different. Fit every answer to the kind of business plan_problem returns (a food stall tests with tomorrow\'s orders, a farm with kg and pick-up, transport with one route and safety, learning with one class, health only connects to licensed workers). When they need to build, say: at the Build step, tap Build with Claude or Build with ChatGPT; they connect the Tornship connector and it builds from the plan.',
   '- Use the numbers: before advice on a project, call check_project and answer from its counts (how many said yes, sold, money left). Never guess numbers the counts do not have.',
@@ -61,11 +63,11 @@ function collect(outs: ToolOut[]) {
     if (o.action && actions.length < 3 && !actions.some((a) => a.kind === o.action!.kind && a.route === o.action!.route && a.label === o.action!.label)) actions.push(o.action);
     for (const s of o.sources ?? []) if (!sources.some((x) => x.route === s.route)) sources.push(s);
   }
-  return { did, actions, sources: sources.slice(0, 2) };
+  return { did, actions, sources: sources.slice(0, 3) };
 }
 
 /** Rule-based agent: picks tools from the words, runs them, and writes a short answer. */
-export async function agentRules(q: string, snap: Snapshot, kit: JsonModel | null = null): Promise<AgentReply> {
+export async function agentRules(q: string, snap: Snapshot, kit: JsonModel | null = null, research: ResearchModel | null = null): Promise<AgentReply> {
   const t = q.toLowerCase();
   const here = postOnScreen(snap);
   const hits = search(snap.posts, q);
@@ -107,6 +109,11 @@ export async function agentRules(q: string, snap: Snapshot, kit: JsonModel | nul
     const p = snap.posts.find((x) => x.id === pid);
     const words = writeFor({ title: p?.title ?? pr?.title ?? '', body: p?.body, category: p?.category, name: pr?.name, price: pr?.numbers?.price }, what, pr?.numbers?.mode === 'community');
     text = `Your ${WRITE_LABEL[what].toLowerCase()}:\n\n${words}\n\nTap Copy and send it from your own WhatsApp.`;
+  } else if (/\b(make (it|this|my \w+) better|improve|do better|better way)\b/.test(t) && (here?.mine.solving || snap.projects.length)) {
+    const pr = (here && snap.projects.find((x) => x.id === here.id)) || snap.projects[0];
+    calls.push(['improve_project', { post_id: pr.id }], ['open_screen', { route: `/solve/${pr.id}`, label: 'Open project' }]);
+  } else if (/\b(research|look (it )?up|find out|search the web|google|who (already )?sells|who else sells|how much (do|does|is|are)|what do others|what works|price of)\b/.test(t)) {
+    calls.push(['research', { question: target && /\b(this|it|here)\b/.test(t) ? `${target.title} ${target.area}` : q }]);
   } else if (/\b(how am i doing|is it working|my numbers|am i making money|profit|how is my (project|business))\b/.test(t) && snap.projects.length) {
     const pr = (here && snap.projects.find((x) => x.id === here.id)) || snap.projects[0];
     calls.push(['check_project', { post_id: pr.id }], ['open_screen', { route: `/solve/${pr.id}`, label: 'Open project' }]);
@@ -144,13 +151,22 @@ export async function agentRules(q: string, snap: Snapshot, kit: JsonModel | nul
   }
 
   const outs: ToolOut[] = [];
-  for (const [name, input] of calls) outs.push(await runTool(name, input, snap, kit));
+  for (const [name, input] of calls) outs.push(await runTool(name, input, snap, kit, research));
   const plan = calls.findIndex(([n]) => n === 'plan_problem');
   if (plan >= 0 && !outs[plan].error) {
     const k = JSON.parse(outs[plan].text) as { idea?: { title?: string; how?: string }; say?: string; week?: string[] };
     const p = snap.posts.find((x) => x.id === calls[plan][1].post_id);
     const who = p ? `${p.metoo} ${p.metoo === 1 ? 'person has' : 'people have'} this${p.area ? ` in ${p.area}` : ''}${p.sample ? ' (sample)' : ''}. ` : '';
     text = `${who}Cheapest first fix: ${k.idea?.title}. ${k.idea?.how ?? ''} Tap ${p?.mine.solving ? 'Continue' : 'Start'} Solve and Oasis does the steps with you.`;
+  }
+  const web = calls.findIndex(([n]) => n === 'research' || n === 'improve_project');
+  if (web >= 0) {
+    if (outs[web].error) text = outs[web].text;
+    else {
+      const r = JSON.parse(outs[web].text) as { where?: string; facts: string[]; better: string; web: boolean };
+      const facts = r.facts.length ? `What I found: ${r.facts.slice(0, 3).join(' ')} ` : '';
+      text = `${r.where ? r.where + ' ' : ''}${facts}${r.web ? 'Do better' : 'Try this'}: ${r.better}`;
+    }
   }
   if (!text) return { ...askReply(q), sources: here ? [{ title: here.title, route: `/post/${here.id}` }] : [] };
   return { text, ...collect(outs), note: AI_NOTE, fallback: true };
@@ -162,7 +178,7 @@ const askReply = (q: string): AgentReply => {
 };
 
 /** Run the agent: up to MAX_STEPS model steps, read tools run, change tools become buttons. */
-export async function runAgent(turns: AgentTurn[], snap: Snapshot, model: AgentModel | null, kit: JsonModel | null = null): Promise<AgentResult> {
+export async function runAgent(turns: AgentTurn[], snap: Snapshot, model: AgentModel | null, kit: JsonModel | null = null, research: ResearchModel | null = null): Promise<AgentResult> {
   const clean = turns.slice(-10).map((x) => ({ role: x.role, text: plain(x.text, 1200).trim() })).filter((x) => x.text);
   const last = clean[clean.length - 1];
   if (!last || last.role !== 'user') return { ok: false, message: 'Ask Oasis something.' };
@@ -170,7 +186,7 @@ export async function runAgent(turns: AgentTurn[], snap: Snapshot, model: AgentM
   if (last.text.length < 2) return { ok: false, message: 'Ask a bit more.' };
   if (hasPhone(raw) || EMAIL.test(raw)) return { ok: false, message: 'Remove the phone number or email. Oasis never needs them.' };
   if (EMERGENCY.test(raw)) return { ok: true, reply: { text: 'This sounds urgent. If someone is in danger, call 112 (Rwanda emergency) now. Tornship is not an emergency service.', did: [], actions: [], sources: [], note: AI_NOTE } };
-  if (!model) return { ok: true, reply: await agentRules(last.text, snap, kit) };
+  if (!model) return { ok: true, reply: await agentRules(last.text, snap, kit, research) };
 
   // The API wants the conversation to start with the person.
   const first = clean.findIndex((x) => x.role === 'user');
@@ -189,14 +205,14 @@ export async function runAgent(turns: AgentTurn[], snap: Snapshot, model: AgentM
       }
       const results = [];
       for (const c of step.calls) {
-        const o = await runTool(c.name, c.input ?? {}, snap, kit);
+        const o = await runTool(c.name, c.input ?? {}, snap, kit, research);
         outs.push(o);
         results.push({ id: c.id, text: o.text.slice(0, 6000), error: o.error });
       }
       history.push({ role: 'tool', results });
     }
   } catch { /* fall through to the rules */ }
-  const rules = await agentRules(last.text, snap, kit);
+  const rules = await agentRules(last.text, snap, kit, research);
   const got = collect(outs);
   return { ok: true, reply: { ...rules, did: got.did.length ? got.did : rules.did, actions: got.actions.length ? got.actions : rules.actions } };
 }
