@@ -31,6 +31,7 @@ export function PostRead({ p, kit, offline, onBegin, onClose, again }: {
   const t = useT();
   const mine = useLocal(() => loadMe(p.id), NO_MINE, [p.id]);
   const read = useLocal(() => loadRead(p.id)?.read ?? null, null, [p.id]);
+  const web = useLocal(() => loadRead(p.id)?.research ?? null, null, [p.id]);
   const ev = evidenceFor(p, mine);
   const conf = problemConfidence(ev, p.origin ?? 'community');
   const pub = isPublicIssue(p);
@@ -86,6 +87,23 @@ export function PostRead({ p, kit, offline, onBegin, onClose, again }: {
         </section>
       )}
 
+      {web && !read && (
+        <section className="oi-sec pr-sec" aria-labelledby="pr-web">
+          <h2 id="pr-web" className="oi-h2">{t('read.research')}</h2>
+          <dl className="vr-rows">
+            {([['read.r_rivals', web.rivals], ['read.r_rules', web.rules], ['read.r_found', web.found], ['read.r_ideas', web.ideas], ['read.r_better', web.better ? [web.better] : []]] as const)
+              .filter(([, v]) => v.length).map(([k, v]) => (
+                <div key={k}><dt>{t(k)}</dt>{v.map((x) => <dd key={x}>{x}</dd>)}</div>
+              ))}
+          </dl>
+          {web.sources.length > 0 && (
+            <ul className="vr-src" aria-label="Sources">
+              {web.sources.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a></li>)}
+            </ul>
+          )}
+        </section>
+      )}
+
       {(p.docs?.length ?? 0) > 0 && (
         <section className="oi-sec pr-sec" aria-labelledby="pr-docs">
           <h2 id="pr-docs" className="oi-h2">{t('read.docs')}</h2>
@@ -103,7 +121,7 @@ export function PostRead({ p, kit, offline, onBegin, onClose, again }: {
       )}
 
       <footer className="oi-foot pr-foot">
-        <p>{t(read ? 'read.based_video' : 'read.based', { metoo: ev.affected, pay: ev.wouldPay })} {t('read.wrong')}</p>
+        <p>{read ? t('read.based_video', { metoo: ev.affected, pay: ev.wouldPay }) : web ? t('read.based_web', { sources: web.sources.length, metoo: ev.affected, pay: ev.wouldPay }) : t('read.based', { metoo: ev.affected, pay: ev.wouldPay })} {t('read.wrong')}</p>
       </footer>
 
       <div className="pr-go">

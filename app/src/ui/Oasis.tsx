@@ -44,7 +44,7 @@ function ReplyParts({ reply, onAct, done }: { reply: AgentReply; onAct: (a: Acti
         </div>
       )}
       {reply.sources.length > 0 && (
-        <p className="oc-src">Sources: {reply.sources.map((s, i) => <span key={s.route}>{i > 0 && ' · '}<Link href={s.route}>{s.title}</Link></span>)}</p>
+        <p className="oc-src">Sources: {reply.sources.map((s, i) => <span key={s.route}>{i > 0 && ' · '}{s.route.startsWith('https://') ? <a href={s.route} target="_blank" rel="noopener noreferrer">{s.title}</a> : <Link href={s.route}>{s.title}</Link>}</span>)}</p>
       )}
     </>
   );
