@@ -144,6 +144,29 @@ await tile.click();
 await pg.waitForURL(/\/post\//);
 await pg.goto(BASE + '/');
 
+// Instagram: the still stays until Instagram's page says it loaded (and how tall it is); if it never does
+// (Instagram refused or sent an error page), Echo's own card shows, never a broken page.
+await pg.evaluate(() => {
+  const ev = { affected: 1, interviews: 0, wouldTest: 0, wouldPay: 0, frequency: '', alternative: '', lossVerified: false, sources: 0 };
+  const mk = (id, code) => ({ id, at: Date.now(), title: 'Reel ' + id, category: 'transport', anon: true, origin: 'direct', evidence: ev,
+    media: { kind: 'embed', embed: { platform: 'instagram', id: code, url: 'https://www.instagram.com/reel/' + code + '/', shape: 'tall' } } });
+  localStorage.setItem('echo:problems', JSON.stringify([mk('ig1', 'C1a2b3c4d5'), mk('ig2', 'C9z8y7x6w5')]));
+});
+await pg.goto(BASE + '/'); await pg.waitForTimeout(1200);
+const ig = pg.locator('.em-box[data-platform=instagram]');
+await ig.first().locator('iframe').waitFor({ state: 'attached' });
+await ig.first().evaluate((el) => {
+  window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.instagram.com', source: el.querySelector('iframe').contentWindow, data: JSON.stringify({ type: 'MEASURE', details: { height: 640 } }) }));
+});
+await pg.waitForTimeout(200);
+const igOk = await ig.first().evaluate((el) => ({ ready: el.classList.contains('ready'), h: Math.round(el.getBoundingClientRect().height) }));
+const igW = await ig.first().evaluate((el) => el.closest('.f-media').getBoundingClientRect().width - el.getBoundingClientRect().width);
+if (igW > 1) fail('Instagram post leaves space at the side: ' + igW);
+if (!igOk.ready || Math.abs(igOk.h - 640) > 2) fail('Instagram post did not show at its own height: ' + JSON.stringify(igOk));
+await ig.nth(1).scrollIntoViewIfNeeded();
+await ig.nth(1).locator('.em-fail').waitFor({ timeout: 20000 });
+if (await ig.nth(1).locator('iframe').count()) fail('a failed Instagram post still shows its page');
+
 // YouTube comments show inside Echo, each once: one already posted on Echo word for word is not shown again.
 // Through the context: the service worker answers /api/comments, and only context routes see its requests.
 await pg.context().route(/\/api\/comments\?v=/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ comments: [

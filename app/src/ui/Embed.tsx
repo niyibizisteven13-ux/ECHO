@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { aspectOf, canPreview, staysInside, isVideo, playerCommand, playerSrc, previewSrc, PLATFORM_NAME, ratioNum, readPlayerMessage, soundCommand, fillsCard, FEED_FILL, AUTOPLAY_BLOCKED, coverSrc, type Embed } from '@/lib/embed';
+import { aspectOf, canPreview, staysInside, isVideo, playerCommand, playerSrc, previewSrc, PLATFORM_NAME, ratioNum, readPlayerMessage, soundCommand, fillsCard, FEED_FILL, AUTOPLAY_BLOCKED, coverSrc, readInstagramHeight, type Embed } from '@/lib/embed';
 import { useT } from '@/i18n';
 import { autoplayAllowed, loadAutoplay, type AutoplayPref } from '@/lib/autoplay';
 import { useLocal } from '@/lib/bus';
@@ -18,6 +18,8 @@ const OPEN = INSIDE + ' allow-popups allow-popups-to-escape-sandbox';
 let soundOn = false;
 /** If TikTok's player never says it is ready, show it anyway after this long. */
 const READY_WAIT = 8000;
+/** If Instagram's page never says it loaded, it failed (refused, or an error page): show Echo's card instead. */
+const INSTAGRAM_WAIT = 10000;
 
 /**
  * The platform's official player, exactly as it shows on any website: YouTube plays in YouTube's player,
@@ -88,7 +90,29 @@ export function EmbedPlayer({ e, title, auto, cover }: { e: Embed; title: string
     return () => window.removeEventListener('message', on);
   }, [tiktok]);
 
+  // Instagram's page says when it loaded and how tall it is; until then the still stays on top.
+  const insta = e.platform === 'instagram';
+  const [tall, setTall] = useState<number | null>(null);
+  const said = useRef(false);
+  useEffect(() => {
+    if (!insta) return;
+    const on = (ev: MessageEvent) => {
+      if (!frame.current || ev.source !== frame.current.contentWindow) return;
+      const h = readInstagramHeight(ev.origin, ev.data);
+      if (h) { said.current = true; setTall(h); setReady(true); }
+    };
+    window.addEventListener('message', on);
+    return () => window.removeEventListener('message', on);
+  }, [insta]);
+  // Counted from when the page is asked for, so a page that never loads at all also ends in Echo's card.
+  useEffect(() => {
+    if (!insta || !src) return;
+    const t = window.setTimeout(() => { if (!said.current) setFailed(true); }, INSTAGRAM_WAIT);
+    return () => window.clearTimeout(t);
+  }, [insta, src]);
+
   const loaded = () => {
+    if (insta) return;
     if (!tiktok) { setReady(true); return; }
     window.setTimeout(() => setReady(true), READY_WAIT);
   };
@@ -119,7 +143,7 @@ export function EmbedPlayer({ e, title, auto, cover }: { e: Embed; title: string
   const fill = (preview || !!cover) && fillsCard(e);
   const showFrame = src && !failed;
   return (
-    <div ref={box} className={'em-box ' + e.shape + (fill ? ' fill' : '') + (cover ? ' cover' : '') + (ready && !failed ? ' ready' : '')} style={fill ? { aspectRatio: '4 / 5', ['--r' as string]: FEED_FILL, ['--vr' as string]: ratioNum(e) } : { aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform} data-active={preview ? String(active) : undefined} data-failed={failed ? 'true' : undefined}
+    <div ref={box} className={'em-box ' + e.shape + (fill ? ' fill' : '') + (cover ? ' cover' : '') + (ready && !failed ? ' ready' : '')} style={fill ? { aspectRatio: '4 / 5', ['--r' as string]: FEED_FILL, ['--vr' as string]: ratioNum(e) } : tall && !failed ? { height: tall, ['--r' as string]: ratioNum(e) } : { aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform} data-active={preview ? String(active) : undefined} data-failed={failed ? 'true' : undefined}
       onPointerEnter={preview && may ? (ev) => { if (ev.pointerType === 'mouse') hoverFocus(box.current, true); } : undefined}
       onPointerLeave={preview && may ? (ev) => { if (ev.pointerType === 'mouse') hoverFocus(box.current, false); } : undefined}>
       <EmbedThumb e={e} title={title} />

@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @next/next/no-img-element -- the poster's picture is a local data URL; next/image cannot optimise it */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
@@ -9,6 +10,7 @@ import { useLocal } from '@/lib/bus';
 import { loadOffers, OFFER_LABEL, PITCH_WARNING } from '@/lib/offers';
 import { loadMe, saveMe, type Category, type StoredProblem } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
+import { loadPic } from '@/lib/profilePics';
 import { useAccount, useActive, useProblems } from './hooks';
 import { Verified } from './Verified';
 import { Rating } from './Rating';
@@ -18,7 +20,7 @@ import { Icon } from './Icon';
 import { Media } from './Media';
 import { EmbedSource } from './EmbedStill';
 import { ArticleBody } from './Post';
-import { CommentsSheet, useCommentCount } from './Comments';
+import { loadComments } from '@/lib/comments';
 import { recordLine, reportedIds } from '@/lib/safety';
 import { wantsProIntro } from '@/pro/intro';
 import { PLATFORM_NAME } from '@/lib/embed';
@@ -46,6 +48,7 @@ const ProofSheet = dynamic(() => import('./sheets').then((m) => m.ProofSheet), {
 const EvidenceSheet = dynamic(() => import('./sheets').then((m) => m.EvidenceSheet), { ssr: false });
 const StorySheet = dynamic(() => import('./StorySheet').then((m) => m.StorySheet), { ssr: false });
 const ReportSheet = dynamic(() => import('./Report').then((m) => m.ReportSheet), { ssr: false });
+const CommentsSheet = dynamic(() => import('./Comments').then((m) => m.CommentsSheet), { ssr: false });
 const OasisSheet = dynamic(() => import('./Oasis').then((m) => m.OasisSheet), { ssr: false });
 /** Only phones that have not seen it download the Pro introduction. */
 const ProIntro = dynamic(() => import('./ProIntro').then((m) => m.ProIntro), { ssr: false });
@@ -71,11 +74,14 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   const { mine, ev, origin } = usePost(p);
   const router = useRouter();
   const [sheet, setSheet] = useState<'proof' | 'add' | 'story' | 'comments' | 'ways' | 'report' | null>(null);
-  const comments = useCommentCount(p.id);
+  const comments = useLocal(() => loadComments(p.id).length, 0, [p.id]);
   const [oasis, setOasis] = useState(false);
   const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
   const account = useAccount();
-  const name = p.source?.name || p.by?.name;
+  // Posts made on this phone are the person's own, also those shared before sign-in existed: show their name and picture.
+  const own = !p.sample && !p.source && (!p.by || (!!account && p.by.name === account.name.slice(0, 60)));
+  const name = p.source?.name || p.by?.name || (own && account ? account.name : undefined);
+  const pic = useLocal(() => (own ? loadPic('photo') : null), null, [own]);
   const tools = toolsOf(account);
   const adopted = useLocal(() => loadAdoptions(p.id), [], [p.id]);
   const analyses = useLocal(() => loadAnalyses(p.id), [], [p.id]);
@@ -114,7 +120,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   return (
     <article className="f-card" aria-label={p.title} tabIndex={-1}>
       <header className="f-head">
-        <span className="f-av" aria-hidden="true"><Glyph e={emojiOf(p)} size={22} /></span>
+        <span className="f-av" aria-hidden="true">{pic ? <img src={pic} alt="" /> : name ? <b>{initials(name)}</b> : <Glyph e={emojiOf(p)} size={22} />}</span>
         <span className="f-who">
           <b>{name ? <span className="f-by">{name}{(p.source ? p.source.verified : p.by?.verified) && <Verified size={14} />}</span> : <>Someone in {p.area || 'Rwanda'}</>}</b>
           <small>{[p.source?.pro ? 'Pro' : '', name ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
@@ -252,3 +258,6 @@ export function Feed({ posts: all, intro = false }: { posts: StoredProblem[]; in
   const card = intro && wants && !closed ? <ProIntro key="pro-intro" onClose={() => setClosed(true)} /> : null;
   return <div className="f-list">{posts.slice(0, at).map((p) => <Card key={p.id} p={p} />)}{card}{posts.slice(at).map((p) => <Card key={p.id} p={p} />)}</div>;
 }
+
+/** Two letters for a person or organization without a picture, like Instagram's empty avatar: "Steven Niyibizi" -> "SN". */
+export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || '?';
