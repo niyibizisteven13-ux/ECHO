@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import type { Kit } from '@/brain/types';
 import { businessPotential, problemConfidence, statusOf } from '@/evidence/score';
-import { ACTIONS, isPublicIssue } from '@/lib/actions';
+import { ACTIONS, cleanGoalText, isPublicIssue } from '@/lib/actions';
 import { useLocal } from '@/lib/bus';
 import { loadRead } from '@/lib/postPlan';
 import { evidenceFor, loadMe, NO_MINE, type StoredProblem } from '@/lib/problems';
@@ -64,7 +64,7 @@ export function PostRead({ p, kit, offline, onBegin, onClose, again }: {
       </dl>
 
       {p.goal && (
-        <p className="pr-wants"><span>{t('read.wants')}</span><b>{ACTIONS[p.goal].label}</b><small>{ACTIONS[p.goal].hint}</small></p>
+        <p className="pr-wants"><span>{t('read.wants')}</span><b>{(p.goal === 'act' && cleanGoalText(p.goalText)) || ACTIONS[p.goal].label}</b><small>{ACTIONS[p.goal].hint}</small></p>
       )}
 
       <section className="oi-sec pr-sec" aria-label={t('read.title')}>

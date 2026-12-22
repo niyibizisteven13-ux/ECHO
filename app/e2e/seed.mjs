@@ -12,7 +12,7 @@ export async function seed(pg, BASE) {
       { ...base, id: 'a11y-done', helperId: 'c-1', status: 'done', price: 5000, fee: 500, payout: 4500 },
     ]));
     // A post draft with a photo: /new asks to continue it, and the edit and share steps open.
-    localStorage.setItem('echo:draft:post', JSON.stringify({ v: 1, at: 1, step: 'share', mode: 'photo', text: 'Bus to Huye is full every morning.',
+    localStorage.setItem('echo:draft:post', JSON.stringify({ v: 1, at: 1, step: 'share', mode: 'photo', text: 'Bus to Huye is full every morning.', goal: 'act', goalText: 'Volunteer',
       photo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR4nGP8z8DwnwEJMDGgAQwBAD0PAwH7m2/9AAAAAElFTkSuQmCC' }));
     // Contributor posts with links from other apps: a YouTube video and a TikTok, plus a draft on the Post tab.
     const by = { name: 'Kamali B', verified: true, contributor: true };

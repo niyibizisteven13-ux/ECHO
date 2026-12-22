@@ -42,6 +42,8 @@ export interface StoredProblem extends Problem {
   pitch?: { ask: number; uses: string[]; needs: Array<'money' | 'skills' | 'tools' | 'mentor'>; proof?: string; /** What the backer gets back (brain/deal.ts). */ deal?: Terms };
   /** What the poster asked for: Act, Start, Invest or Report. Their choice is the first button on the card. */
   goal?: Goal;
+  /** The poster's own word for the button, from "+" (goal is then 'act'). */
+  goalText?: string;
   /** People or organizations the poster tagged, without the @ (lib/mentions.ts). */
   mentions?: string[];
   /** Documents that explain the project, shared as links (PDF, Word, slides, Google Doc). Up to 3. */

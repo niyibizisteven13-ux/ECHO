@@ -49,6 +49,8 @@ export interface Draft {
   dealN?: string;
   /** What the poster wants: Act, Start, Invest or Report. Empty: Oasis picks. Invest turns on the pitch fields. */
   goal: Goal | '';
+  /** "+": the poster's own choice, typed (goal is 'act' while it is set). */
+  goalText: string;
   /** The "Tag people" box as typed (@names). */
   mentions: string;
   /** Links to documents that explain the project (PDF, Word, slides, Google Doc), up to 3. */
@@ -60,7 +62,7 @@ export const KEY = 'echo:draft:post';
 export const emptyDraft = (now = Date.now()): Draft => ({
   v: 1, at: now, step: 'select', mode: 'photo', photo: null, photos: [], url: '', body: '', edits: NO_EDITS, bg: 0,
   text: '', area: '', saw: false, topic: '', credit: false, link: '', pitch: false, ask: '', uses: '', needs: ['money'], proof: '',
-  goal: '', mentions: '', docs: [],
+  goal: '', goalText: '', mentions: '', docs: [],
 });
 
 /** Worth keeping: a photo or some words. */
