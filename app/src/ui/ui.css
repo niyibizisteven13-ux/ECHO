@@ -308,6 +308,11 @@ textarea.e-in{resize:vertical;min-height:84px;line-height:1.4}
 .st-item small{width:100%;font-size:var(--text-xs);font-weight:var(--weight-bold);color:var(--color-text-muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-ring{width:68px;height:68px;border-radius:50%;padding:3px;display:grid;background:conic-gradient(var(--color-solve) var(--p,0%),var(--color-line-strong) 0)}
 .st-ring.add{background:var(--color-line-strong)}
+.st-goal{padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.st-goal .st-ring{background:var(--color-line-strong)}
+.st-goal[aria-pressed=true] .st-ring{background:var(--color-text)}
+.st-goal[aria-pressed=true] small{color:var(--color-text)}
+.st-goal:focus-visible{outline:2px solid var(--color-text);outline-offset:2px;border-radius:var(--radius-md)}
 .st-in{border-radius:50%;display:grid;place-items:center;background:var(--color-surface-2);border:3px solid var(--color-bg);font-size:30px;color:var(--color-text)}
 
 .f-list{display:flex;flex-direction:column}

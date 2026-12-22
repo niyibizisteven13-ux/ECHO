@@ -13,7 +13,7 @@ import { ContributorCard } from '@/ui/ContributorCard';
 import { Sheet } from '@/ui/Sheet';
 import { Icon } from '@/ui/Icon';
 import { Empty, TopBar } from '@/ui/TopBar';
-import { useContributors } from '@/ui/hooks';
+import { useContributors } from '@/ui/useCommunity';
 import type { StoredProblem } from '@/lib/problems';
 
 function Browse({ area, onClose }: { area?: string; onClose: () => void }) {

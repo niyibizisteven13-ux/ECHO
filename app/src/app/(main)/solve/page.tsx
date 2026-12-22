@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { Icon } from '@/ui/Icon';
-import { useActive } from '@/ui/hooks';
+import { useActive } from '@/ui/useCommunity';
 import { Em } from '@/ui/Glyph';
 
 /** Solve: each project shows only its one next step. */

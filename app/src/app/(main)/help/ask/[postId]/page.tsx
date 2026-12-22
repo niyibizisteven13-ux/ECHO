@@ -7,7 +7,8 @@ import { commit } from '@/help/store';
 import { loadContact } from '@/lib/contact';
 import type { Contributor } from '@/contributors/types';
 import { ContactStep } from '@/ui/ContactStep';
-import { useContributors, useProblems } from '@/ui/hooks';
+import { useProblems } from '@/ui/hooks';
+import { useContributors } from '@/ui/useCommunity';
 import { Icon } from '@/ui/Icon';
 import { Verified } from '@/ui/Verified';
 
