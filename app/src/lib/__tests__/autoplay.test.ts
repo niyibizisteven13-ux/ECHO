@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { autoplayAllowed, nextAutoplay } from '@/lib/autoplay';
-import { canPreview, parseLink, playerCommand, playerSrc, previewSrc, readPlayerMessage, soundCommand, staysInside, fillsCard, coverSrc } from '@/lib/embed';
+import { canPreview, parseLink, playerCommand, playerSrc, previewSrc, readPlayerMessage, soundCommand, staysInside, fillsCard, coverSrc, readInstagramHeight } from '@/lib/embed';
 
 describe('autoplay saves data', () => {
   it('never on Data Saver, slow networks or reduce motion', () => {
@@ -85,5 +85,15 @@ describe('a TikTok cover in Discover', () => {
     const src = coverSrc(parseLink('https://www.tiktok.com/@a/video/7351234567890123456')!)!;
     for (const p of ['autoplay=0', 'muted=1', 'controls=0', 'loop=1']) expect(src).toContain(p);
     expect(coverSrc(parseLink('https://www.youtube.com/watch?v=abcDEF12345')!)).toBeNull();
+  });
+});
+
+describe('Instagram says when its post loaded', () => {
+  it('reads only Instagram\'s MEASURE message, with a sane height', () => {
+    expect(readInstagramHeight('https://www.instagram.com', JSON.stringify({ type: 'MEASURE', details: { height: 812.4 } }))).toBe(812);
+    expect(readInstagramHeight('https://www.instagram.com', { type: 'MEASURE', details: { height: 600 } })).toBe(600);
+    expect(readInstagramHeight('https://evil.example', { type: 'MEASURE', details: { height: 600 } })).toBeNull();
+    expect(readInstagramHeight('https://www.instagram.com', { type: 'MEASURE', details: { height: 0 } })).toBeNull();
+    expect(readInstagramHeight('https://www.instagram.com', 'nope')).toBeNull();
   });
 });

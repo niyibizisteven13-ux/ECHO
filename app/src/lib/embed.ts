@@ -168,7 +168,6 @@ export function readPlayerMessage(origin: string, data: unknown): PlayerEvent | 
   return null;
 }
 
-/** Sound on or off for a TikTok player (official message API). */
 /** TikTok's code when the browser stopped a video from starting by itself: the video is fine, a tap plays it. */
 export const AUTOPLAY_BLOCKED = 3002;
 
@@ -238,4 +237,18 @@ export const coversWithPlayer = (e: Embed) => e.platform === 'tiktok';
 export function coverSrc(e: Embed): string | null {
   const base = playerSrc(e);
   return base && coversWithPlayer(e) ? `${base}&muted=1&autoplay=0&controls=0&native_context_menu=0&closed_caption=0` : null;
+}
+
+/**
+ * Instagram's embed page tells its host page how tall it is ({"type":"MEASURE","details":{"height":…}}), the same
+ * message Instagram's own embed.js listens for. Echo treats it as "the post loaded" and sizes the box to it.
+ * Without it (Instagram refused, or sent an error page), the post shows Echo's own card, never a broken page.
+ */
+export function readInstagramHeight(origin: string, data: unknown): number | null {
+  if (origin !== 'https://www.instagram.com') return null;
+  let d = data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch { return null; } }
+  if (!d || typeof d !== 'object' || (d as { type?: unknown }).type !== 'MEASURE') return null;
+  const h = Number((d as { details?: { height?: unknown } }).details?.height);
+  return Number.isFinite(h) && h > 50 && h < 5000 ? Math.round(h) : null;
 }
