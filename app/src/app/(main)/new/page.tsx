@@ -7,9 +7,12 @@ import { Sheet } from '@/ui/Sheet';
 import { Icon } from '@/ui/Icon';
 import { SelectStep } from '@/compose/SelectStep';
 import { EditStep } from '@/compose/EditStep';
-import { ShareStep } from '@/compose/ShareStep';
+import dynamic from 'next/dynamic';
 import { readLink } from '@/compose/LinkArticle';
 import { ARTICLE_MIN } from '@/lib/article';
+
+// The Share step (caption, goal, tags, documents, pitch) loads when it is reached, so Post opens fast.
+const ShareStep = dynamic(() => import('@/compose/ShareStep').then((m) => m.ShareStep), { ssr: false });
 
 const STEPS: Step[] = ['select', 'edit', 'share'];
 

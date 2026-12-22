@@ -139,6 +139,9 @@ console.log('PASS: general account -> journalist in bio -> following -> story ki
 
 await pg.goto(BASE + '/solve/seed-tomato'); await pg.waitForTimeout(1800);
 const title = () => pg.locator('h1').innerText();
+// First Oasis's analysis of the post, then Begin.
+if ((await title()) !== 'Oasis analysis') fail('Solve did not open with Oasis analysis: ' + (await title()));
+await pg.getByRole('button', { name: 'Begin' }).click(); await pg.waitForTimeout(400);
 const tap = async (name) => { await pg.getByRole('button', { name: new RegExp('^' + name) }).click(); await pg.waitForTimeout(350); };
 
 if ((await title()) !== 'Send to 5 people') fail('Oasis did not plan and accept by itself: ' + (await title()));

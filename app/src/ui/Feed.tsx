@@ -168,6 +168,14 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
         {kind === 'article' && p.media?.kind === 'article' && <ArticleBody body={p.media.body} full={full} />}
         {kind !== 'article' && (p.quote || p.body) && <p className="f-quote">{p.quote ? `“${p.quote}”` : p.body}</p>}
         {embed && <EmbedSource e={embed} />}
+        {(p.mentions?.length ?? 0) > 0 && <p className="f-tags"><span>With</span>{p.mentions!.map((m) => <b key={m}>@{m}</b>)}</p>}
+        {(p.docs?.length ?? 0) > 0 && (
+          <ul className="f-docs" aria-label="Documents">
+            {p.docs!.map((d) => (
+              <li key={d.url}><a href={d.url} target="_blank" rel="noopener noreferrer nofollow"><Icon name="evidence" size={18} /><span><b>{d.name}</b><small>{d.type} · {d.host}</small></span></a></li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {p.pitch && (

@@ -30,12 +30,21 @@ export const ACTIONS: Record<ActionId, PostAction> = {
   follow: { id: 'follow', label: 'Follow', icon: 'bell', hint: 'Save it and see each step as it moves.' },
 };
 
+/**
+ * What the person posting wants, asked once on the Share step. It puts their choice first on the card,
+ * so readers see the way the poster asked for. Empty: Oasis picks from the words, as before.
+ */
+export type Goal = 'act' | 'start' | 'invest' | 'report';
+export const GOALS: readonly Goal[] = ['act', 'start', 'invest', 'report'];
+export const isGoal = (g: unknown): g is Goal => typeof g === 'string' && (GOALS as readonly string[]).includes(g);
+
 /** Words that mark a problem as a public service: someone in government is responsible for it. */
 const PUBLIC = /\b(water|tap|pipe|borehole|toilet|sanitation|drain|drainage|flood|road|street|bridge|pothole|street ?light|electricity|power cut|blackout|grid|school|clinic|health cent(er|re)|hospital|garbage|waste|security|public)\b/i;
 
 /** True when an office (sector, district or a public company) is in charge of the problem. */
-export function isPublicIssue(p: Pick<StoredProblem, 'title' | 'body' | 'category' | 'pitch'>): boolean {
+export function isPublicIssue(p: Pick<StoredProblem, 'title' | 'body' | 'category' | 'pitch'> & { goal?: Goal }): boolean {
   if (p.pitch) return false;
+  if (p.goal === 'report') return true;
   if (p.category === 'water') return true;
   return PUBLIC.test(`${p.title} ${p.body ?? ''}`);
 }
@@ -59,6 +68,13 @@ export function actionsFor(p: StoredProblem, roles: readonly Role[] = []): PostA
   else if (isPublicIssue(p)) ids.push(...(office ? ['respond', 'act', 'report'] as const : ['report', 'act'] as const));
   else if (isBusiness(p)) ids.push('start', 'act');
   else ids.push('act', 'start');
+  // The poster's own choice goes first (an office still sees Respond first on a public problem).
+  const g = isGoal(p.goal) && (p.goal !== 'invest' || p.pitch) ? p.goal : null;
+  if (g && !ids.includes('follow') && !ids.includes('join')) {
+    const rest = ids.filter((x) => x !== g);
+    if (rest[0] === 'respond') rest.splice(1, 0, g); else rest.unshift(g);
+    return rest.map((id) => ACTIONS[id]);
+  }
   return ids.map((id) => ACTIONS[id]);
 }
 

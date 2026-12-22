@@ -3,6 +3,8 @@ import { emit } from '@/lib/bus';
 import { addAnswers, businessPotential, problemConfidence, type MyAnswers } from '@/evidence/score';
 import { emptyEvidence, type Evidence, type Origin, type SolutionEvidence } from '@/evidence/types';
 import type { Media } from '@/lib/media';
+import type { DocLink } from '@/lib/doc';
+import type { Goal } from '@/lib/actions';
 
 export type Category = 'transport' | 'water' | 'food' | 'education' | 'money' | 'energy' | 'work' | 'other';
 export const CATEGORIES: Array<{ id: Category; label: string; hue: number }> = [
@@ -37,6 +39,12 @@ export interface StoredProblem extends Problem {
   rating?: { sum: number; n: number };
   /** An idea that needs backing. Echo does not handle the money. */
   pitch?: { ask: number; uses: string[]; needs: Array<'money' | 'skills' | 'tools' | 'mentor'>; proof?: string };
+  /** What the poster asked for: Act, Start, Invest or Report. Their choice is the first button on the card. */
+  goal?: Goal;
+  /** People or organizations the poster tagged, without the @ (lib/mentions.ts). */
+  mentions?: string[];
+  /** Documents that explain the project, shared as links (PDF, Word, slides, Google Doc). Up to 3. */
+  docs?: DocLink[];
 }
 
 const ev = (o: Partial<Evidence>): Evidence => ({ ...emptyEvidence(), ...o });

@@ -4,6 +4,7 @@
  */
 import type { Category } from './problems';
 import type { OfferKind } from './offers';
+import type { Goal } from './actions';
 import { NO_EDITS, type Edits } from './photoEdit';
 
 export type Step = 'select' | 'edit' | 'share';
@@ -41,6 +42,12 @@ export interface Draft {
   uses: string;
   needs: OfferKind[];
   proof: string;
+  /** What the poster wants: Act, Start, Invest or Report. Empty: Oasis picks. Invest turns on the pitch fields. */
+  goal: Goal | '';
+  /** The "Tag people" box as typed (@names). */
+  mentions: string;
+  /** Links to documents that explain the project (PDF, Word, slides, Google Doc), up to 3. */
+  docs: string[];
 }
 
 export const KEY = 'echo:draft:post';
@@ -48,6 +55,7 @@ export const KEY = 'echo:draft:post';
 export const emptyDraft = (now = Date.now()): Draft => ({
   v: 1, at: now, step: 'select', mode: 'photo', photo: null, photos: [], url: '', body: '', edits: NO_EDITS, bg: 0,
   text: '', area: '', saw: false, topic: '', credit: false, link: '', pitch: false, ask: '', uses: '', needs: ['money'], proof: '',
+  goal: '', mentions: '', docs: [],
 });
 
 /** Worth keeping: a photo or some words. */
