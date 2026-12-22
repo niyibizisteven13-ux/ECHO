@@ -11,7 +11,7 @@ import { loadOffers, OFFER_LABEL, PITCH_WARNING } from '@/lib/offers';
 import { loadMe, saveMe, type Category, type StoredProblem } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
 import { loadPic } from '@/lib/profilePics';
-import { useAccount, useActive, useProblems } from './hooks';
+import { useAccount } from './hooks';
 import { Verified } from './Verified';
 import { Rating } from './Rating';
 import dynamic from 'next/dynamic';
@@ -217,29 +217,6 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
         </Sheet>
       )}
     </article>
-  );
-}
-
-/** Stories on top: my post button, then each problem I am solving with a ring that fills as it moves. */
-export function Stories() {
-  const active = useActive();
-  const posts = useProblems();
-  return (
-    <nav className="st-row" aria-label="My projects">
-      <Link href="/new" className="st-item">
-        <span className="st-ring add"><span className="st-in"><Icon name="plus" size={26} /></span></span>
-        <small>Post</small>
-      </Link>
-      {active.map((a) => {
-        const p = posts.find((x) => x.id === a.id);
-        return (
-          <Link key={a.id} href={a.state ? `/solve/${a.id}` : `/team/${a.id}`} className="st-item" aria-label={`${a.title}, ${a.pct}% done`}>
-            <span className="st-ring" style={{ ['--p' as string]: `${a.pct}%` }}><span className="st-in" aria-hidden="true"><Glyph e={p ? emojiOf(p) : '📌'} size={28} /></span></span>
-            <small aria-hidden="true">{a.ask.text.replace(/^\p{Extended_Pictographic}\S*\s/u, '')}</small>
-          </Link>
-        );
-      })}
-    </nav>
   );
 }
 

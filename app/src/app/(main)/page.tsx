@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react';
 import { follows } from '@/accounts/account';
 import { strength } from '@/lib/problems';
 import { EchoMark } from '@/ui/EchoMark';
-import { Feed, Stories } from '@/ui/Feed';
+import { Feed } from '@/ui/Feed';
 import { HomeSide } from '@/ui/HomeSide';
 import { useAccount, useMineAll, useProblems } from '@/ui/hooks';
+import { Topics } from '@/ui/Topics';
 
-/** Home, like Instagram: my projects as stories, then a feed of problem posts. "Following" shows my topics and area; "Proven" puts the strongest evidence first; "Pitches" shows ideas that need backing. */
+/** Home, like Instagram: the 17 Global Goals as topics on top (tap one to see its posts), then a feed of problem posts. "Following" shows my topics and area; "Proven" puts the strongest evidence first; "Pitches" shows ideas that need backing. */
 /** Posts by Pros: earned Pro accounts and invited contributors, under their own name. */
 const isPro = (p: { source?: { pro?: boolean; contributor?: boolean } }) => !!(p.source?.pro || p.source?.contributor);
 
@@ -22,7 +23,15 @@ export default function Home() {
   useEffect(() => { if (new URLSearchParams(location.search).get('feed') === 'pros') setTab('pros'); }, []);
   const canFollow = !!account && (account.topics.length > 0 || !!account.area);
   const hasPitch = posts.some((p) => p.pitch);
-  const shown = tab === 'pros' ? posts.filter(isPro) : tab === 'new' ? posts : tab === 'pitch' ? posts.filter((p) => p.pitch) : tab === 'following' ? posts.filter((p) => follows(account, p)) : [...posts].sort((a, b) => strength(b, mine(b.id)) - strength(a, mine(a.id)));
+  const [goal, setGoal] = useState<string | null>(null);
+  // The words that sort posts into goals download on the first tap of a topic.
+  const [goalsOf, setGoalsOf] = useState<((p: (typeof posts)[number]) => string[]) | null>(null);
+  const pick = (id: string | null) => {
+    setGoal(id);
+    if (id && !goalsOf) void import('@/lib/goalMatch').then((m) => setGoalsOf(() => m.goalsOf));
+  };
+  const byTab = tab === 'pros' ? posts.filter(isPro) : tab === 'new' ? posts : tab === 'pitch' ? posts.filter((p) => p.pitch) : tab === 'following' ? posts.filter((p) => follows(account, p)) : [...posts].sort((a, b) => strength(b, mine(b.id)) - strength(a, mine(a.id)));
+  const shown = goal ? (goalsOf ? byTab.filter((p) => goalsOf(p).includes(goal)) : []) : byTab;
   return (
     <div className="hm-wrap">
     <div className="f-page">
@@ -36,9 +45,9 @@ export default function Home() {
           {hasPitch && <button type="button" aria-pressed={tab === 'pitch'} onClick={() => setTab('pitch')}>Pitches</button>}
         </div>
       </header>
-      <Stories />
+      <Topics goal={goal} onGoal={pick} />
       {tab === 'pros' && <p className="f-pros"><b>Pros</b> earned it: posts, proof, answers and problems solved, checked by Tornship. <Link href="/pro">How to become Pro</Link></p>}
-      <Feed posts={shown} intro={tab === 'new'} />
+      <Feed posts={shown} intro={tab === 'new' && !goal} />
     </div>
     <HomeSide />
     </div>
