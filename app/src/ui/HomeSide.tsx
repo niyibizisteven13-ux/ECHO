@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { Verified } from './Verified';
 import { Glyph } from './Glyph';
-import { useAccount, useContributors, useMineAll, useProblems } from './hooks';
+import { useAccount, useMineAll, useProblems } from './hooks';
+import { useContributors } from './useCommunity';
 import { evidenceFor, strength } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
 
