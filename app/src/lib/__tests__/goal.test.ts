@@ -56,3 +56,22 @@ describe('the draft keeps the goal, tags and documents', () => {
     expect(d).toMatchObject({ goal: '', mentions: '', docs: [] });
   });
 });
+
+describe('"+": the poster\'s own choice', () => {
+  it('takes one or two words of letters and capitalises', async () => {
+    const { cleanGoalText } = await import('../actions');
+    expect(cleanGoalText('  volunteer ')).toBe('Volunteer');
+    expect(cleanGoalText('Find  mentor')).toBe('Find mentor');
+    expect(cleanGoalText('Call 0788123456')).toBeNull();
+    expect(cleanGoalText('a@b.rw')).toBeNull();
+    expect(cleanGoalText('one two three')).toBeNull();
+    expect(cleanGoalText('x')).toBeNull();
+    expect(cleanGoalText('Intwaro z\'amahoro'.slice(0, 16))).not.toBeNull();
+  });
+  it('puts the word on the button and works like Act', () => {
+    const a = primaryAction(post({ goal: 'act', goalText: 'Volunteer' }));
+    expect(a).toMatchObject({ id: 'act', label: 'Volunteer' });
+    expect(primaryAction(post({ goal: 'report', goalText: 'Volunteer' })).label).toBe('Report');
+    expect(primaryAction(post({ goal: 'act', goalText: 'https://x.co' })).label).toBe('Act');
+  });
+});

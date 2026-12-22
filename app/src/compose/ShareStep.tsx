@@ -20,7 +20,7 @@ import type { Draft } from '@/lib/draft';
 import { useAccount } from '@/ui/hooks';
 import { Icon } from '@/ui/Icon';
 import { Glyph } from '@/ui/Glyph';
-import { ACTIONS, GOALS, type Goal } from '@/lib/actions';
+import { ACTIONS, cleanGoalText, GOAL_TEXT_MAX, GOALS, type Goal } from '@/lib/actions';
 import { badMentions, parseMentions } from '@/lib/mentions';
 import { parseDoc } from '@/lib/doc';
 import { useT } from '@/i18n';
@@ -77,7 +77,12 @@ export function ShareStep({ d, set, onBack, onDone }: {
   const [docIn, setDocIn] = useState('');
   const [docErr, setDocErr] = useState('');
   const bad = badMentions(d.mentions ?? '');
-  const pickGoal = (g: Goal) => set(goal === g ? { goal: '', pitch: false } : { goal: g, pitch: g === 'invest' });
+  // "+": the poster's own choice. It works like Act, with their word on the button.
+  const [adding, setAdding] = useState(false);
+  const goalText = d.goalText ?? '';
+  const own = adding || goalText !== '';
+  const pickGoal = (g: Goal) => { setAdding(false); set(goal === g && !own ? { goal: '', goalText: '', pitch: false } : { goal: g, goalText: '', pitch: g === 'invest' }); };
+  const pickOwn = () => { if (own) { setAdding(false); set({ goal: '', goalText: '', pitch: false }); } else { setAdding(true); set({ goal: 'act', pitch: false }); } };
   const addDoc = () => {
     const doc = parseDoc(docIn);
     if (!doc) { setDocErr(t('post.doc_bad')); return; }
@@ -97,6 +102,7 @@ export function ShareStep({ d, set, onBack, onDone }: {
     const url = d.link.trim();
     const credit = d.credit && canCredit;
     if (credit && url && !/^https:\/\/[^\s]+$/.test(url)) { setErr('Link must start with https://'); return; }
+    if (own && !cleanGoalText(goalText)) { setErr(t('post.own_bad')); return; }
     if (d.pitch && hasPhone(`${d.uses} ${d.proof}`)) { setErr('Please remove phone numbers. Tornship never stores them.'); return; }
     if (photo && !final) { setErr('One moment, the photo is still being made.'); return; }
     if (d.mode === 'article' && d.body.trim().length < ARTICLE_MIN) { setErr('Write a little more in the article.'); return; }
@@ -125,6 +131,7 @@ export function ShareStep({ d, set, onBack, onDone }: {
       ...res.post, category: cat, media, pitch: pitched,
       ...(account ? { anon: false, by: { name: account.name.slice(0, 60), verified: account.verified || undefined } } : {}),
       goal: goal && (goal !== 'invest' || pitched) ? goal : undefined,
+      goalText: own && goal === 'act' ? cleanGoalText(goalText) ?? undefined : undefined,
       mentions: mentions.length ? mentions : undefined,
       docs: attached.length ? attached : undefined,
     };
@@ -159,13 +166,26 @@ export function ShareStep({ d, set, onBack, onDone }: {
       <fieldset className="c-goal">
         <legend>{t('post.goal')}</legend>
         <div className="c-goals">
-          {GOALS.map((g) => (
-            <button key={g} type="button" className={'c-gl' + (goal === g ? ' on' : '')} aria-pressed={goal === g} onClick={() => { pickGoal(g); setErr(''); }}>
-              <Icon name={ACTIONS[g].icon} size={22} /><b>{ACTIONS[g].label}</b>
-            </button>
-          ))}
+          {GOALS.map((g) => {
+            const on = goal === g && !own;
+            return (
+              <button key={g} type="button" className={'c-gl' + (on ? ' on' : '')} aria-pressed={on} onClick={() => { pickGoal(g); setErr(''); }}>
+                <Icon name={ACTIONS[g].icon} size={22} /><b>{ACTIONS[g].label}</b>
+              </button>
+            );
+          })}
+          <button type="button" className={'c-gl c-own' + (own ? ' on' : '')} aria-pressed={own} aria-label={t('post.own')} onClick={() => { pickOwn(); setErr(''); }}>
+            <Icon name="plus" size={22} />
+          </button>
         </div>
-        <p className="c-hint">{goal === 'invest' ? t('post.goal_invest') : goal ? ACTIONS[goal].hint : t('post.goal_none')}</p>
+        {own && (
+          <label className="c-ownin">
+            <input value={goalText} maxLength={GOAL_TEXT_MAX} autoFocus aria-label={t('post.own')} placeholder={t('post.own_ph')}
+              onChange={(e) => { set({ goalText: e.target.value, goal: 'act', pitch: false }); setErr(''); }} />
+            <small aria-hidden="true">{goalText.length}/{GOAL_TEXT_MAX}</small>
+          </label>
+        )}
+        <p className="c-hint">{own ? t('post.own_hint') : goal === 'invest' ? t('post.goal_invest') : goal ? ACTIONS[goal].hint : t('post.goal_none')}</p>
       </fieldset>
       <ul className="c-list">
         <li><label className="c-opt"><span aria-hidden="true"><Icon name="pin" size={22} /></span><input value={d.area} maxLength={40} aria-label="Add location" placeholder="Add location" onChange={(e) => set({ area: e.target.value })} /></label></li>
