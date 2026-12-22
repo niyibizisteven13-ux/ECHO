@@ -23,6 +23,11 @@ export const en = {
   'video.pause': 'Pause video',
   'video.cant_play': 'Video can\'t play right now',
 
+  'feed.refreshing': 'Refreshing',
+  'feed.new_posts': 'New posts',
+  'feed.more': 'more',
+  'feed.loading': 'Loading posts',
+
   'notfound.title': 'Page not found',
   'notfound.text': 'This link may be old, or the post was removed.',
   'error.title': 'Something went wrong',

@@ -5,11 +5,16 @@ import { useEffect, useState } from 'react';
 import { follows } from '@/accounts/account';
 import { strength } from '@/lib/problems';
 import { EchoMark } from '@/ui/EchoMark';
-import { Feed } from '@/ui/Feed';
+import { Feed, FeedSkeleton } from '@/ui/Feed';
+import { Icon } from '@/ui/Icon';
+import { useForYou } from '@/ui/useForYou';
+import { useT } from '@/i18n';
 import { useAccount, useMineAll, useProblems } from '@/ui/hooks';
 import { Topics } from '@/ui/Topics';
 
 // The right column shows only on laptops and fills from phone data, so it downloads after the feed.
+// Pull to refresh is for touch screens; it downloads after the feed.
+const Pull = dynamic(() => import('@/ui/Pull').then((m) => m.Pull), { ssr: false });
 const HomeSide = dynamic(() => import('@/ui/HomeSide').then((m) => m.HomeSide), { ssr: false });
 
 /** Home, like Instagram: the 17 Global Goals as topics on top (tap one to see its posts), then a feed of problem posts. "Following" shows my topics and area; "Proven" puts the strongest evidence first; "Pitches" shows ideas that need backing. */
@@ -20,6 +25,9 @@ export default function Home() {
   const posts = useProblems();
   const account = useAccount();
   const mine = useMineAll(posts);
+  const t = useT();
+  // For you: ranked once for this visit (topics, area, new, seen), held still while scrolling; refresh ranks again.
+  const forYou = useForYou(posts, account);
   const [tab, setTab] = useState<'new' | 'following' | 'proven' | 'pitch' | 'pros'>('new');
   // /?feed=pros opens the Pros section (linked from the Professional dashboard).
   // eslint-disable-next-line react-hooks/set-state-in-effect -- read the address once after load
@@ -33,8 +41,10 @@ export default function Home() {
     setGoal(id);
     if (id && !goalsOf) void import('@/lib/goalMatch').then((m) => setGoalsOf(() => m.goalsOf));
   };
-  const byTab = tab === 'pros' ? posts.filter(isPro) : tab === 'new' ? posts : tab === 'pitch' ? posts.filter((p) => p.pitch) : tab === 'following' ? posts.filter((p) => follows(account, p)) : [...posts].sort((a, b) => strength(b, mine(b.id)) - strength(a, mine(a.id)));
+  const byTab = tab === 'pros' ? posts.filter(isPro) : tab === 'new' ? (forYou.shown ?? []) : tab === 'pitch' ? posts.filter((p) => p.pitch) : tab === 'following' ? posts.filter((p) => follows(account, p)) : [...posts].sort((a, b) => strength(b, mine(b.id)) - strength(a, mine(a.id)));
   const shown = goal ? (goalsOf ? byTab.filter((p) => goalsOf(p).includes(goal)) : []) : byTab;
+  const waiting = tab === 'new' && !forYou.shown;
+  const refresh = () => { forYou.refresh(); setTab('new'); window.scrollTo({ top: 0 }); };
   return (
     <div className="hm-wrap">
     <div className="f-page">
@@ -48,9 +58,13 @@ export default function Home() {
           {hasPitch && <button type="button" aria-pressed={tab === 'pitch'} onClick={() => setTab('pitch')}>Pitches</button>}
         </div>
       </header>
+      <Pull onRefresh={refresh} />
+      {forYou.fresh > 0 && tab === 'new' && (
+        <button type="button" className="f-newp" onClick={refresh}><Icon name="up" size={16} />{t('feed.new_posts')}</button>
+      )}
       <Topics goal={goal} onGoal={pick} />
       {tab === 'pros' && <p className="f-pros"><b>Pros</b> earned it: posts, proof, answers and problems solved, checked by Tornship. <Link href="/pro">How to become Pro</Link></p>}
-      <Feed posts={shown} intro={tab === 'new' && !goal} />
+      {waiting ? <FeedSkeleton label={t('feed.loading')} /> : <Feed posts={shown} intro={tab === 'new' && !goal} />}
     </div>
     <HomeSide />
     </div>
