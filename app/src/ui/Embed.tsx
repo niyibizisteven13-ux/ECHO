@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { aspectOf, canPreview, staysInside, isVideo, playerCommand, playerSrc, previewSrc, PLATFORM_NAME, ratioNum, readPlayerMessage, soundCommand, fillsCard, FEED_FILL, AUTOPLAY_BLOCKED, type Embed } from '@/lib/embed';
+import { aspectOf, canPreview, staysInside, isVideo, playerCommand, playerSrc, previewSrc, PLATFORM_NAME, ratioNum, readPlayerMessage, soundCommand, fillsCard, FEED_FILL, AUTOPLAY_BLOCKED, coverSrc, type Embed } from '@/lib/embed';
 import { useT } from '@/i18n';
 import { autoplayAllowed, loadAutoplay, type AutoplayPref } from '@/lib/autoplay';
 import { useLocal } from '@/lib/bus';
-import { useFeedFocus } from './useFeedFocus';
+import { hoverFocus, useFeedFocus } from './useFeedFocus';
 import { Icon } from './Icon';
 import { EmbedThumb } from './EmbedStill';
 
@@ -26,7 +26,7 @@ const READY_WAIT = 8000;
  * and pause when it scrolls away, unless the person turned autoplay off or is on slow or saved data.
  * The platform's still stays under the player until it has loaded, so nothing flashes black.
  */
-export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?: boolean }) {
+export function EmbedPlayer({ e, title, auto, cover }: { e: Embed; title: string; auto?: boolean; cover?: boolean }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -45,9 +45,10 @@ export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?
   useEffect(() => {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; type?: string } };
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    // A cover in Discover is never moving, so only data matters for it (Data Saver, 2G/3G); the feed follows Settings too.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the network and motion settings are only known in the browser
-    setMay(autoplayAllowed(pref, nav.connection, reduce));
-  }, [pref]);
+    setMay(cover ? autoplayAllowed('auto', nav.connection, false) : autoplayAllowed(pref, nav.connection, reduce));
+  }, [pref, cover]);
 
   useEffect(() => {
     const el = box.current;
@@ -60,8 +61,8 @@ export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?
   // The address is set once, when the card comes near; after that play and pause are messages, never a reload.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fixed once when the card comes near
-    if (near && !src) setSrc(preview ? previewSrc(e, active) : playerSrc(e));
-  }, [near, src, preview, e, active]);
+    if (near && !src && !(cover && !may)) setSrc(cover ? coverSrc(e) : preview ? previewSrc(e, active) : playerSrc(e));
+  }, [near, src, preview, cover, may, e, active]);
 
   // TikTok's player says when it is ready, playing, muted, or refused. Until it is ready the still stays on top,
   // so TikTok's own "Watch now on TikTok" screen never shows; if it refuses, Echo shows its own quiet card.
@@ -115,10 +116,12 @@ export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?
     setSound(on);
   };
 
-  const fill = preview && fillsCard(e);
+  const fill = (preview || !!cover) && fillsCard(e);
   const showFrame = src && !failed;
   return (
-    <div ref={box} className={'em-box ' + e.shape + (fill ? ' fill' : '') + (ready && !failed ? ' ready' : '')} style={fill ? { aspectRatio: '4 / 5', ['--r' as string]: FEED_FILL, ['--vr' as string]: ratioNum(e) } : { aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform} data-active={preview ? String(active) : undefined} data-failed={failed ? 'true' : undefined}>
+    <div ref={box} className={'em-box ' + e.shape + (fill ? ' fill' : '') + (cover ? ' cover' : '') + (ready && !failed ? ' ready' : '')} style={fill ? { aspectRatio: '4 / 5', ['--r' as string]: FEED_FILL, ['--vr' as string]: ratioNum(e) } : { aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform} data-active={preview ? String(active) : undefined} data-failed={failed ? 'true' : undefined}
+      onPointerEnter={preview && may ? (ev) => { if (ev.pointerType === 'mouse') hoverFocus(box.current, true); } : undefined}
+      onPointerLeave={preview && may ? (ev) => { if (ev.pointerType === 'mouse') hoverFocus(box.current, false); } : undefined}>
       <EmbedThumb e={e} title={title} />
       {showFrame && (
         <iframe
@@ -131,7 +134,7 @@ export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
           sandbox={staysInside(e) ? INSIDE : OPEN}
-          tabIndex={tiktok && preview ? -1 : undefined}
+          tabIndex={tiktok && (preview || cover) ? -1 : undefined}
         />
       )}
       {tiktok && preview && ready && !failed && (
@@ -139,7 +142,7 @@ export function EmbedPlayer({ e, title, auto }: { e: Embed; title: string; auto?
           <span className="em-sound" aria-hidden="true"><Icon name={playing && sound ? 'sound' : 'muted'} size={16} /></span>
         </button>
       )}
-      {failed && (
+      {failed && !cover && (
         <div className="em-fail" role="status"><Icon name="play" size={32} /><span>{t('video.cant_play')}</span></div>
       )}
     </div>

@@ -11,10 +11,14 @@ let io: IntersectionObserver | null = null;
 let active: Element | null = null;
 const MIN = 0.6;
 
+/** The video under the mouse on a laptop: it plays at once, even next to another video or half off screen. */
+let hovered: Element | null = null;
+
 function pick() {
   let best: Element | null = null;
   let top = MIN;
   for (const [el, e] of items) if (e.ratio >= top) { best = el; top = e.ratio; }
+  if (hovered && items.has(hovered) && (items.get(hovered)?.ratio ?? 0) > 0) best = hovered;
   if (best === active) return;
   if (active) items.get(active)?.set(false);
   active = best;
@@ -41,9 +45,17 @@ export function useFeedFocus(ref: React.RefObject<Element | null>, enabled: bool
     return () => {
       o.unobserve(el);
       items.delete(el);
+      if (hovered === el) hovered = null;
       if (active === el) { active = null; pick(); }
       setOn(false);
     };
   }, [ref, enabled]);
   return on;
+}
+
+/** Mouse over a video (laptop, like Instagram on the web): play it now; when the mouse leaves, scrolling decides again. */
+export function hoverFocus(el: Element | null, on: boolean) {
+  if (!el) return;
+  if (on) hovered = el; else if (hovered === el) hovered = null;
+  pick();
 }
