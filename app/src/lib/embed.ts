@@ -151,7 +151,7 @@ export function previewSrc(e: Embed, play: boolean): string | null {
  * that sends no referrer): it answers "request quota exceeded" and shows its own "Watch now on TikTok" screen.
  * Echo listens for that error and never shows that screen.
  */
-export type PlayerEvent = { type: 'ready' } | { type: 'error' } | { type: 'state'; playing: boolean } | { type: 'mute'; muted: boolean };
+export type PlayerEvent = { type: 'ready' } | { type: 'error'; code?: number } | { type: 'state'; playing: boolean } | { type: 'mute'; muted: boolean };
 export function readPlayerMessage(origin: string, data: unknown): PlayerEvent | null {
   if (origin !== 'https://www.tiktok.com') return null;
   let d = data;
@@ -159,13 +159,19 @@ export function readPlayerMessage(origin: string, data: unknown): PlayerEvent | 
   if (!d || typeof d !== 'object' || (d as Record<string, unknown>)['x-tiktok-player'] !== true) return null;
   const { type, value } = d as { type?: unknown; value?: unknown };
   if (type === 'onPlayerReady') return { type: 'ready' };
-  if (type === 'onPlayerError' || type === 'onError') return { type: 'error' };
+  if (type === 'onPlayerError' || type === 'onError') {
+    const code = value && typeof value === 'object' ? Number((value as { errorCode?: unknown }).errorCode) : NaN;
+    return Number.isFinite(code) ? { type: 'error', code } : { type: 'error' };
+  }
   if (type === 'onStateChange' && typeof value === 'number') return { type: 'state', playing: value === 1 };
   if (type === 'onMute' && typeof value === 'boolean') return { type: 'mute', muted: value };
   return null;
 }
 
 /** Sound on or off for a TikTok player (official message API). */
+/** TikTok's code when the browser stopped a video from starting by itself: the video is fine, a tap plays it. */
+export const AUTOPLAY_BLOCKED = 3002;
+
 export const soundCommand = (on: boolean) => ({ origin: 'https://www.tiktok.com', data: { type: on ? 'unMute' : 'mute', value: null, 'x-tiktok-player': true } });
 
 /** The message that plays or pauses a preview player (sent with postMessage to the player's own origin). */
@@ -216,3 +222,10 @@ export function ratioNum(e: Embed): number {
   const [w, h = '1'] = aspectOf(e).split('/');
   return Number(w) / Number(h);
 }
+
+/**
+ * Like Instagram, a tall TikTok in the feed fills a 4:5 card edge to edge: no empty space at the sides, the top and
+ * bottom of the video are trimmed a little (the player is drawn at its own shape and centred). Wider videos keep their shape.
+ */
+export const FEED_FILL = 4 / 5;
+export const fillsCard = (e: Embed) => e.platform === 'tiktok' && ratioNum(e) < FEED_FILL;

@@ -1,6 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- the YouTube still comes from YouTube; next/image would proxy it */
-import { aspectOf, isVideo, PLATFORM_NAME, ratioNum, staysInside, type Embed } from '@/lib/embed';
+import { aspectOf, fillsCard, FEED_FILL, isVideo, PLATFORM_NAME, ratioNum, staysInside, type Embed } from '@/lib/embed';
 import { Icon } from './Icon';
 
 /** The light parts of a link post (still, source link). The player itself (Embed.tsx) loads only where a post plays. */
@@ -22,7 +22,8 @@ export function EmbedThumb({ e, title }: { e: Embed; title: string }) {
 
 /** The player's box with the still, shown while the player's code loads, so the card never jumps. */
 export function EmbedHold({ e, title }: { e: Embed; title: string }) {
-  return <div className={'em-box ' + e.shape} style={{ aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform}><EmbedThumb e={e} title={title} /></div>;
+  const fill = fillsCard(e);
+  return <div className={'em-box ' + e.shape + (fill ? ' fill' : '')} style={fill ? { aspectRatio: '4 / 5', ['--r' as string]: FEED_FILL } : { aspectRatio: aspectOf(e), ['--r' as string]: ratioNum(e) }} data-platform={e.platform}><EmbedThumb e={e} title={title} /></div>;
 }
 
 /** Under the player: where it comes from, with a plain link to open it there (not for players that stay inside Echo). */

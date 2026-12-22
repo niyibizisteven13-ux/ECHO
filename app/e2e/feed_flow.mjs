@@ -85,6 +85,12 @@ if (sb.includes('allow-popups')) fail('TikTok player may open TikTok: ' + sb);
 const ttSrc = await ttFrame.getAttribute('src');
 if (!ttSrc.includes('loop=1') || !ttSrc.includes('description=0')) fail('TikTok player shows its end screen or caption links: ' + ttSrc);
 if (await tt.locator('a[href*="tiktok.com"]').count()) fail('TikTok post links out to TikTok');
+// Like Instagram: a tall TikTok fills a 4:5 card edge to edge (no space at the sides), the player centred and trimmed.
+const fit = await tt.evaluate((el) => {
+  const m = el.querySelector('.f-media').getBoundingClientRect(), b = el.querySelector('.em-box').getBoundingClientRect(), f = el.querySelector('.em-box iframe').getBoundingClientRect();
+  return { side: m.width - b.width, ratio: b.width / b.height, over: f.height - b.height, fw: f.width - b.width };
+});
+if (fit.side > 1 || Math.abs(fit.ratio - 0.8) > 0.02 || fit.over <= 0 || Math.abs(fit.fw) > 1) fail('TikTok does not fill its card: ' + JSON.stringify(fit));
 // Like Instagram: TikTok's own buttons are hidden; the still stays until TikTok says it is ready; then a tap turns sound on.
 if (!ttSrc.includes('controls=0')) fail('TikTok feed player shows TikTok buttons: ' + ttSrc);
 const tiktokSays = (type, value = null) => tt.evaluate((el, [type, value]) => {
@@ -95,6 +101,11 @@ await tiktokSays('onPlayerReady');
 await tiktokSays('onStateChange', 1);
 await tt.getByRole('button', { name: 'Turn sound on' }).click();
 await tt.getByRole('button', { name: 'Turn sound off' }).waitFor();
+// The browser blocking autoplay (TikTok code 3002) is not a broken video: the player stays and a tap plays it.
+await tiktokSays('onPlayerError', { errorCode: 3002, errorType: 'AUTOPLAY_ERROR' });
+await tiktokSays('onStateChange', 2);
+if (await tt.locator('.em-fail').count()) fail('blocked autoplay was shown as a broken video');
+await tt.getByRole('button', { name: 'Play video' }).waitFor();
 // When TikTok refuses to play (it does on localhost: "request quota exceeded"), its "Watch now" screen never shows.
 await tiktokSays('onPlayerError', { errorCode: 2005, errorType: 'rate_limited' });
 await tt.locator('.em-fail').waitFor();
