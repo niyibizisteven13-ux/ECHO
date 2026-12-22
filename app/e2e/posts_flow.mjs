@@ -122,8 +122,16 @@ await pg.getByLabel('Write your article').fill(long);
 if (!(await pg.locator('#pe-art-hint').innerText()).includes('min read')) fail('no reading time');
 await pg.getByRole('button', { name: 'Next' }).click();
 await pg.waitForURL(/step=share/);
+// "+": the poster's own choice. A number is refused; one or two words go on the button.
+await pg.getByRole('button', { name: 'Add your own choice' }).click();
+await pg.getByLabel('Add your own choice').last().fill('Call 0788');
+await pg.getByRole('button', { name: 'Share', exact: true }).click();
+await pg.waitForTimeout(300);
+if (!(await pg.getByText('Your own choice: one or two words, letters only.').count())) fail('own choice with a number was not refused: ' + (await pg.locator('.c-err').allInnerTexts()) + ' url ' + pg.url());
+await pg.getByLabel('Add your own choice').last().fill('Volunteer');
 await pg.getByRole('button', { name: 'Share', exact: true }).click();
 await pg.waitForURL(/\/post\//);
+if ((await pg.locator('.f-card').first().locator('.f-solve').innerText()).trim() !== 'Volunteer') fail('own choice not on the button');
 // The post page shows the whole article, nothing cut.
 await pg.locator('.ac').first().waitFor();
 if (!(await pg.getByText('Last line of the article.').count())) fail('article cut on the post page');
