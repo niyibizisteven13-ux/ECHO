@@ -2,7 +2,7 @@
 import { evidenceFor, loadMe, loadMine } from '@/lib/problems';
 import { funnel, type Funnel } from '@/impact/funnel';
 import { useLocal } from '@/lib/bus';
-import { useActive } from './hooks';
+import { useActive } from './useCommunity';
 
 const STEPS: Array<{ k: keyof Funnel; label: string; hint: string }> = [
   { k: 'posted', label: 'Posted', hint: 'Problems you shared' },

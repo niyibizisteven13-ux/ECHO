@@ -1,13 +1,16 @@
 'use client';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { follows } from '@/accounts/account';
 import { strength } from '@/lib/problems';
 import { EchoMark } from '@/ui/EchoMark';
 import { Feed } from '@/ui/Feed';
-import { HomeSide } from '@/ui/HomeSide';
 import { useAccount, useMineAll, useProblems } from '@/ui/hooks';
 import { Topics } from '@/ui/Topics';
+
+// The right column shows only on laptops and fills from phone data, so it downloads after the feed.
+const HomeSide = dynamic(() => import('@/ui/HomeSide').then((m) => m.HomeSide), { ssr: false });
 
 /** Home, like Instagram: the 17 Global Goals as topics on top (tap one to see its posts), then a feed of problem posts. "Following" shows my topics and area; "Proven" puts the strongest evidence first; "Pitches" shows ideas that need backing. */
 /** Posts by Pros: earned Pro accounts and invited contributors, under their own name. */

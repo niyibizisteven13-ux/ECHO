@@ -1,5 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- profile pictures are local data URLs; next/image cannot optimise them */
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useState } from 'react';
 import { loginReady } from '@/auth/client';
@@ -10,8 +11,8 @@ import { loadMyProfile } from '@/contributors/data';
 import { useLocal } from '@/lib/bus';
 import { evidenceFor, loadMe, loadMine } from '@/lib/problems';
 import { Icon } from '@/ui/Icon';
-import { useAccount, useActive, useProblems } from '@/ui/hooks';
-import { ProfileSheet } from '@/ui/ProfileSheet';
+import { useAccount, useProblems } from '@/ui/hooks';
+import { useActive } from '@/ui/useCommunity';
 import { Tile } from '@/ui/Tile';
 import { Glyph } from '@/ui/Glyph';
 import { Impact } from '@/ui/Impact';
@@ -21,6 +22,9 @@ import type { HelpRequest } from '@/help/flow';
 import { loadPro, localStats } from '@/pro/earn';
 import { progress } from '@/pro/standard';
 import { loadPic } from '@/lib/profilePics';
+
+// Edit profile opens on a tap, so its photo tools download then.
+const ProfileSheet = dynamic(() => import('@/ui/ProfileSheet').then((m) => m.ProfileSheet), { ssr: false });
 
 const CONTRIBUTOR_URL = process.env.NEXT_PUBLIC_CONTRIBUTOR_URL ?? '/c';
 

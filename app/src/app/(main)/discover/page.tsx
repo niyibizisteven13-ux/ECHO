@@ -7,7 +7,8 @@ import { useSearchParams } from 'next/navigation';
 import { roleLabel } from '@/contributors/types';
 import { CATEGORIES, strength } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
-import { useContributors, useMineAll, useProblems } from '@/ui/hooks';
+import { useMineAll, useProblems } from '@/ui/hooks';
+import { useContributors } from '@/ui/useCommunity';
 import { Tile } from '@/ui/Tile';
 import { Em, Glyph } from '@/ui/Glyph';
 

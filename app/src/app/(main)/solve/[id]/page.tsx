@@ -2,8 +2,11 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { OneThing } from '@/solve/OneThing';
+import dynamic from 'next/dynamic';
 import { findProblem, type StoredProblem } from '@/lib/problems';
+
+// The page draws nothing until the phone's data is read, so the Solve screen can load in that same moment.
+const OneThing = dynamic(() => import('@/solve/OneThing').then((m) => m.OneThing), { ssr: false });
 
 /** Tap Solve and you are in: one screen with the one thing to do now. Oasis plans and counts; no hub, no chooser. */
 export default function SolvePage() {
