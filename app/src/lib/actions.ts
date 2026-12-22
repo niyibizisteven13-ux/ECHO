@@ -38,6 +38,19 @@ export type Goal = 'act' | 'start' | 'invest' | 'report';
 export const GOALS: readonly Goal[] = ['act', 'start', 'invest', 'report'];
 export const isGoal = (g: unknown): g is Goal => typeof g === 'string' && (GOALS as readonly string[]).includes(g);
 
+/** The longest own choice: it has to fit on the post's button. */
+export const GOAL_TEXT_MAX = 16;
+/**
+ * The poster's own choice from "+" (for example "Volunteer", "Find a mentor"): one or two words of letters,
+ * so no number, link or email can ride on the button. It works like Act (opens the plan) with the poster's word.
+ */
+export function cleanGoalText(raw: string | undefined): string | null {
+  const t = (raw ?? '').replace(/\s+/g, ' ').trim();
+  if (t.length < 2 || t.length > GOAL_TEXT_MAX || t.split(' ').length > 2) return null;
+  if (!/^[\p{L}][\p{L}' -]*$/u.test(t)) return null;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 /** Words that mark a problem as a public service: someone in government is responsible for it. */
 const PUBLIC = /\b(water|tap|pipe|borehole|toilet|sanitation|drain|drainage|flood|road|street|bridge|pothole|street ?light|electricity|power cut|blackout|grid|school|clinic|health cent(er|re)|hospital|garbage|waste|security|public)\b/i;
 
@@ -73,7 +86,8 @@ export function actionsFor(p: StoredProblem, roles: readonly Role[] = []): PostA
   if (g && !ids.includes('follow') && !ids.includes('join')) {
     const rest = ids.filter((x) => x !== g);
     if (rest[0] === 'respond') rest.splice(1, 0, g); else rest.unshift(g);
-    return rest.map((id) => ACTIONS[id]);
+    const own = g === 'act' ? cleanGoalText(p.goalText) : null;
+    return rest.map((id) => (id === 'act' && own ? { ...ACTIONS.act, label: own } : ACTIONS[id]));
   }
   return ids.map((id) => ACTIONS[id]);
 }
