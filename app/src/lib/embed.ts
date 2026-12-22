@@ -229,3 +229,13 @@ export function ratioNum(e: Embed): number {
  */
 export const FEED_FILL = 4 / 5;
 export const fillsCard = (e: Embed) => e.platform === 'tiktok' && ratioNum(e) < FEED_FILL;
+
+/**
+ * TikTok's official oEmbed no longer gives a cover picture (checked 22 Dec 2026), so in Discover a TikTok tile shows
+ * TikTok's own player, still and silent, with no buttons: it draws the video's cover itself.
+ */
+export const coversWithPlayer = (e: Embed) => e.platform === 'tiktok';
+export function coverSrc(e: Embed): string | null {
+  const base = playerSrc(e);
+  return base && coversWithPlayer(e) ? `${base}&muted=1&autoplay=0&controls=0&native_context_menu=0&closed_caption=0` : null;
+}

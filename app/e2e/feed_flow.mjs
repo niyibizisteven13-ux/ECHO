@@ -91,6 +91,16 @@ const fit = await tt.evaluate((el) => {
   return { side: m.width - b.width, ratio: b.width / b.height, over: f.height - b.height, fw: f.width - b.width };
 });
 if (fit.side > 1 || Math.abs(fit.ratio - 0.8) > 0.02 || fit.over <= 0 || Math.abs(fit.fw) > 1) fail('TikTok does not fill its card: ' + JSON.stringify(fit));
+// Laptop, like Instagram on the web: the mouse over a video plays it at once, even when it is mostly off screen.
+await pg.evaluate(() => { const r = document.querySelector('.em-box[data-platform=tiktok]').getBoundingClientRect(); window.scrollBy(0, r.top + r.height * 0.7); });
+await pg.waitForTimeout(400);
+if ((await tt.locator('.em-box').getAttribute('data-active')) !== 'false') fail('TikTok still active when mostly off screen');
+const vis = await tt.locator('.em-box').boundingBox();
+await pg.mouse.move(vis.x + vis.width / 2, vis.y + vis.height - 20);
+await pg.waitForTimeout(200);
+if ((await tt.locator('.em-box').getAttribute('data-active')) !== 'true') fail('mouse over a video did not play it');
+await pg.mouse.move(1, 1);
+await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(400);
 // Like Instagram: TikTok's own buttons are hidden; the still stays until TikTok says it is ready; then a tap turns sound on.
 if (!ttSrc.includes('controls=0')) fail('TikTok feed player shows TikTok buttons: ' + ttSrc);
 const tiktokSays = (type, value = null) => tt.evaluate((el, [type, value]) => {
@@ -120,6 +130,19 @@ await cs.getByRole('button', { name: 'Post comment' }).click();
 await cs.getByText('Same fare problem in Huye.').waitFor();
 if (pg.url() !== here || pg.context().pages().length !== 1) fail('commenting on a TikTok left Echo');
 await pg.keyboard.press('Escape');
+
+// Discover, like Instagram's Explore: a TikTok tile shows the video's own cover, drawn by TikTok's player, still and
+// silent, with no buttons; tapping the tile still opens the post.
+await pg.goto(BASE + '/discover'); await pg.waitForTimeout(1200);
+const tile = pg.locator('.g-tile', { has: pg.locator('.em-box[data-platform=tiktok]') }).first();
+const coverFrame = tile.locator('iframe');
+await coverFrame.waitFor({ state: 'attached' });
+const cs1 = await coverFrame.getAttribute('src');
+if (!cs1.includes('autoplay=0') || !cs1.includes('controls=0')) fail('TikTok cover in Discover is not still: ' + cs1);
+if ((await coverFrame.evaluate((f) => getComputedStyle(f).pointerEvents)) !== 'none') fail('TikTok cover catches taps');
+await tile.click();
+await pg.waitForURL(/\/post\//);
+await pg.goto(BASE + '/');
 
 // YouTube comments show inside Echo, each once: one already posted on Echo word for word is not shown again.
 await pg.route(/\/api\/comments\?v=/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ comments: [

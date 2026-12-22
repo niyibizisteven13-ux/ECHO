@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { autoplayAllowed, nextAutoplay } from '@/lib/autoplay';
-import { canPreview, parseLink, playerCommand, playerSrc, previewSrc, readPlayerMessage, soundCommand, staysInside, fillsCard } from '@/lib/embed';
+import { canPreview, parseLink, playerCommand, playerSrc, previewSrc, readPlayerMessage, soundCommand, staysInside, fillsCard, coverSrc } from '@/lib/embed';
 
 describe('autoplay saves data', () => {
   it('never on Data Saver, slow networks or reduce motion', () => {
@@ -77,5 +77,13 @@ describe('a tall TikTok fills its feed card', () => {
     expect(fillsCard(parseLink('https://www.tiktok.com/@a/video/7351234567890123456')!)).toBe(true);
     expect(fillsCard({ ...parseLink('https://www.tiktok.com/@a/video/7351234567890123456')!, ratio: 1 })).toBe(false);
     expect(fillsCard(parseLink('https://www.youtube.com/shorts/abcDEF12345')!)).toBe(false);
+  });
+});
+
+describe('a TikTok cover in Discover', () => {
+  it('is TikTok\'s own player, still, silent and without buttons; other platforms keep their still', () => {
+    const src = coverSrc(parseLink('https://www.tiktok.com/@a/video/7351234567890123456')!)!;
+    for (const p of ['autoplay=0', 'muted=1', 'controls=0', 'loop=1']) expect(src).toContain(p);
+    expect(coverSrc(parseLink('https://www.youtube.com/watch?v=abcDEF12345')!)).toBeNull();
   });
 });
