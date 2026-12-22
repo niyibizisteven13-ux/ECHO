@@ -2,7 +2,10 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { investBrief } from '@/brain/invest';
+import { investBrief, plural } from '@/brain/invest';
+import { businessKind, playbook } from '@/brain/business';
+import { suggestDeal } from '@/brain/deal';
+import { DealTerms, DealTrack } from '@/invest/Deal';
 import { useLocal } from '@/lib/bus';
 import { loadContact } from '@/lib/contact';
 import { loadOffers, OFFER_LABEL, PITCH_WARNING } from '@/lib/offers';
@@ -30,6 +33,11 @@ function Invest({ p }: { p: StoredProblem }) {
   const b = investBrief(p, ev, sol);
   const offers = useLocal(() => loadOffers(p.id), [], [p.id]);
   const [saved, setSaved] = useState(false);
+  // The founder's terms, or Oasis's pick for the stage when the pitch has none.
+  const pick = suggestDeal(b.stage);
+  const terms = p.pitch?.deal ?? pick.terms;
+  const wantsMoney = !!p.pitch && (p.pitch.ask > 0 || p.pitch.needs.includes('money'));
+  const mine = [...offers].reverse().find((o) => o.kind === 'money' && o.step);
   const contact = useLocal(loadContact, null);
   const [oasis, setOasis] = useState(false);
   const score = (label: string, v: number) => (
@@ -56,6 +64,8 @@ function Invest({ p }: { p: StoredProblem }) {
           {p.pitch.needs.length > 0 && <p className="iv-muted">Also needs: {p.pitch.needs.map((n) => OFFER_LABEL[n]).join(', ')}</p>}
         </section>
       )}
+
+      {wantsMoney && <DealTerms amount={p.pitch!.ask} terms={terms} founder={!!p.pitch?.deal} why={pick.why} />}
 
       <section className="iv-sec" aria-labelledby="iv-know">
         <h2 id="iv-know">What we know</h2>
@@ -92,6 +102,8 @@ function Invest({ p }: { p: StoredProblem }) {
         <ul className="iv-list">{b.safe.map((s) => <li key={s}>{s}</li>)}</ul>
       </section>
 
+      {mine && <DealTrack postId={p.id} title={p.title} uses={p.pitch?.uses ?? []} units={plural(playbook(businessKind(p)).unit)} offer={mine} />}
+
       <section className="iv-sec iv-offer" aria-labelledby="iv-off">
         <h2 id="iv-off">Make an offer</h2>
         {saved ? (
@@ -102,7 +114,7 @@ function Invest({ p }: { p: StoredProblem }) {
             {!contact && <li><Link href="/join">Add WhatsApp or email for replies</Link></li>}
             <li className="iv-muted">Practice: nothing is sent until Tornship&apos;s WhatsApp and email are live.</li>
           </ul>
-        ) : <OfferForm p={p} onDone={() => setSaved(true)} />}
+        ) : <OfferForm p={p} terms={wantsMoney ? terms : undefined} onDone={() => setSaved(true)} />}
         {offers.length > 0 && <p className="iv-muted">{offers.length} {offers.length === 1 ? 'offer' : 'offers'} from this phone</p>}
       </section>
 

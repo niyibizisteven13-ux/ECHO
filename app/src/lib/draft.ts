@@ -4,6 +4,7 @@
  */
 import type { Category } from './problems';
 import type { OfferKind } from './offers';
+import type { DealKind } from '@/brain/deal';
 import type { Goal } from './actions';
 import { NO_EDITS, type Edits } from './photoEdit';
 
@@ -42,6 +43,10 @@ export interface Draft {
   uses: string;
   needs: OfferKind[];
   proof: string;
+  /** Pitch deal: what the backer gets back (brain/deal.ts). Empty: Oasis suggests from the stage. */
+  deal?: DealKind | '';
+  /** Loan months, or percent for a share of sales or of the business, as typed. */
+  dealN?: string;
   /** What the poster wants: Act, Start, Invest or Report. Empty: Oasis picks. Invest turns on the pitch fields. */
   goal: Goal | '';
   /** "+": the poster's own choice, typed (goal is 'act' while it is set). */

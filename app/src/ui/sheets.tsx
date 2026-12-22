@@ -7,6 +7,7 @@ import { loadMe, saveMe, type StoredProblem } from '@/lib/problems';
 import { hasPhone } from '@/lib/privacy';
 import { Ladder, Meters } from './Meters';
 import { addOffer, OFFER_LABEL, type Offer, type OfferKind } from '@/lib/offers';
+import { cleanTerms, termsShort, type Terms } from '@/brain/deal';
 import { Sheet } from './Sheet';
 import { usePost } from './usePost';
 import { Em, Glyph } from '@/ui/Glyph';
@@ -125,16 +126,20 @@ export function TickSheet({ onClose }: { onClose: () => void }) {
 
 /** The offer to back an idea: what kind of help, roughly how much, a note. Saved on this phone. */
 /** "Money, RWF 200,000: can start in March" */
-export const offerText = (o: Offer) => `${OFFER_LABEL[o.kind]}${o.amount ? ', RWF ' + o.amount.toLocaleString('en-US') : ''}${o.note ? ': ' + o.note : ''}`;
+export const offerText = (o: Offer) => `${OFFER_LABEL[o.kind]}${o.amount ? ', RWF ' + o.amount.toLocaleString('en-US') : ''}${o.kind === 'money' && o.terms ? ` (${termsShort(o.terms)})` : ''}${o.note ? ': ' + o.note : ''}`;
 
-export function OfferForm({ p, onDone }: { p: StoredProblem; onDone: () => void }) {
+/** `terms`: the deal a money offer accepts (the founder's, or Oasis's pick). */
+export function OfferForm({ p, terms, onDone }: { p: StoredProblem; terms?: Terms; onDone: () => void }) {
   const [kind, setKind] = useState<OfferKind>('skills');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [err, setErr] = useState('');
   const submit = () => {
     if (hasPhone(note) || /\S+@\S+\.\S+/.test(note)) { setErr('Please remove phone numbers and emails. Tornship never stores them.'); return; }
-    const o = { kind, amount: kind === 'money' ? Math.min(50000000, +amount || 0) || undefined : undefined, note: note.trim().slice(0, 200) || undefined, at: Date.now() };
+    const now = Date.now();
+    const money = kind === 'money';
+    const o: Offer = { kind, amount: money ? Math.min(50000000, +amount || 0) || undefined : undefined, note: note.trim().slice(0, 200) || undefined, at: now,
+      ...(money ? { terms: cleanTerms(terms), step: 'sent' as const, log: { sent: now } } : {}) };
     addOffer(p.id, o);
     // Echo's bot tells the founder and checks back with the backer. Neither side needs the other's number.
     void import('@/automation/reach').then((m) => m.record(m.investEvents(p.id, p.title, offerText(o), o.at), p.title, o.at));
@@ -144,6 +149,7 @@ export function OfferForm({ p, onDone }: { p: StoredProblem; onDone: () => void 
     <div className="e-f" style={{ padding: 0 }}>
       <div className="e-fl" role="group" aria-label="How can you help?">How can you help?<div className="e-seg">{(Object.keys(OFFER_LABEL) as OfferKind[]).map((k) => <button key={k} type="button" className={'e-btn sm' + (kind === k ? ' on' : '')} aria-pressed={kind === k} onClick={() => setKind(k)}>{OFFER_LABEL[k]}</button>)}</div></div>
       {kind === 'money' && <label className="e-fl">About how much? (RWF, optional)<input className="e-in" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, '').slice(0, 9))} /></label>}
+      {kind === 'money' && terms && <p className="iv-muted" style={{ margin: 0 }}>On these terms: {termsShort(terms)}</p>}
       <label className="e-fl">A short note (optional)<input className="e-in" value={note} maxLength={200} onChange={(e) => { setNote(e.target.value); setErr(''); }} placeholder="What you can offer and when" /></label>
       {err && <p className="e-err" role="alert">{err}</p>}
       <button type="button" className="e-btn pri wide" onClick={submit}>Save my offer</button>

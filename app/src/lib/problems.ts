@@ -5,6 +5,7 @@ import { emptyEvidence, type Evidence, type Origin, type SolutionEvidence } from
 import type { Media } from '@/lib/media';
 import type { DocLink } from '@/lib/doc';
 import type { Goal } from '@/lib/actions';
+import type { Terms } from '@/brain/deal';
 
 export type Category = 'transport' | 'water' | 'food' | 'education' | 'money' | 'energy' | 'work' | 'other';
 export const CATEGORIES: Array<{ id: Category; label: string; hue: number }> = [
@@ -38,7 +39,7 @@ export interface StoredProblem extends Problem {
   /** Star ratings from other people (1-5): how much the problem matters. Becomes real data with accounts. */
   rating?: { sum: number; n: number };
   /** An idea that needs backing. Echo does not handle the money. */
-  pitch?: { ask: number; uses: string[]; needs: Array<'money' | 'skills' | 'tools' | 'mentor'>; proof?: string };
+  pitch?: { ask: number; uses: string[]; needs: Array<'money' | 'skills' | 'tools' | 'mentor'>; proof?: string; /** What the backer gets back (brain/deal.ts). */ deal?: Terms };
   /** What the poster asked for: Act, Start, Invest or Report. Their choice is the first button on the card. */
   goal?: Goal;
   /** The poster's own word for the button, from "+" (goal is then 'act'). */
@@ -60,7 +61,7 @@ export const SEEDS: StoredProblem[] = [
   { id: 'seed-pitch', at: 9, sample: true, origin: 'direct', anon: true, category: 'education', area: 'Huye',
     title: 'Pitch: a print-order service for students, needs RWF 150,000 to start', body: 'A second-year student has a printer plan and three students ready to test. She needs a printer, paper and a month of data.',
     quote: 'I have the idea and five students who said yes. I do not have the money for a printer.',
-    pitch: { ask: 150000, uses: ['Second-hand printer', 'Paper and ink for one month', 'Data for orders'], needs: ['money', 'tools', 'mentor'], proof: '5 of 8 students said they would pay' },
+    pitch: { ask: 150000, uses: ['Second-hand printer', 'Paper and ink for one month', 'Data for orders'], needs: ['money', 'tools', 'mentor'], proof: '5 of 8 students said they would pay', deal: { kind: 'loan', months: 6 } },
     evidence: ev({ affected: 8, interviews: 5, wouldTest: 6, wouldPay: 5, frequency: 'weekly', alternative: 'Walk to town and queue', sources: 1 }) },
   { id: 'seed-tomato', at: 7, sample: true, origin: 'direct', anon: true, category: 'food', area: 'Huye',
     rating: { sum: 17, n: 5 },
