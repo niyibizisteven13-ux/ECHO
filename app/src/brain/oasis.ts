@@ -20,11 +20,13 @@ export function publicContext(p: Problem) {
 export const VIDEO_RULE = 'The person posted a video. <video> holds what Oasis read about it (public facts only). Use it: who is in it, what it shows, what viewers said and what the research found (who already sells a fix, prices, rules), so the plan fits this exact problem and beats what exists. Set the price against the prices found. Never copy a claim that <video> marks as unchecked as if it were true.';
 
 /** Build the Oasis plan. If the model is missing or fails, return the starter plan. `video` is what Oasis read from a posted video. */
-export async function buildKit(p: Problem, model: JsonModel | null, video?: string): Promise<Kit> {
+export const RESEARCH_RULE = 'Oasis researched this problem on the web. <research> holds what it found with sources: who already offers a fix and their price, rules and permits, what worked elsewhere, and one change to do better. Use it so the plan beats what exists: set the price against the prices found, respect the rules, and put the better change into the idea or the first week. Never invent facts beyond it.';
+
+export async function buildKit(p: Problem, model: JsonModel | null, video?: string, research?: string): Promise<Kit> {
   const m = problemModel(p);
   if (!model) return kitFallback(p, m);
   try {
-    const raw = await model.json(`${KIT_TASK}${video ? ' ' + VIDEO_RULE : ''}\n\n<playbook>${playbookText(playbookFor(p))}</playbook>\n<data>${JSON.stringify(publicContext(p))}</data>${video ? `\n<video>${video.slice(0, 4000)}</video>` : ''}`);
+    const raw = await model.json(`${KIT_TASK}${video ? ' ' + VIDEO_RULE : ''}${research ? ' ' + RESEARCH_RULE : ''}\n\n<playbook>${playbookText(playbookFor(p))}</playbook>\n<data>${JSON.stringify(publicContext(p))}</data>${video ? `\n<video>${video.slice(0, 4000)}</video>` : ''}${research ? `\n<research>${research.slice(0, 3000)}</research>` : ''}`);
     if (!raw || typeof raw !== 'object') return kitFallback(p, m);
     // Every AI plan is checked; anything broken (price far off, markdown, a promise, a phone) is replaced from the starter plan.
     return repairKit(kitNorm(raw, p, m), p, m).kit;

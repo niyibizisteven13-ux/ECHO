@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { agentModelId, fallbackFor } from '../models';
 import type { AgentModel, Msg } from './agent';
 
 type Param = Anthropic.Beta.BetaMessageParam;
@@ -20,7 +21,7 @@ export function claudeAgent(env: Record<string, string | undefined> = process.en
   const key = env.ANTHROPIC_API_KEY;
   if (!key || env.OASIS_MOCK === '1') return null;
   const client = new Anthropic({ apiKey: key, timeout: 45_000, maxRetries: 1 });
-  const model = env.OASIS_AGENT_MODEL || 'claude-opus-5-5';
+  const model = agentModelId(env);
   return {
     async step(system, history, tools) {
       const res = await client.beta.messages.create({
@@ -28,8 +29,7 @@ export function claudeAgent(env: Record<string, string | undefined> = process.en
         max_tokens: 16000,
         system,
         output_config: { effort: 'low' },
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
+        ...fallbackFor(model),
         tools: tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.input_schema, strict: true })),
         messages: toParams(history),
       });

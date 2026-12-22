@@ -8,6 +8,7 @@
  * Every answer says what Oasis read, lists its sources and says it can be wrong.
  */
 import { buildKit, type JsonModel } from './oasis';
+import { researchPost, researchText, type Research } from './research';
 import { triage } from './triage';
 import { problemModel } from './model';
 import type { Kit, Problem } from './types';
@@ -56,7 +57,7 @@ export interface VideoRead {
   fallback?: boolean;
 }
 
-export interface PostPlan { video: VideoFacts | null; read: VideoRead | null; kit: Kit; path: string }
+export interface PostPlan { video: VideoFacts | null; read: VideoRead | null; kit: Kit; path: string; /** Web research for posts without a video (a video's research is inside read). */ research?: Research | null }
 
 /** A model that can look at a picture and search the web, then answer with JSON. Real one is Claude (claude.ts). */
 export interface ResearchModel {
@@ -248,8 +249,10 @@ export async function planPost(
   if (!t.ok) return { block: t.block ?? 'blocked', message: t.message ?? '' };
   const v = url ? await getReading(t.problem, url) : null;
   const read = v?.read ?? null;
-  const kit = await buildKit(t.problem, models.json, v ? videoText(v.facts, read, 10) : undefined);
+  // No video: Oasis researches the post itself (public title, topic and place only) and plans with what it found.
+  const research = v ? null : await researchPost(t.problem, models.research);
+  const kit = await buildKit(t.problem, models.json, v ? videoText(v.facts, read, 10) : undefined, research && !research.fallback ? researchText(research) : undefined);
   if (read && kit.fallback && read.signals.length) kit.risk = `${kit.risk} Video so far: ${read.signals.join(', ')}.`.slice(0, 240);
   const facts = v ? { ...v.facts, top: undefined } : null;
-  return { video: facts, read, kit, path: t.path };
+  return { video: facts, read, kit, path: t.path, research };
 }
