@@ -122,7 +122,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
       <header className="f-head">
         <span className="f-av" aria-hidden="true">{pic ? <img src={pic} alt="" /> : name ? <b>{initials(name)}</b> : <Glyph e={emojiOf(p)} size={22} />}</span>
         <span className="f-who">
-          <b>{name ? <span className="f-by">{name}{(p.source ? p.source.verified : p.by?.verified) && <Verified size={14} />}</span> : <>Someone in {p.area || 'Rwanda'}</>}</b>
+          <b>{name ? <span className="f-by"><span className="f-nm">{name}</span>{(p.source ? p.source.verified : p.by?.verified) && <Verified size={14} />}</span> : <>Someone in {p.area || 'Rwanda'}</>}</b>
           <small>{[p.source?.pro ? 'Pro' : '', name ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
         <button type="button" className="f-solve" data-k="act" aria-pressed={main.id === 'respond' ? mineOn : main.id === 'follow' ? mine.saved : undefined} onClick={() => run(main)}><Icon name={mainLabel === main.label ? main.icon : 'check'} size={18} />{mainLabel}</button>

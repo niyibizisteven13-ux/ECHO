@@ -1370,3 +1370,18 @@ a.px-claim{display:flex;align-items:center;justify-content:center;text-decoratio
 .c-ownin small{color:var(--color-text-muted);font-size:var(--text-xs);font-variant-numeric:tabular-nums}
 .c-gl b{overflow-wrap:normal;white-space:nowrap}
 @media(max-width:359px){.c-goals{gap:var(--space-1)}.c-gl{font-size:var(--text-xs)}}
+/* Feed polish (Dec 22): long names end in "…" before the button; Me too, rating and Save show "on" like
+   Instagram (heavier icon, filled star or bookmark) instead of pills that touch; on phones the feed tabs get
+   their own row under the logo so none is cut. */
+.f-by{max-width:100%;min-width:0;vertical-align:bottom}
+.f-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-by>svg{flex:none}
+.f-acts .f-act.on{background:none;color:var(--color-text)}
+.f-acts .f-act.on svg{stroke-width:2.6}
+.f-acts .f-act.end.on svg{fill:currentColor}
+@media(max-width:599px){
+  .f-top{flex-wrap:wrap;row-gap:0}
+  .f-top .f-brand{min-height:var(--top-h)}
+  .f-tabs{flex-basis:100%;margin-inline:calc(var(--space-4) * -1);padding-inline:var(--space-1)}
+  .f-tabs button:first-child{margin-left:0}
+}

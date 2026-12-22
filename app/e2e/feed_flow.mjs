@@ -188,6 +188,28 @@ if (!(await ys.getByLabel('Comments on YouTube').getByText('Ask the sector offic
 if (await ys.locator('a[href^="http"]').count()) fail('comments sheet links out');
 await pg.keyboard.press('Escape');
 
+// A player that keeps its first size is told again when the card changes size (window narrowed or widened):
+// the frame always matches the card and the player inside gets a fresh resize after the card settles.
+{
+  const rp = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  await rp.route(/youtube-nocookie\.com\/embed/, (r) => r.fulfill({ contentType: 'text/html', body: '<html><body style="margin:0"><script>let n=0;addEventListener("resize",()=>{n++;parent.postMessage({rs:n,w:innerWidth},"*")})</script></body></html>' }));
+  await rp.context().route(/ytimg|tiktok|instagram/, (r) => r.fulfill({ status: 204, body: '' }));
+  await rp.addInitScript(() => { window.__rs = []; addEventListener('message', (e) => { if (e.data && e.data.rs) window.__rs.push(e.data.w); }); });
+  await rp.goto(BASE + '/');
+  await rp.evaluate(() => {
+    const ev = { affected: 1, interviews: 0, wouldTest: 0, wouldPay: 0, frequency: '', alternative: '', lossVerified: false, sources: 0 };
+    localStorage.setItem('echo:problems', JSON.stringify([{ id: 'rs1', at: Date.now(), title: 'Resize me', category: 'water', anon: true, origin: 'direct', evidence: ev,
+      media: { kind: 'embed', embed: { platform: 'youtube', id: 'rrrrrrrrrr1', url: 'https://www.youtube.com/watch?v=rrrrrrrrrr1', shape: 'wide', ratio: 16 / 9 } } }]));
+  });
+  await rp.reload(); await rp.waitForTimeout(1200);
+  await rp.setViewportSize({ width: 480, height: 724 }); await rp.waitForTimeout(900);
+  const [bw, fw] = await rp.locator('.em-box').first().evaluate((x) => [x.getBoundingClientRect().width, x.querySelector('iframe').getBoundingClientRect().width]);
+  if (Math.abs(bw - 480) > 1 || Math.abs(fw - bw) > 1) fail(`video not full width after narrowing: box ${bw}, frame ${fw}`);
+  const rs = await rp.evaluate(() => window.__rs);
+  if (rs.length < 2 || rs[rs.length - 1] !== 480) fail('player was not told the new size again: ' + rs.join(','));
+  await rp.close();
+}
+
 if (errs.length) fail('page errors: ' + errs.join(' | '));
 await b.close();
-console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected, TikTok posts and their comments stay inside Echo, TikTok plays Instagram-style (tap for sound) and its refusal screen never shows, YouTube comments shown once');
+console.log('PASS: one muted preview at a time while scrolling (play and pause through YouTube API), still until loaded, photo shape kept, autoplay off respected, TikTok posts and their comments stay inside Echo, TikTok plays Instagram-style (tap for sound) and its refusal screen never shows, YouTube comments shown once, players redraw at full width after a resize');
