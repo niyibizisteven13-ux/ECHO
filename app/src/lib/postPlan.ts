@@ -8,7 +8,7 @@ import type { Research } from '@/brain/research';
 import type { Kit } from '@/brain/types';
 import { acceptKit, initState, SOLVE_KEY, type SolveState } from '@/solve/engine';
 import { emit } from './bus';
-import type { StoredProblem } from './problems';
+import { loadMine, type StoredProblem } from './problems';
 
 export interface SavedRead { read: VideoRead | null; video: VideoFacts | null; at: number; pending?: boolean; /** Web research for a post without a video. */ research?: Research | null }
 
@@ -45,18 +45,42 @@ export async function fetchPostPlan(p: StoredProblem): Promise<{ kit: Kit; read:
   }
 }
 
+/** Posts shared with no connection: Oasis reads them as soon as the phone is back online. */
+const WAIT = 'echo:plan-wait';
+const waiting = (): string[] => { try { return JSON.parse(localStorage.getItem(WAIT) || '[]') as string[]; } catch { return []; } };
+const setWaiting = (ids: string[]) => { try { if (ids.length) localStorage.setItem(WAIT, JSON.stringify(ids.slice(-20))); else localStorage.removeItem(WAIT); } catch { /* phone full */ } };
+
 /**
  * Right after Share: build the plan in the background and keep it as the post's Solve start, so tapping Solve
  * needs no wait. A Solve the person already started is never replaced.
  */
 export async function planOnPost(p: StoredProblem): Promise<void> {
   const got = await fetchPostPlan(p);
-  if (!got) return;
+  if (!got) {
+    if (!navigator.onLine && !waiting().includes(p.id)) setWaiting([...waiting(), p.id]);
+    return;
+  }
+  setWaiting(waiting().filter((x) => x !== p.id));
   try {
     if (localStorage.getItem(SOLVE_KEY(p.id))) return;
     const s: SolveState = acceptKit(initState(p), got.kit);
     localStorage.setItem(SOLVE_KEY(p.id), JSON.stringify(s));
   } catch { /* Solve will ask again */ }
+}
+
+/** Back online: build the plans of posts shared while offline, one at a time. */
+let catching = false;
+export async function catchUp(): Promise<void> {
+  if (catching || !navigator.onLine) return;
+  catching = true;
+  try {
+    for (const id of waiting()) {
+      const p = loadMine().find((x) => x.id === id);
+      if (!p) { setWaiting(waiting().filter((x) => x !== id)); continue; }
+      await planOnPost(p);
+      if (!navigator.onLine) break;
+    }
+  } finally { catching = false; }
 }
 
 const asked = new Set<string>();
