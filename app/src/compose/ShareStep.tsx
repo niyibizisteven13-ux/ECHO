@@ -24,6 +24,7 @@ import { ACTIONS, GOALS, type Goal } from '@/lib/actions';
 import { badMentions, parseMentions } from '@/lib/mentions';
 import { parseDoc } from '@/lib/doc';
 import { useT } from '@/i18n';
+import { cleanTerms, DEAL_HINT, DEAL_KINDS, DEAL_LABEL, LIMITS } from '@/brain/deal';
 
 /** How many document links a post can carry. */
 const DOC_MAX = 3;
@@ -108,6 +109,8 @@ export function ShareStep({ d, set, onBack, onDone }: {
       uses: needs.includes('money') ? d.uses.split('\n').map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 4) : [],
       needs: needs.length ? needs : (['skills'] as OfferKind[]),
       proof: d.proof.trim().slice(0, 120) || undefined,
+      // The founder's terms. Left empty, the Invest page shows Oasis's pick for the stage.
+      deal: needs.includes('money') && d.deal ? cleanTerms({ kind: d.deal, months: +(d.dealN ?? ''), pct: +(d.dealN ?? '') }) : undefined,
     } : undefined;
     let media: Media | undefined = d.mode === 'text' ? { kind: 'text', bg: d.bg } : undefined;
     if (photo && final) media = savePhoto(res.post.id, final) ? { kind: 'photo', ratio: photoRatio || undefined } : undefined;
@@ -225,6 +228,19 @@ export function ShareStep({ d, set, onBack, onDone }: {
           {needs.includes('money') && <>
             <li><label className="c-opt"><span aria-hidden="true"><Icon name="money" size={22} /></span><input value={d.ask} inputMode="numeric" aria-label="How much to start, in RWF" placeholder="How much to start? (RWF)" onChange={(e) => set({ ask: e.target.value.replace(/[^\d]/g, '').slice(0, 9) })} /></label></li>
             <li><label className="c-opt"><span aria-hidden="true"><Icon name="receipt" size={22} /></span><textarea value={d.uses} maxLength={240} rows={2} aria-label="What the money is for, one per line" placeholder="What is it for? One per line" onChange={(e) => { set({ uses: e.target.value }); setErr(''); }} /></label></li>
+            <li className="c-deal">
+              <div className="c-opt pe-wrap-row" role="group" aria-label={t('deal.pick')}>
+                <b className="c-deal-h">{t('deal.pick')}</b>
+                {DEAL_KINDS.map((k) => <button key={k} type="button" className={'e-btn sm' + (d.deal === k ? ' on' : '')} aria-pressed={d.deal === k} onClick={() => set({ deal: d.deal === k ? '' : k, dealN: '' })}>{DEAL_LABEL[k]}</button>)}
+              </div>
+              <p className="c-hint">{d.deal ? DEAL_HINT[d.deal] : t('deal.none')}</p>
+              {d.deal && d.deal !== 'gift' && (
+                <label className="c-opt"><span aria-hidden="true"><Icon name={d.deal === 'loan' ? 'calendar' : 'money'} size={22} /></span>
+                  <input value={d.dealN ?? ''} inputMode="numeric" aria-label={t(d.deal === 'loan' ? 'deal.months' : d.deal === 'sales' ? 'deal.sales_pct' : 'deal.share_pct')}
+                    placeholder={t(d.deal === 'loan' ? 'deal.months_ph' : d.deal === 'sales' ? 'deal.sales_ph' : 'deal.share_ph', { max: d.deal === 'loan' ? LIMITS.months[1] : d.deal === 'sales' ? LIMITS.sales[1] : LIMITS.share[1] })}
+                    onChange={(e) => set({ dealN: e.target.value.replace(/[^\d]/g, '').slice(0, 2) })} /></label>
+              )}
+            </li>
           </>}
           <li><label className="c-opt"><span aria-hidden="true"><Icon name="check" size={22} /></span><input value={d.proof} maxLength={120} aria-label="Proof so far (optional)" placeholder="Proof so far (optional)" onChange={(e) => { set({ proof: e.target.value }); setErr(''); }} /></label></li>
         </>}

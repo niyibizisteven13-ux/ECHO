@@ -47,8 +47,10 @@ await pg.goto(BASE + '/post/seed-pitch'); await pg.waitForTimeout(600);
 await pg.locator('.f-card').first().getByRole('button', { name: 'Invest', exact: true }).click();
 await pg.waitForURL(/\/invest\/seed-pitch/);
 await pg.getByText('5 of 5 asked said they would pay. No sales yet.').waitFor();
-for (const h of ['The ask', 'What we know', 'Money, roughly', 'Risks', 'Ask before you pay', 'Pay in parts', 'Stay safe', 'Make an offer']) await pg.getByRole('heading', { name: h, exact: true }).waitFor();
+for (const h of ['The ask', 'The deal', 'What we know', 'Money, roughly', 'Risks', 'Ask before you pay', 'Pay in parts', 'Stay safe', 'Make an offer']) await pg.getByRole('heading', { name: h, exact: true }).waitFor();
 await pg.getByText('Nobody has paid yet. Saying yes is not paying.').waitFor();
+await pg.getByText("Founder's terms").waitFor();
+await pg.getByText('About RWF 25,000 a month', { exact: false }).waitFor();
 await pg.getByRole('button', { name: 'Money', exact: true }).click();
 await pg.getByLabel(/About how much/).fill('50000');
 await pg.getByLabel(/A short note/).fill('call 0788 123 456');
@@ -58,9 +60,40 @@ await pg.getByLabel(/A short note/).fill('I can pay for paper for one month');
 await pg.getByRole('button', { name: 'Save my offer' }).click();
 await pg.getByText("Tornship's bot tells the founder").waitFor();
 await pg.waitForFunction(() => JSON.parse(localStorage.getItem('echo:outbox') || '[]').some((m) => m.template === 'invest_offer' && m.text.includes('RWF 50,000')));
+// The backer's record: one tap for what happened; the agreement appears once the founder says yes.
+await pg.getByRole('heading', { name: 'Where it stands', exact: true }).waitFor();
+if (await pg.getByRole('heading', { name: 'Agreement', exact: true }).count()) fail('agreement shown before the founder said yes');
+await pg.getByRole('button', { name: 'Founder said yes', exact: true }).click();
+await pg.getByRole('button', { name: 'Met in person', exact: true }).waitFor();
+await pg.getByRole('heading', { name: 'Agreement', exact: true }).waitFor();
+await pg.locator('.iv-doc').getByText(/6 equal monthly payments/).waitFor();
+await pg.getByRole('button', { name: 'Copy', exact: true }).click();
+const deal = await pg.evaluate(() => navigator.clipboard.readText());
+if (!deal.startsWith('AGREEMENT TO BACK:') || !deal.includes('RWF 50,000')) fail('clipboard does not hold the agreement');
 await pg.getByRole('button', { name: 'Ask Oasis' }).click();
 await pg.getByRole('dialog').getByText(/does not hold or move money/).waitFor({ timeout: 15000 });
-console.log('PASS: pitch -> Invest -> Oasis brief from the post (stage, facts, risks, questions, parts, safety) -> phone refused -> offer saved -> Ask Oasis answers in context');
+console.log('PASS: pitch -> Invest -> Oasis brief from the post (stage, facts, risks, questions, parts, safety) -> deal (loan, 6 months) -> phone refused -> offer saved -> founder said yes -> agreement copied -> Ask Oasis answers in context');
+
+// A founder picks the deal when posting a pitch; the Invest page shows it as the founder's terms.
+await pg.goto(BASE + '/new'); await pg.waitForTimeout(600);
+if (await pg.getByText('Continue your draft?').count()) await pg.getByRole('button', { name: 'Start new' }).click();
+await pg.getByRole('button', { name: 'Link', exact: true }).click();
+await pg.getByLabel('Paste a link').fill('https://example.org/files/juice-plan.pdf');
+await pg.locator('.pe-prev .dc').waitFor();
+await pg.getByLabel('Title').fill('Fresh juice stand at Kimironko market');
+await pg.getByRole('button', { name: 'Next' }).click();
+await pg.waitForURL(/step=share/);
+await pg.getByRole('button', { name: 'Invest', exact: true }).click();
+await pg.getByLabel('How much to start, in RWF').fill('200000');
+await pg.getByRole('group', { name: 'What does the backer get?' }).getByRole('button', { name: 'Share of sales' }).click();
+await pg.getByLabel('Percent of monthly sales').fill('12');
+await pg.getByRole('button', { name: 'Share pitch' }).click();
+await pg.getByRole('button', { name: 'Skip', exact: true }).click(); // Get replies: asked once
+await pg.waitForURL(/\/post\//);
+await pg.goto(BASE + '/invest/' + pg.url().split('/post/')[1]); await pg.waitForTimeout(600);
+await pg.getByText("Founder's terms").waitFor();
+await pg.getByText(/gets 12% of each month's sales until RWF 300,000 is back/).waitFor();
+console.log('PASS: post a pitch -> Share of sales 12% -> Invest shows the founder\'s terms in numbers');
 
 await pg.goto(BASE + '/post/seed-print'); await pg.waitForTimeout(600);
 const print = pg.locator('.f-card').first();

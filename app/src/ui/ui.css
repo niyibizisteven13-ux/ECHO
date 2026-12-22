@@ -402,7 +402,8 @@ textarea.e-in{resize:vertical;min-height:84px;line-height:1.4}
 .c-list li{border-bottom:1px solid var(--color-line)}
 .c-opt{width:100%;display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:0 var(--space-1);background:none;border:0;color:var(--color-text);font:inherit;font-size:var(--text-md);font-weight:var(--weight-bold);text-align:left;cursor:pointer}
 .c-opt>span{font-size:22px}
-.c-opt input{flex:1;min-height:var(--tap);background:none;border:0;outline:0;color:var(--color-text);font:inherit}
+.c-opt input,.c-opt textarea{flex:1;min-height:var(--tap);background:none;border:0;outline:0;color:var(--color-text);font:inherit}
+.c-opt textarea{resize:none;padding:var(--space-3) 0}
 .c-opt.on{color:var(--color-accent-text)}
 .c-opt.on::after{content:"✓";margin-left:auto}
 .c-opt.ro{cursor:default}
@@ -1002,6 +1003,18 @@ textarea.pp-in{resize:vertical;min-height:112px}
 .iv-parts li:first-child{border-top:0}
 .iv-parts b{font-size:var(--text-lg);font-variant-numeric:tabular-nums}
 .iv-offer .e-f{display:grid;gap:var(--space-4)}
+.c-deal-h{flex-basis:100%;font-size:var(--text-sm);font-weight:var(--weight-bold);padding-top:var(--space-3)}
+.c-deal .c-opt.pe-wrap-row{min-height:0}
+/* The deal and the backer's record (Invest). Plain rows with hairlines, the next step as one button. */
+.iv-deal{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-3)}
+.iv-track{list-style:none;margin:0;padding:0;display:grid}
+.iv-track li{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:var(--space-3);min-height:40px;border-top:1px solid var(--color-line);font-size:var(--text-md)}
+.iv-track li:first-child{border-top:0}
+.iv-track li.todo{color:var(--color-text-muted)}
+.iv-track time{font-size:var(--text-sm);color:var(--color-text-muted);font-variant-numeric:tabular-nums}
+.iv-next{display:grid;gap:var(--space-2);margin-top:var(--space-4)}
+.iv-doc{margin:var(--space-3) 0 0;padding:var(--space-4);border:1px solid var(--color-line);border-radius:var(--radius-sm);white-space:pre-wrap;font:inherit;font-size:var(--text-sm);line-height:1.55;max-height:22em;overflow:auto}
+.iv-row{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
 /* Full-screen states: not found, error, offline (StateScreen.tsx). Quiet, centred, one action. */
 .st{min-height:calc(100dvh - var(--nav-h) - var(--top-h));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:var(--space-8) var(--space-6);gap:var(--space-3);animation:e-fade var(--dur) var(--ease)}
 .st-mark{display:grid;place-items:center;width:72px;height:72px;border-radius:var(--radius-full);border:1.5px solid var(--color-text);margin-bottom:var(--space-2)}
