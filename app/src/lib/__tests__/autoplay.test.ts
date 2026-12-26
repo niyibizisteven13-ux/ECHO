@@ -68,7 +68,12 @@ describe('TikTok in the feed looks like Instagram', () => {
   });
   it('turns sound on and off with TikTok\'s own messages', () => {
     expect(soundCommand(true).data).toEqual({ type: 'unMute', value: null, 'x-tiktok-player': true });
-    expect(soundCommand(false).data.type).toBe('mute');
+    expect((soundCommand(false).data as { type: string }).type).toBe('mute');
+    // YouTube: the same tap, sent through YouTube's own player API.
+    const y = soundCommand(true, 'youtube');
+    expect(y.origin).toBe('https://www.youtube-nocookie.com');
+    expect(JSON.parse(y.data as string)).toEqual({ event: 'command', func: 'unMute', args: [] });
+    expect(JSON.parse(soundCommand(false, 'youtube').data as string).func).toBe('mute');
   });
 });
 

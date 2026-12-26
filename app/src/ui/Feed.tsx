@@ -2,11 +2,12 @@
 /* eslint-disable @next/next/no-img-element -- the poster's picture is a local data URL; next/image cannot optimise it */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { loadAdoptions, toggleAdopt } from '@/accounts/account';
 import { toolsOf } from '@/accounts/types';
 import { effectiveOrigin } from '@/evidence/score';
 import { useLocal } from '@/lib/bus';
+import { useT } from '@/i18n';
 import { loadOffers, OFFER_LABEL, PITCH_WARNING } from '@/lib/offers';
 import { loadMe, saveMe, type Category, type StoredProblem } from '@/lib/problems';
 import { CAT_EMOJI } from '@/lib/report';
@@ -71,6 +72,13 @@ async function botFollowUp(p: StoredProblem) {
 
 /** One post, like Instagram: who and where on top, the square picture, actions, then the words. */
 export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
+  const card = useRef<HTMLElement>(null);
+  // "For you" moves posts already seen lower on the next visit.
+  useEffect(() => {
+    let off = () => {}, gone = false;
+    void import('@/lib/seen').then((m) => { if (!gone) off = m.watchSeen(card.current, p.id); });
+    return () => { gone = true; off(); };
+  }, [p.id]);
   const { mine, ev, origin } = usePost(p);
   const router = useRouter();
   const [sheet, setSheet] = useState<'proof' | 'add' | 'story' | 'comments' | 'ways' | 'report' | null>(null);
@@ -118,11 +126,11 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
   // These keep their own shape (a collection, a document, an article), never squeezed into a square.
   const free = kind === 'photo' || kind === 'photos' || kind === 'doc' || kind === 'article';
   return (
-    <article className="f-card" aria-label={p.title} tabIndex={-1}>
+    <article ref={card} className="f-card" aria-label={p.title} tabIndex={-1}>
       <header className="f-head">
         <span className="f-av" aria-hidden="true">{pic ? <img src={pic} alt="" /> : name ? <b>{initials(name)}</b> : <Glyph e={emojiOf(p)} size={22} />}</span>
         <span className="f-who">
-          <b>{name ? <span className="f-by">{name}{(p.source ? p.source.verified : p.by?.verified) && <Verified size={14} />}</span> : <>Someone in {p.area || 'Rwanda'}</>}</b>
+          <b>{name ? <span className="f-by"><span className="f-nm">{name}</span>{(p.source ? p.source.verified : p.by?.verified) && <Verified size={14} />}</span> : <>Someone in {p.area || 'Rwanda'}</>}</b>
           <small>{[p.source?.pro ? 'Pro' : '', name ? p.area : '', time, embed ? PLATFORM_NAME[embed.platform] : '', p.sample ? 'Sample' : '', unconfirmed ? 'Unconfirmed' : '', p.source && !p.sample && !p.source.verified ? 'Not verified' : ''].filter(Boolean).join(' · ') || 'Report'}</small>
         </span>
         <button type="button" className="f-solve" data-k="act" aria-pressed={main.id === 'respond' ? mineOn : main.id === 'follow' ? mine.saved : undefined} onClick={() => run(main)}><Icon name={mainLabel === main.label ? main.icon : 'check'} size={18} />{mainLabel}</button>
@@ -172,7 +180,7 @@ export function Card({ p, full }: { p: StoredProblem; full?: boolean }) {
       <div className="f-text">
         <h2 className={'f-title' + (kind === 'article' || kind === 'doc' ? ' e-sr' : '')}>{p.title}</h2>
         {kind === 'article' && p.media?.kind === 'article' && <ArticleBody body={p.media.body} full={full} />}
-        {kind !== 'article' && (p.quote || p.body) && <p className="f-quote">{p.quote ? `“${p.quote}”` : p.body}</p>}
+        {kind !== 'article' && (p.quote || p.body) && <Caption text={p.quote ? `“${p.quote}”` : p.body!} open={full} />}
         {embed && <EmbedSource e={embed} />}
         {(p.mentions?.length ?? 0) > 0 && <p className="f-tags"><span>With</span>{p.mentions!.map((m) => <b key={m}>@{m}</b>)}</p>}
         {(p.docs?.length ?? 0) > 0 && (
@@ -234,6 +242,40 @@ export function Feed({ posts: all, intro = false }: { posts: StoredProblem[]; in
   const at = Math.min(INTRO_AT, posts.length);
   const card = intro && wants && !closed ? <ProIntro key="pro-intro" onClose={() => setClosed(true)} /> : null;
   return <div className="f-list">{posts.slice(0, at).map((p) => <Card key={p.id} p={p} />)}{card}{posts.slice(at).map((p) => <Card key={p.id} p={p} />)}</div>;
+}
+
+/** A long caption shows two lines and "… more", like Instagram; a tap shows it all. */
+function Caption({ text, open: always }: { text: string; open?: boolean }) {
+  const t = useT();
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [long, setLong] = useState(false);
+  const [open, setOpen] = useState(!!always);
+  useEffect(() => {
+    const el = ref.current;
+    // Only the browser knows how many lines the words take.
+    if (el && !open) setLong(el.scrollHeight > el.clientHeight + 1);
+  }, [text, open]);
+  return (
+    <>
+      <p ref={ref} className={'f-quote' + (open ? '' : ' clamp')}>{text}</p>
+      {long && !open && <button type="button" className="f-capmore" onClick={() => setOpen(true)}>… {t('feed.more')}</button>}
+    </>
+  );
+}
+
+/** Grey cards while Home reads the phone's data, so posts never jump into place. */
+export function FeedSkeleton({ label }: { label: string }) {
+  return (
+    <div className="f-list f-skel" role="status" aria-label={label}>
+      {[0, 1].map((i) => (
+        <div key={i} className="f-card" aria-hidden="true">
+          <div className="f-head"><span className="sk sk-av" /><span className="sk sk-ln" /></div>
+          <div className="sk sk-media" />
+          <div className="f-text"><span className="sk sk-ln" /><span className="sk sk-ln short" /></div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /** Two letters for a person or organization without a picture, like Instagram's empty avatar: "Steven Niyibizi" -> "SN". */

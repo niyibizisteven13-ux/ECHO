@@ -171,7 +171,10 @@ export function readPlayerMessage(origin: string, data: unknown): PlayerEvent | 
 /** TikTok's code when the browser stopped a video from starting by itself: the video is fine, a tap plays it. */
 export const AUTOPLAY_BLOCKED = 3002;
 
-export const soundCommand = (on: boolean) => ({ origin: 'https://www.tiktok.com', data: { type: on ? 'unMute' : 'mute', value: null, 'x-tiktok-player': true } });
+export const soundCommand = (on: boolean, platform: Platform = 'tiktok'): { origin: string; data: string | Record<string, unknown> } =>
+  platform === 'youtube'
+    ? { origin: 'https://www.youtube-nocookie.com', data: JSON.stringify({ event: 'command', func: on ? 'unMute' : 'mute', args: [] }) }
+    : { origin: 'https://www.tiktok.com', data: { type: on ? 'unMute' : 'mute', value: null, 'x-tiktok-player': true } };
 
 /** The message that plays or pauses a preview player (sent with postMessage to the player's own origin). */
 export function playerCommand(e: Embed, play: boolean): { origin: string; data: string | Record<string, unknown> } | null {

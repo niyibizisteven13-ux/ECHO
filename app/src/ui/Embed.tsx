@@ -111,6 +111,30 @@ export function EmbedPlayer({ e, title, auto, cover }: { e: Embed; title: string
     return () => window.clearTimeout(t);
   }, [insta, src]);
 
+  // When the card changes size (window resized, phone turned, layout switch), some players keep the size they
+  // first drew at and leave an empty band. Once the card settles, the frame is made 1px narrower for one frame and
+  // back, so the player inside gets a fresh resize and redraws at the card's full size. Never a reload.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !src || typeof ResizeObserver === 'undefined') return;
+    let w = 0, t = 0, raf = 0;
+    const ro = new ResizeObserver(([en]) => {
+      const nw = Math.round(en.contentRect.width);
+      if (!w) { w = nw; return; }
+      if (Math.abs(nw - w) < 2) return;
+      w = nw;
+      window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        const f = frame.current;
+        if (!f) return;
+        f.style.width = 'calc(100% - 1px)';
+        raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => { f.style.width = ''; }); });
+      }, 250);
+    });
+    ro.observe(el);
+    return () => { ro.disconnect(); window.clearTimeout(t); cancelAnimationFrame(raf); };
+  }, [src]);
+
   const loaded = () => {
     if (insta) return;
     if (!tiktok) { setReady(true); return; }
@@ -128,14 +152,27 @@ export function EmbedPlayer({ e, title, auto, cover }: { e: Embed; title: string
     if (!w || !cmd) return;
     if (e.platform === 'youtube') w.postMessage(JSON.stringify({ event: 'listening', id: e.id }), cmd.origin);
     w.postMessage(cmd.data, cmd.origin);
-    if (tiktok && active && soundOn) { const s = soundCommand(true); w.postMessage(s.data, s.origin); }
+    // Like Instagram: once sound is on, the next video that plays has sound too.
+    if (active && soundOn) {
+      const s = soundCommand(true, e.platform);
+      w.postMessage(s.data, s.origin);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the player was just told to play with sound
+      setSound(true);
+    }
   }, [active, ready, failed, preview, tiktok, e]);
 
   // Tap the video, like Instagram: a still video starts with sound; a playing one turns its sound on or off.
   const tap = () => {
     const on = !playing || !sound;
     if (!playing) send(playerCommand(e, true));
-    send(soundCommand(on));
+    send(soundCommand(on, e.platform));
+    soundOn = on;
+    setSound(on);
+  };
+  // YouTube keeps its own buttons (YouTube's rules), so its sound button is a small chip in the corner, not the whole video.
+  const ytSound = () => {
+    const on = !sound;
+    send(soundCommand(on, 'youtube'));
     soundOn = on;
     setSound(on);
   };
@@ -164,6 +201,11 @@ export function EmbedPlayer({ e, title, auto, cover }: { e: Embed; title: string
       {tiktok && preview && ready && !failed && (
         <button type="button" className="em-tap" onClick={tap} aria-label={!playing ? t('video.play') : sound ? t('video.sound_off') : t('video.sound_on')}>
           <span className="em-sound" aria-hidden="true"><Icon name={playing && sound ? 'sound' : 'muted'} size={16} /></span>
+        </button>
+      )}
+      {e.platform === 'youtube' && preview && ready && !failed && active && (
+        <button type="button" className="em-yts" onClick={ytSound} aria-label={sound ? t('video.sound_off') : t('video.sound_on')} aria-pressed={sound}>
+          <span className="em-sound" aria-hidden="true"><Icon name={sound ? 'sound' : 'muted'} size={16} /></span>
         </button>
       )}
       {failed && !cover && (
